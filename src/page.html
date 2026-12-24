@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>聖誕老人低空突防</title>
+<meta name="claude:search" content="A 3D flight-simulator game: fly Santa's sleigh fast and low through a winding canyon, dodge bridges, cables, rock arches and windmills, stay under the snowmen's radar, pop up over a ridge and drop a gift into a house, then pull hard to escape. Three missions, an F-16 style head-up display with a CCIP bomb sight, and spoken GPWS warnings such as Pull up and Altitude. A one-minute upright opening film shows why: a dad calls Santa a capitalist plot, his daughter writes for help, and Santa launches from an aircraft carrier. Physics covers lift, drag, angle of attack, G and wind. Tilt, stick, keys or gamepad.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Patrick+Hand&family=Saira+Condensed:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--red:#d8262f;--hud:#4dff7c;--glass:rgba(12,18,34,.5);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#22304f;color:var(--ink);font:500 16px/1.45 "Noto Sans TC","PingFang TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hc{pointer-events:none}
+button{font:inherit;color:inherit;border:0;background:var(--glass);border-radius:12px;cursor:pointer;display:grid;place-items:center;min-width:48px;height:48px;padding:0 14px;touch-action:manipulation}
+button:focus-visible,#thr:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:active{transform:scale(.95)}
+button[aria-pressed=true]{background:#fff;color:#1a2440;font-weight:700}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.layer{position:fixed;inset:0;padding:calc(16px + var(--t)) calc(20px + var(--r)) calc(22px + var(--b)) calc(20px + var(--l))}
+#home{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;background:linear-gradient(transparent 30%,rgba(8,12,26,.78))}
+h1{font-size:clamp(34px,8vmin,52px);line-height:1.05;font-weight:900}
+#brief{max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{background:var(--red);font-weight:700;font-size:18px;height:56px;padding:0 30px}
+#tmsg{max-width:34em;padding:8px 14px;border-radius:10px;background:#fff;color:#1a2440;font-size:15px}
+#keys{font-size:14px;opacity:.85;max-width:46em}
+#hud{pointer-events:none}#hud button,#hud #thr,#joy{pointer-events:auto}
+#hud button{border:1.5px solid rgba(255,255,255,.32);touch-action:none}
+#top{position:absolute;right:calc(12px + var(--r));top:calc(10px + var(--t));display:flex;gap:8px}
+#top button{width:44px;min-width:44px;height:44px;padding:0}
+#thr{position:absolute;right:calc(12px + var(--r));bottom:calc(20px + var(--b));width:58px;height:200px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:var(--glass);touch-action:none;cursor:ns-resize;overflow:hidden}
+#thr i{position:absolute;left:0;right:0;bottom:0;background:rgba(77,255,124,.3);border-top:2px solid var(--hud)}
+#thr b{position:absolute;left:6px;right:6px;height:40px;margin-bottom:-20px;border-radius:8px;background:#fff;color:#1a2440;display:grid;place-items:center;font-size:13px}
+#pads{position:absolute;right:calc(82px + var(--r));bottom:calc(20px + var(--b));display:grid;grid-template-columns:repeat(2,64px);gap:10px}
+#pads button{width:64px;height:64px;min-width:0;padding:0;font-size:13px;line-height:1.15;align-content:center;gap:2px}
+#drop{grid-column:span 2;width:138px!important;height:76px!important;background:var(--red);font-size:16px!important;font-weight:700}
+#pads .on{background:#fff;color:#1a2440}
+#joy{position:absolute;left:calc(16px + var(--l));bottom:calc(24px + var(--b));width:132px;height:132px;border-radius:50%;background:var(--glass);border:1.5px solid rgba(255,255,255,.4);touch-action:none;cursor:grab}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(10,16,50,.45)}
+#joy.on i{background:var(--hud)}
+.gyro #joy{display:none}
+#radio{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--b));max-width:min(420px,calc(100vw - 32px));text-align:center;padding:7px 16px;border-radius:10px;background:var(--glass);font-size:15px}
+.narrow #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:calc(120px + var(--r));transform:none;max-width:none;text-align:left;font-size:14px;padding:6px 12px}
+#panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(8,12,26,.72);text-align:center}
+#panel h2{font-size:34px;line-height:1.1;font-weight:900}
+#stars{display:flex;gap:10px}#stars svg{width:52px;height:52px;stroke:none;fill:rgba(255,255,255,.2)}#stars svg.on{fill:#ffd35c}
+#sub{width:min(360px,86vw);border-collapse:collapse;font-variant-numeric:tabular-nums}
+#sub td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.16);text-align:left}#sub td:last-child{text-align:right;font-weight:700}#sub td:nth-child(2){text-align:right;opacity:.8;padding-right:16px}
+.short #home{gap:9px}.short #panel{gap:9px}.short #stars svg{width:34px;height:34px}.short #panel h2{font-size:25px}.short #sub td{padding:1px 0;font-size:14px}.short #pads button{height:52px}.short #drop{height:58px!important}.short #thr{height:172px}.short #joy{width:116px;height:116px}.short #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:auto;transform:none;max-width:200px;text-align:left;font-size:14px;padding:6px 12px}.short #keys{max-width:none;font-size:13px}.short h1{font-size:32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#set{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,12,26,.86)}
+#set h2{font-size:24px;line-height:1.1}
+#cols{display:flex;gap:34px;align-items:center;justify-content:center;width:min(720px,100%)}
+#axes{flex:1;display:grid;gap:4px}
+.ax{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15px}
+.ax b{text-align:right;font-variant-numeric:tabular-nums}
+.sl{position:relative;height:44px;touch-action:none;cursor:ew-resize}
+.sl::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:6px;background:rgba(255,255,255,.24)}
+.sl i{position:absolute;left:0;top:19px;height:6px;border-radius:6px;background:var(--hud)}
+.sl u{position:absolute;top:9px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.sl:focus-visible{outline:2px solid #fff;border-radius:8px}
+#try{text-align:center;font-size:13px}
+#dot{position:relative;width:124px;height:124px;margin:0 auto 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/100% 1px no-repeat;touch-action:none;cursor:grab}
+#dot i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--hud)}
+.short #set{gap:8px}.short #set h2{font-size:20px}
+#rep{position:absolute;border:2px solid #fff;border-radius:6px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.45)}
+#rep span{position:absolute;left:0;right:0;bottom:0;padding:2px 8px;background:rgba(8,12,26,.72);font-size:13px;white-space:nowrap;overflow:hidden}
+#mrep{pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+#mrep>*{pointer-events:auto}
+#mrep::before{content:"";position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,rgba(8,12,26,.75));pointer-events:none}
+#rinfo{position:relative;font:700 15px "B612 Mono","Noto Sans TC",monospace;font-variant-numeric:tabular-nums;pointer-events:none}
+#mrep .row{position:relative;flex-wrap:nowrap}#mrep .row button{flex:none}#seek{flex:1}
+#seek s{position:absolute;top:13px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#ffd35c}#seek s.x{background:#ff5548}
+#mrep .sl i{background:#fff}
+@media(max-width:560px){.narrow #rcam{display:none}}
+/* opening film */
+#splash{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;text-align:center;padding-bottom:calc(56px + var(--b));background:linear-gradient(rgba(8,12,26,.15) 30%,rgba(8,12,26,.86))}
+#splash .go{min-width:180px}#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
+#intro{pointer-events:none;padding:0}
+#isub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11% + var(--b));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(21px,3.1vh,30px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000}
+#icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
+.side #icard,.short #icard{top:14%}.side #isub,.short #isub{bottom:7%;font-size:20px}
+#iskip{position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));pointer-events:auto;font:700 16px "Saira Condensed",sans-serif;height:44px}
+/* in-app browser notice: sits outside the turned game, so it reads the way the phone is held */
+#wb{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--t)) calc(16px + var(--r)) calc(12px + var(--b)) calc(16px + var(--l));background:rgba(8,12,26,.78)}
+#wb>div{width:min(420px,100%);max-height:100%;overflow:auto;touch-action:pan-y;padding:22px;border-radius:16px;background:#fff;color:#1a2440}
+#wb h2{font-size:21px;line-height:1.3;margin-bottom:8px}
+#wb ol{margin:10px 0 12px;padding-left:1.4em}#wb li{margin:4px 0}
+#wb code{display:block;padding:8px 10px;border-radius:8px;background:#eef1f7;font:14px/1.4 "B612 Mono",monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#wb .row{margin-top:16px}#wb button{flex:1 1 130px;background:#e3e8f2}#wb .go{background:var(--red);color:#fff;font-size:16px;height:48px;padding:0 14px}
+#wb button:focus-visible{outline-color:#1a2440}
+@media(max-height:480px){#wb>div{width:min(620px,100%);padding:14px 20px}#wb h2{font-size:18px;margin-bottom:4px}#wb ol{margin:4px 0 8px}#wb li{margin:0}#wb .row{margin-top:10px}}
+/* on an upright phone the whole game lies on its side, so it is always played in landscape */
+#root{position:fixed;inset:0;overflow:hidden}
+#root.side{inset:auto;left:0;top:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);--t:env(safe-area-inset-right,0px);--r:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px);--l:env(safe-area-inset-top,0px)}
+</style>
+</head>
+<body>
+<div id="root">
+<canvas id="c" aria-label="聖誕老人雪橇在峽谷中低空飛行"></canvas>
+<canvas id="hc" aria-hidden="true"></canvas>
+
+<div id="hud" class="layer" hidden>
+  <div id="top">
+    <button id="view" aria-label="切換視角"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+  <div id="radio" role="status" hidden></div>
+  <div id="rep" hidden><span></span></div>
+  <div id="joy" role="img" aria-label="飛行搖桿"><i></i></div>
+  <div id="pads">
+    <button id="boost">紅鼻<br>加力</button><button id="flare">星星<br>誘餌</button>
+    <button id="drop">投禮物</button>
+  </div>
+  <div id="thr" role="slider" tabindex="0" aria-label="油門" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i></i><b>油門</b></div>
+</div>
+
+<div id="home" class="layer">
+  <h1>聖誕老人低空突防</h1>
+  <p id="brief"></p>
+  <div id="miss" class="row" role="group" aria-label="選擇任務"></div>
+  <div class="row"><button id="go" class="go">出擊</button><button id="mode" aria-pressed="true"></button><button id="tilt" hidden></button><button id="mus" aria-pressed="true">配樂</button><button id="sens">靈敏度</button><button id="film">看開場</button></div>
+  <p id="tmsg" role="status" hidden></p>
+  <p id="keys"></p>
+</div>
+
+<div id="splash" class="layer" hidden>
+  <h1>聖誕老人低空突防</h1>
+  <button id="sgo" class="go">開始</button>
+  <button id="sno" class="plain">不看開場，直接進選單</button>
+</div>
+<div id="intro" class="layer" hidden><div id="icard"></div><div id="isub"></div><button id="iskip">SKIP</button></div>
+
+<div id="set" class="layer" hidden>
+  <h2>操控靈敏度</h2>
+  <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div>試試看：傾斜或拖曳</div></div>
+  <div class="row"><button id="inv"></button><button id="sreset">恢復預設</button><button id="sdone" class="go">完成</button></div>
+</div>
+
+<div id="mrep" class="layer" hidden>
+  <div id="rinfo"></div>
+  <div class="row"><button id="rplay" aria-label="播放或暫停"></button><div class="sl" id="seek" role="slider" tabindex="0" aria-label="重播進度" aria-valuemin="0" aria-valuemax="100"></div><button id="rspeed" aria-label="播放速度"></button><button id="rcam"></button><button id="rclose">關閉</button></div>
+</div>
+
+<div id="panel" class="layer" hidden>
+  <div id="stars"></div>
+  <h2 id="msg"></h2>
+  <table id="sub"></table>
+  <div class="row" style="justify-content:center"><button id="main" class="go"></button><button id="watch">看任務重播</button><button id="again">重飛任務</button><button id="toHome">選任務</button><button id="sens2">靈敏度</button><button id="mute"></button></div>
+</div>
+
+</div>
+<div id="wb" role="dialog" aria-modal="true" aria-labelledby="wbt" hidden><div>
+  <h2 id="wbt"></h2>
+  <p id="wbp"></p>
+  <ol><li id="wb1"></li><li>選「在瀏覽器開啟」或「以預設瀏覽器開啟」。</li><li>找不到的話，複製下面的連結，貼到 <span id="wbn"></span>。</li></ol>
+  <code id="wbu"></code>
+  <div class="row"><button id="wbc" class="go">複製連結</button><button id="wbx">先用搖桿玩</button></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{

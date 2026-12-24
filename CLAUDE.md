@@ -1,0 +1,52 @@
+# 聖誕老人低空突防
+
+three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒有 npm。和使用者用台灣繁體中文溝通；遊戲介面是中文，HUD、動畫對白和字幕是英文。
+
+## 指令
+
+- `python build.py`：組出 `index.html`（GitHub Pages）。加 `--claude` 另外產生 `dist/index.html`（claude.ai artifact 版）。
+- `python -m http.server`：本機試玩。不要用 `file://` 開，`intro.mp3` 會載入失敗。
+- `python tests/autopilot.py`：自動駕駛飛三關並截圖。改了物理、地形或關卡後要跑。
+
+`index.html` 是產生的檔案，只改 `src/`，再重新 build。
+
+## 發布
+
+- GitHub Pages：https://github.com/TWTimothylu/santa_invade ，網址 https://twtimothylu.github.io/santa_invade/ 。`main` 根目錄直接當網站，推送時 `index.html`、`intro.mp3`、`three.min.js`、`cover.jpg`、`.nojekyll` 都要在。交接當下還沒有推送過，repo 是空的，Pages 也還沒開。
+- claude.ai artifact（公開中）：https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9 。上傳 `dist/index.html` 和 `intro.mp3`；需要 `motion` capability 才有陀螺儀。
+
+## 原始碼
+
+build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作用域，沒有 import。順序不能換，頂層名稱不能重複。`core.js` 結尾打開 `function boot(){`，`screens.js` 結尾才關上。
+
+| 檔案 | 內容 |
+|---|---|
+| `src/page.html` | HTML、CSS、所有畫面的 DOM |
+| `src/site-meta.html` | GitHub Pages 版的分享預覽標籤 |
+| `src/core.js` | 關卡資料 `LEVELS`、存檔 `save`、App 內建瀏覽器偵測、橫式轉向、雜訊、峽谷路線與地形高度 |
+| `src/kit.js` | 渲染器、霧、天空、地面與水的 shader、雪橇和馴鹿模型、粒子 `puff`（沿用自「聖誕雪橇降落」） |
+| `src/world.js` | `build()` 建關卡：地形、障礙物、房子、雪人；`guide()` 安全航線；`hitObs()` 碰撞；`applyEnv()` 天空與光線 |
+| `src/audio.js` | 語音優先順序 `RANK`、F-16 蜂鳴聲 `RWR`、低速警告、配樂 |
+| `src/flight.js` | 狀態、輸入、氣動模型、自動駕駛、投放與 CCIP、飛彈、GPWS、任務流程、`step()` |
+| `src/screens.js` | F-16 HUD、`draw()`、投放小重播、任務重播、靈敏度、選單、主迴圈 |
+| `src/intro.js` | 58 秒開場動畫，插在 `screens.js` 的 `@@INTRO` 位置 |
+
+`assets/voice/*.mp3` 會以 base64 放進網頁。要新增語音，除了檔案，還要加進 `build.py` 的 `VOICE` 和 `audio.js` 的 `RANK`。
+
+## 要知道的事
+
+- **座標**：公尺，飛行方向是 `-z`，`+x` 向右。關卡裡的距離是 `d = -z`，山脊在 `d = len`，最後目標在 `len + 1050`。
+- **狀態** `st`：`home`、`intro`、`fly`、`crash`、`pause`、`end`、`replay`。物理固定 1/60 秒一步。
+- **氣動**：1 G 失速 55 m/s，最佳轉彎速度約 165 m/s（可拉到 9 G）。FBW 限制攻角約 21.5 度。輔助模式的左右是坡度，真實模式是滾轉率。
+- **關卡**：`turns` 是 [路段長, 結束時的航向角]，房子前要留約 500 公尺直線才瞄得準；轉彎太急會超過可飛的 G。改完用 autopilot 確認。
+- **手機橫式**：直拿時整個 `#root` 用 CSS 轉 90 度（`side`）。畫面尺寸要用 `VW()`/`VH()`，指標座標要用 `at2(e)`，不要直接用 `innerWidth` 或 `clientX`。開場動畫是直式，播放時 `film_` 為 true，不轉。
+- **陀螺儀**：iOS 要由點擊觸發 `requestPermission()`；FB、IG、LINE 等內建瀏覽器通常拿不到，會跳提醒。
+- **警告音**：使用者要求和 F-16 一樣，只用 F-16 有的語音（Pull up、Altitude、Warning、Bingo、Chaff flare、Low、Out）和蜂鳴聲。不要加回民航 GPWS 語音，除非使用者要求。
+- **配樂**：Carol of the Bells（公版）與原創段落。不要使用 Top Gun 的音樂、台詞或素材。
+- **開場動畫**：時間軸由 `intro.mp3` 的播放時間驅動。改鏡頭長度要同時改 `SHOTS`、`SUBS` 和 `tools/mix_intro.py`，再重做 mp3。分鏡在 `storyboard/index.html`。
+- **除錯**：主控台有 `strike`，例如 `strike.level(2)`、`strike.start()`、`strike.bot = true`（自動駕駛）、`strike.s`（目前狀態）、`strike.intro.seek(41)`。
+
+## 還沒驗證的
+
+- 沒有在實體手機上量過流暢度，也沒有實測過傾斜手感。
+- 配音語氣和音量平衡沒有人工聽過。

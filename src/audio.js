@@ -1,0 +1,32 @@
+/* ---------- audio ---------- */
+let ac=null,mute=false,master,wind,windG,boom,boomG,musG,duck=0;const clips={};
+function audio(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=mute?0:.85;const cp2=ac.createDynamicsCompressor();master.connect(cp2);cp2.connect(ac.destination);
+ const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const mk=(type,f,q0)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const q=ac.createBiquadFilter();q.type=type;q.frequency.value=f;q.Q.value=q0;const g=ac.createGain();g.gain.value=0;s.connect(q);q.connect(g);g.connect(master);s.start();return[q,g]};
+ [wind,windG]=mk('bandpass',500,.6);[boom,boomG]=mk('lowpass',160,1);musG=ac.createGain();musG.gain.value=save.music?.5:0;musG.connect(master);
+ for(const k in VOICE){const s=atob(VOICE[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,q=>clips[k]=q,()=>{})}}catch(e){ac=null}}
+function tone(f,t=0,d=.5,v=.12,type='sine',out=master,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=Math.max(ac.currentTime,ac.currentTime+t);o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0004,n+d);o.connect(g);g.connect(out);o.start(n);o.stop(n+d+.05)}
+const thud=v=>{tone(90,0,.6,.6*v,'sine',master,30);tone(52,.03,.9,.5*v,'triangle',master,28)};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
+// Cockpit voice: one channel, more urgent calls cut off less urgent ones. The radio has a channel of its own.
+const RANK={pullup:9,altitude:8,warning:7,out:4,low:4,bingo:5,counter:3},again={},log=[];let vNow=null,vEnd=0,vRank=0,vt=0;
+function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);s.start();return s}
+function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
+const hush=()=>{vEnd=0;vRank=0;for(const k in again)delete again[k]};
+let radT;function radio(k,text){if(k)play(k,.8);const e=$('radio');e.textContent=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
+/* F-16 tones, synthesised to the published timings.
+   Threat receiver, new ground radar: 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
+   Threat receiver, missile launch: 1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
+   Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
+function chop(f,on,off,dur,t=0,v=.12){if(!ac)return;const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+t;o.type='square';o.frequency.value=f;q.type='lowpass';q.frequency.value=f*3.4;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}o.connect(q);q.connect(g);g.connect(master);o.start(n);o.stop(n+dur+.05)}
+const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},launch(){chop(1000,.1,.1,2)}};
+let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
+let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
+/* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
+const mu={n:0,next:0};
+function music(){if(!ac||!save.music||st==='pause')return;const q=60/178,now=ac.currentTime;if(mu.next<now)mu.next=now+.05;const hot=P.z<-LEVELS[lv].len+900||missiles()>0;
+ while(mu.next<now+.25){const at=mu.next-now,bar=mu.n%32,bass=[43,43,41,41,39,39,38,38][(bar>>1)%8],hz=m=>440*Math.pow(2,(m-69)/12),t2=(n,b,d,v,y)=>tone(hz(n),at+b*q,d,v,y,musG);
+  if(bar%4===0||1)[[70,0],[69,1],[70,1.5],[67,2]].forEach(([n,b])=>{t2(n,b,.22,.1,'triangle');if(bar>7)t2(n+12,b,.16,.05,'square');if(bar>15)t2(n+[-3,-2,-3,-4][b*2%4|0],b,.2,.05,'triangle')});
+  for(let i=0;i<6;i++)t2(bass-(i%2?0:12),i/2,.15,hot?.13:.085,'sawtooth');
+  tone(110,at,.2,.42,'sine',musG,38);if(hot||bar>15)tone(110,at+1.5*q,.18,.3,'sine',musG,40);for(const b of hot?[0,.5,1,1.5,2,2.5]:[1,2])tone(6800+b*300,at+b*q,.035,.035,'square',musG);
+  mu.n++;mu.next+=q*3}}

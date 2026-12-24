@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>聖誕老人低空突防：開場分鏡</title>
+<meta name="claude:search" content="A vertical 9:16 storyboard for the opening animation of a Santa flight game. Fifteen illustrated shots in three acts: a dad calls Santa a capitalist plot, his daughter writes for help, and Santa launches off an aircraft carrier at dawn. Each shot lists English dialogue, camera move, sound and timing in Traditional Chinese. A play button runs the frames in time with subtitles, like an animatic.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6efe4;--bg:#101734}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,dl,dd{margin:0}
+section,header,footer{padding:44px max(16px,calc((100% - 1200px)/2))}
+.en{font-family:"Saira Condensed","Noto Sans TC",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:40px;align-items:center;background:linear-gradient(105deg,#101734 35%,#a8472a 78%,#ffa24d)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.1;font-weight:900;margin-bottom:14px}
+header p{max-width:36em}
+#strip{display:flex;gap:3px;margin-top:26px;height:44px}
+#strip button{border:0;padding:0;height:44px;cursor:pointer;background:#ffffff38;color:#fff;font:600 14px "Saira Condensed",sans-serif;border-radius:3px;overflow:hidden}
+#strip button.on{background:#fff;color:#101734}
+#strip button:focus-visible,#play:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#show{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 18px 50px #0008}
+#show img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sub{position:absolute;left:14px;right:14px;bottom:78px;text-align:center;font:600 21px/1.25 "Saira Condensed",sans-serif;text-shadow:0 1px 3px #000,0 0 10px #000}
+#play{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:48px;padding:0 22px;border:0;border-radius:10px;background:#d8262f;color:#fff;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr);gap:26px;background:linear-gradient(170deg,#101734 30%,#a8472a 80%,#ffa24d)}#show{width:min(300px,80vw);margin:auto}}
+</style>
+<header>
+  <div>
+    <h1>聖誕老人低空突防<br>開場動畫分鏡</h1>
+    <p>直式 9:16，15 個鏡頭，約 58 秒。爸爸說聖誕老人是資本主義的陰謀，Mia 寫信求救，聖誕老人從航空母艦彈射升空。最後一個鏡頭畫面跟著雪橇滾轉 90 度，玩家順勢把手機轉橫，直接接進遊戲。</p>
+    <div id="strip" role="group" aria-label="跳到鏡頭"></div>
+  </div>
+  <div id="show"><img id="pic" src="s09.jpg" alt=""><div id="sub"></div><button id="play">照時間播一遍</button></div>
+</header>
+<style>
+.act h2{font-size:28px;line-height:1.2;font-weight:900}.act>p{margin:6px 0 26px;max-width:44em}
+#a1{background:#17214a}#a2{background:#7d3426}#a3{background:#ffad5c;color:#2a1410}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px}
+.shot{scroll-margin-top:16px}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:12px}
+.hd{display:flex;align-items:baseline;gap:10px;margin:12px 0 6px;font-weight:700}
+.hd b{font:800 30px/1 "Saira Condensed",sans-serif}.hd span{margin-left:auto;font:600 15px "Saira Condensed",sans-serif;white-space:nowrap}
+.line{font:600 21px/1.28 "Saira Condensed","Noto Sans TC",sans-serif;margin:8px 0 0}
+.line i{font-style:normal;font-size:15px;opacity:.8;margin-right:6px}
+.zh{font-size:14px;opacity:.86}
+dl{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 8px;margin-top:12px;font-size:15px;line-height:1.5}
+dt{font-weight:700}
+@media(min-width:901px){#a2 .shots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shots{grid-template-columns:minmax(0,1fr);gap:36px}.shot{display:grid;grid-template-columns:42% minmax(0,1fr);gap:0 14px;align-items:start}.line{font-size:19px}.hd{margin-top:0;flex-wrap:wrap}.hd span{margin-left:0;width:100%}}
+</style>
+<main id="acts"></main>
+<style>
+footer{background:#101734}footer h2{font-size:24px;margin-bottom:12px}footer ul{margin:0;padding-left:1.2em;max-width:46em}footer li{margin:6px 0}
+</style>
+<footer>
+  <h2>動工前請你決定</h2>
+  <ul>
+    <li><b>長度：</b>完整版 58 秒。想更快進遊戲，可以剪掉第 5、8、10 鏡並縮短對白，變成約 45 秒。兩種都會有「SKIP」按鈕，看過一次後預設跳過。</li>
+    <li><b>爸爸的語氣：</b>目前是認真過頭的陰謀論爸爸，走搞笑路線。結尾他嘴硬，但也被帥到。</li>
+    <li><b>配音：</b>用和遊戲塔台相同的電腦合成英文語音，或只上字幕不配音。</li>
+    <li><b>配樂：</b>原創合成器搖滾，把遊戲裡的 Carol of the Bells 主題慢速鋪陳，彈射那一刻爆開。</li>
+  </ul>
+</footer>
+<script>
+{
+const S=[
+[3,'山谷裡的小屋','','','鏡頭從煙囪慢慢往下降，停在亮著燈的窗戶','風聲，遠遠的八音盒','字卡：<span class="en">DECEMBER 24. SOMEWHERE IN THE CANYON.</span>'],
+[5,'聖誕陰謀論','DAD|Santa isn’t real, kiddo. He’s a capitalist plot.','聖誕老人不是真的，他是資本主義的陰謀。','低角度，從 Mia 的高度往上看，緩慢推近爸爸和軟木板','紅線「啪」一聲釘上去','爸爸越講越激動，手拍軟木板'],
+[4.5,'沒有禮物','MIA|So… no presents?~DAD (O.S.)|No presents. We’re resisting.','所以……沒有禮物嗎？／沒有。我們要抵抗到底。','臉部特寫，幾乎不動，撐一拍再切','八音盒停掉，只剩壁爐聲','一滴眼淚，下巴微微發抖'],
+[4.5,'求救信','MIA (V.O.)|Please send help. P.S. We have a chimney.','請救救我。附註：我們家有煙囪。','正上方俯拍，鉛筆寫到哪、鏡頭跟到哪','鉛筆沙沙聲，低音鼓點悄悄進來','手電筒當唯一光源'],
+[3,'信飛上天','','','從煙囪口一路往上搖，追著發光的信衝進夜空','咻的一聲，往上滑的音效','信封的光點變成下一鏡的太陽，直接轉場'],
+[3,'航空母艦，破曉','','','長焦壓縮，貼著海面往前推，太陽從艦島後面升起','海浪、鋼纜聲，合成器長音','字卡：<span class="en">USS NORTH POLE. 0500 HOURS.</span>'],
+[5,'聖誕老人讀信','SANTA|Capitalist? I give everything away for free.','資本主義？我的東西全部免費送耶。','胸上特寫，墨鏡倒映著「SEND HELP」，停頓後微微推近','紙張聲，音樂停半拍','講完把信摺好，收進胸前口袋'],
+[3,'著裝','','','三個快切，每個一秒：墨鏡、手套、皮帶扣','每一切對準一下鼓點','構圖都頂到畫面邊緣，看不到全身'],
+[4,'走向雪橇','','','超長焦慢動作，正面跟拍，太陽在背後，熱浪讓輪廓晃動','吉他第一個長音，靴子踩甲板','精靈地勤從兩側讓開，蒸汽從腳邊流過'],
+[2,'紅鼻子點火','ELF|Burners!','點火！','貼近領頭馴鹿的鼻子，紅光從暗到爆亮','渦輪拉高的聲音','整個畫面被染紅，後面的馴鹿低頭就位'],
+[4.5,'彈射手勢','SANTA|Merry Christmas. Launch me.','聖誕快樂。送我上天。','低角度廣角，彈射官精靈在前景，雪橇在後景','引擎全開，精靈喊聲被蓋掉','聖誕老人敬禮，精靈指向艦艏'],
+[2.5,'彈射！','','','側面高速平移，畫面傾斜，速度線','重低音爆開，音樂全下','雪橇衝過鏡頭，蒸汽灌滿畫面'],
+[4,'離艦升空','SANTA|Hold on to your stockings!','抓緊你們的襪子！','雪橇先掉到甲板以下，靜音一秒，再從鏡頭前竄上天空，穿過太陽','一秒全靜音，接加力燃燒器的吼聲','全片最帥的一格，慢動作'],
+[5,'窗邊的父女','MIA|Dad? What’s that noise?~DAD|…That’s the free market.','爸，那是什麼聲音？／……那是自由市場。','從窗外往內拍，橘光掃過兩人的臉','玻璃震動，咖啡杯叮叮響','Mia 笑了，爸爸的杯子在抖'],
+[5,'轉橫，接進遊戲','TOWER|Santa One, you are cleared into the canyon.','聖誕一號，准許進入峽谷。','雪橇滾轉 90 度，鏡頭跟著滾，直式畫面變成橫的','HUD 開機嗶聲，塔台無線電','HUD 逐項亮起，字卡 <span class="en">TURN YOUR PHONE</span>，畫面直接變成第一關']],
+A=[['a1','第一幕　小屋','冷藍色的夜，只有壁爐和手電筒是暖的。節奏慢，讓笑點有空間。',0,5],['a2','第二幕　北極號','破曉的橘紅色，長焦、逆光、蒸汽。對白少，靠剪影和鼓點堆氣勢。',5,9],['a3','第三幕　彈射','剪接越來越快，到離艦那一秒突然安靜，再一口氣爆開。',9,15]];
+const $=i=>document.getElementById(i),f=i=>'s'+String(i+1).padStart(2,'0')+'.jpg',t=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'),T0=[];let c=0;for(const s of S){T0.push(c);c+=s[0]}
+const lines=s=>s[2]?s[2].split('~').map(l=>l.split('|')):[];
+$('acts').innerHTML=A.map(([id,h,p,a,b])=>`<section class="act" id="${id}"><h2>${h}</h2><p>${p}</p><div class="shots">${S.slice(a,b).map((s,k)=>{const i=a+k;return`<article class="shot" id="shot-${i+1}"><img src="${f(i)}" alt="第 ${i+1} 鏡：${s[1]}" width="540" height="960"><div><div class="hd"><b>${i+1}</b>${s[1]}<span>${t(T0[i])}，${s[0]} 秒</span></div>${lines(s).map(l=>`<p class="line"><i>${l[0]}</i>${l[1]}</p>`).join('')}${s[3]?`<p class="zh">${s[3]}</p>`:''}<dl><dt>運鏡</dt><dd>${s[4]}</dd><dt>聲音</dt><dd>${s[5]}</dd><dt>重點</dt><dd>${s[6]}</dd></dl></div></article>`}).join('')}</div></section>`).join('');
+$('strip').innerHTML=S.map((s,i)=>`<button style="flex:${s[0]}" data-i="${i}" aria-label="第 ${i+1} 鏡 ${s[1]}">${i+1}</button>`).join('');
+let tm=[],on=false;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function put(i){$('pic').src=f(i);$('pic').alt=S[i][1];[...$('strip').children].forEach((b,k)=>b.classList.toggle('on',k===i));if(!calm)$('pic').animate([{transform:'scale(1)'},{transform:'scale(1.07)'}],{duration:S[i][0]*1000,fill:'forwards'});
+ const L=lines(S[i]);$('sub').textContent=L[0]?.[1]||'';if(L[1]&&on)tm.push(setTimeout(()=>$('sub').textContent=L[1][1],S[i][0]*480));else if(L[1])$('sub').textContent=L.map(l=>l[1]).join(' ')}
+function stop(){on=false;tm.forEach(clearTimeout);tm=[];$('play').textContent='照時間播一遍'}
+$('play').onclick=()=>{if(on)return stop();on=true;$('play').textContent='停止';S.forEach((s,i)=>tm.push(setTimeout(()=>put(i),T0[i]*1000)));tm.push(setTimeout(stop,c*1000))};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b){stop();put(+b.dataset.i)}};
+put(8);S.forEach((_,i)=>{new Image().src=f(i)});
+}
+</script>
+</body>
+</html>
