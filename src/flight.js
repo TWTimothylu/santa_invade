@@ -4,9 +4,9 @@ let st='home',prev='fly',time=0,sp=150,aoa=0,beta=0,nz=1,phi=0,gam=0,gref=null,p
 let bot=false,T1=0,left=0,flares=6,cool=0,seen=0,expo=0,crashes=0,hurt=0,chk=0,dropped=false,egress=0,said={},warn='',warnT=0,tHit=9,obHit=false,ccip=null,tgt=null,shots=0,stateT=0;
 const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
-function place(z,s=150){const g=guide(z);P.set(g.x,g.y,z);const n=guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');setThr(.5);if(!quiet)radio('r_go',bi('rGo'))}
-function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');setThr(.5)}
+function place(z,s=150){const g=guide(z);P.set(g.x,g.y,z);const n=guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');if(!quiet)radio('r_go',bi('rGo'))}
+function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
 const inp={x:0,y:0},key={};let gyro=false,zero=null,last=null,drag=null,padBtn={};
@@ -24,12 +24,26 @@ function readInput(dt){let x=0,y=0;const N=save.sens;
  // keys build up like a real stick instead of jumping to full deflection
  const kx=(key.ArrowRight||key.d?1:0)-(key.ArrowLeft||key.a?1:0),k2=(key.ArrowDown?1:0)-(key.ArrowUp?1:0);
  ky.x+=(kx-ky.x)*ease(kx?3.6*N.sr:8,dt);ky.y+=(k2-ky.y)*ease(k2?3.2*N.sp:8,dt);x+=ky.x;y+=ky.y;
- const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);if(Math.abs(gp.axes[3]||0)>.2)setThr(thr-gp.axes[3]*dt)}
+ const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);key.ty=Math.abs(gp.axes[3]||0)>.2?gp.axes[3]:0}
  if(save.inv)y=-y;inp.x=clamp(x,-1,1);inp.y=clamp(y,-1,1);
- if(key.w)setThr(thr+.7*dt);if(key.s)setThr(thr-.7*dt);inp.b=!!(key.b||key.gb)||thr<.03;inp.ab=!!(key.Shift||key.gp||bt.on)}
-function setThr(t){thr=clamp(t,0,1);const e=$('thr'),h=e.clientHeight||200;e.children[1].style.bottom=22+thr*(h-44)+'px';e.setAttribute('aria-valuenow',Math.round(thr*100))}
-{const e=$('thr');let on=null,y0=0,t0=0;e.addEventListener('pointerdown',v=>{on=v.pointerId;y0=at2(v).y;t0=thr;e.setPointerCapture?.(on)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)setThr(t0+(y0-at2(v).y)/(e.clientHeight-44))});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>on=null)}
-const bt={on:false};{const b=$('boost');b.addEventListener('pointerdown',e=>{bt.on=true;b.setPointerCapture?.(e.pointerId)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>bt.on=false)}
+ if(!auto&&!bot)stepThr(dt);inp.b=!!(key.b||key.gb)||thr<.03}
+/* 油門是一支桿：thr 0–1 是慢車到軍用推力（MIL），1–THR_TOP 是後燃器（A/B）。
+   桿子推到 MIL 會頂住，要再推過 GATE 的量才會跨過卡點；往回收也要先拉過卡點。沒燃料或受損時卡點鎖死。 */
+const THR_TOP=1.35,GATE=.26,AB_MIN=1.07;let gate=0,slam=null,abT=0,abk=0,gateHint=false;const lever={on:null,y:0};
+const canAB=()=>fuel>0&&hurt<1;
+function clunk(up){tone(up?210:170,0,.07,.4,'square',master,60);tone(2300,0,.018,.1,'square');tone(1500,.035,.02,.07,'square');buzz(up?[22,18,40]:[25]);shake=Math.max(shake,up?.35:.15)}
+function moveThr(d){if(!d)return;if(gate*d<0)gate=0;
+ if(thr<=1){if(thr+d<=1){thr=Math.max(0,thr+d);gate=0;return}
+  if(thr<1){thr=1;tone(900,0,.02,.09,'square');buzz(12);if(!gateHint&&canAB()){gateHint=true;radio(null,bi('rGate'))}return}
+  gate+=d;if(gate>GATE){if(canAB()){gate=0;thr=AB_MIN;clunk(true)}else gate=GATE}}
+ else{if(thr+d>=AB_MIN){thr=Math.min(THR_TOP,thr+d);gate=0;return}
+  thr=AB_MIN;gate+=d;if(gate<-GATE*.5){gate=0;thr=1;clunk(false)}}}
+function stepThr(dt){const pad=key.ty||0,d=(key.w?.7:0)-(key.s?.7:0)-pad;if(d)moveThr(d*dt);else if(lever.on==null)gate=0;
+ const s=!!(key.Shift||key.gp);if(s&&!slam&&canAB()){slam={back:Math.min(thr,1)};if(thr<=1)clunk(true);thr=THR_TOP;gate=0}else if(!s&&slam){if(thr>1){thr=slam.back;clunk(false)}slam=null}
+ if(thr>1&&!canAB()){thr=1;gate=0;clunk(false)}}
+function paintThr(){const e=$('thr'),h=(e.clientHeight||200)-44,b=e.children[2],on=thr>1,p=clamp(thr+gate*.16,0,THR_TOP),t=on?'ab':thr>=1?'mil':'thr';b.style.bottom=22+p/THR_TOP*h+'px';b.style.transform=gate?`translateX(${Math.sin(time*95)*Math.abs(gate)/GATE*2.5}px)`:'';e.firstElementChild.style.height=22+(n1+abk*(THR_TOP-1))/THR_TOP*h+'px';
+ if(b.dataset.s!==lang2+t){b.dataset.s=lang2+t;b.innerHTML=bi(t)}e.classList.toggle('ab',on);e.classList.toggle('lock',!canAB());const v=Math.round(thr*100);if(+e.getAttribute('aria-valuenow')!==v){e.setAttribute('aria-valuenow',v);e.setAttribute('aria-valuetext',on?'A/B':v>=100?'MIL':v+'%')}}
+{const e=$('thr');e.addEventListener('pointerdown',v=>{lever.on=v.pointerId;lever.y=at2(v).y;e.setPointerCapture?.(v.pointerId)});e.addEventListener('pointermove',v=>{if(v.pointerId!==lever.on||st!=='fly')return;const y=at2(v).y;moveThr((lever.y-y)/(e.clientHeight-44)*THR_TOP);lever.y=y});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,()=>{lever.on=null;gate=0})}
 $('drop').addEventListener('pointerdown',()=>drop());$('flare').addEventListener('pointerdown',()=>flare());
 // the stick on the left; on a mouse, dragging anywhere on the view works too
 const JR=46,joy=$('joy');
@@ -83,9 +97,10 @@ function flyPhysics(dt){
  const aCmd=clamp(want*CLM/Math.max(kq,.4)/.075,-12,21.5)*D2;                       // the computer limits angle of attack, as in the F-16
  const CL=CLof(aoa),lift=kq*CL/CLM,CD=CD0+KI*CL*CL+brake*.16+beta*beta*2+(hurt?.012:0),drag2=kq*CD/CLM,side=-kq*beta*1.6;
  nz=lift;
- const ab=inp.ab&&fuel>0&&!auto&&hurt<1;boosting=ab;fuel=clamp(fuel+(ab?-dt/15:0),0,1);
- n1+=((ab?1:thr)-n1)*ease(1.6,dt);brake+=((inp.b&&!auto?1:0)-brake)*ease(5,dt);
- const thrust=(n1*MIL+(ab?AB-MIL:0))*(1-.12*sm(200,300,sp));
+ // 後燃器要等轉速上來才點火，大小跟著桿子在 A/B 段的位置
+ const ab=thr>1&&!auto&&canAB(),want2=ab?.35+.65*(thr-1)/(THR_TOP-1):0;abT=ab&&n1>.85?abT+dt:0;const lit=abT>.25;if(lit&&!boosting){thud(.35);shake=Math.max(shake,.4)}boosting=lit;abk+=((lit?want2:0)-abk)*ease(lit?5:9,dt);if(lit)fuel=clamp(fuel-dt/15*want2,0,1);
+ n1+=(Math.min(thr,1)-n1)*ease(ab?3:1.6,dt);brake+=((inp.b&&!auto?1:0)-brake)*ease(5,dt);
+ const thrust=(n1*MIL+abk*(AB-MIL))*(1-.12*sm(200,300,sp));
  // sum of forces, in g, then integrate
  X.copy(Rt).cross(Va).normalize();A.copy(X).multiplyScalar(lift).addScaledVector(Va,-drag2/Math.max(sp,1)).addScaledVector(Rt,side).addScaledVector(F,thrust);A.y-=1;
  V.addScaledVector(A,G*dt);P.addScaledVector(V,dt);

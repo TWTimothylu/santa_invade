@@ -96,10 +96,11 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #top button{width:44px;min-width:44px;height:44px;padding:0}
 #thr{position:absolute;right:calc(12px + var(--r));bottom:calc(20px + var(--b));width:58px;height:200px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:var(--glass);touch-action:none;cursor:ns-resize;overflow:hidden}
 #thr i{position:absolute;left:0;right:0;bottom:0;background:rgba(77,255,124,.3);border-top:2px solid var(--hud)}
+#thr s{position:absolute;left:0;right:0;top:0;bottom:calc(22px + (100% - 44px)*.7407 + 12px);border-bottom:3px solid #ffb13d;background:repeating-linear-gradient(135deg,rgba(255,177,61,.3) 0 6px,rgba(255,177,61,.1) 6px 12px);color:#ffd9a0;text-decoration:none;text-align:center;font:700 13px/1.5 "Saira Condensed",sans-serif}#thr.lock s{filter:grayscale(1);opacity:.5}#thr.ab b{background:#ff8a2b;color:#1a1020}#thr.ab{border-color:#ffb13d}
 #thr b{position:absolute;left:6px;right:6px;height:40px;margin-bottom:-20px;border-radius:8px;background:#fff;color:#1a2440;display:grid;place-items:center;text-align:center;font:700 15px/1 "Saira Condensed",sans-serif}#thr x-s{font-size:10px;line-height:1.1}
 #pads{position:absolute;right:calc(82px + var(--r));bottom:calc(20px + var(--b));display:grid;grid-template-columns:repeat(2,64px);gap:10px}
 #pads button{width:64px;height:64px;min-width:0;padding:0;position:relative;font-size:16px;line-height:1.05}#pads x-s{font-size:11px}#pads u{position:absolute;top:3px;right:6px;font-size:13px;text-decoration:none;color:#ffd35c}#pads .on u{color:inherit}#drop x-s{font-size:13px!important}
-#drop{grid-column:span 2;width:138px!important;height:76px!important;background:var(--red);font-size:24px!important}
+#flare{grid-column:span 2;width:138px!important}#drop{grid-column:span 2;width:138px!important;height:76px!important;background:var(--red);font-size:24px!important}
 #pads .on{background:#fff;color:#1a2440}
 #joy{position:absolute;left:calc(16px + var(--l));bottom:calc(24px + var(--b));width:132px;height:132px;border-radius:50%;background:var(--glass);border:1.5px solid rgba(255,255,255,.4);touch-action:none;cursor:grab}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(10,16,50,.45)}
@@ -189,10 +190,10 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
   <div id="rep" hidden><span></span></div>
   <div id="joy" role="img" data-a="stick"><i></i></div>
   <div id="pads">
-    <button id="boost" data-t="boost"></button><button id="flare"></button>
+    <button id="flare"></button>
     <button id="drop" data-t="drop"></button>
   </div>
-  <div id="thr" role="slider" tabindex="0" data-a="throttle" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i></i><b data-t="thr"></b></div>
+  <div id="thr" role="slider" tabindex="0" data-a="throttle" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="135"><i></i><s>A/B</s><b></b></div>
 </div>
 
 <div id="home" class="layer">
