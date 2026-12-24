@@ -75,7 +75,7 @@ function draw(dt){
  {const a=parts.geometry.attributes;for(let i=0;i<NP;i++){const p=pv[i];if(p.l<=0){if(a.size.getX(i))a.size.setX(i,0);continue}p.l-=dt;p.y-=p.g*dt;a.position.setXYZ(i,a.position.getX(i)+p.x*dt,a.position.getY(i)+p.y*dt,a.position.getZ(i)+p.z*dt);a.size.setX(i,Math.max(0,p.s*p.l/p.m))}a.position.needsUpdate=a.size.needsUpdate=a.color.needsUpdate=true}
  // camera
  const cock=fp&&st==='fly';santa.visible=!cock&&!(st==='replay'&&film.shot?.k==='cock');let fov=VW()<VH()?72:56;fov+=clamp((sp-150)*.06,-3,9);if(st==='home')fov=VW()<VH()?74:52;if(st!=='replay'&&Math.abs(cam.fov-fov)>.05){cam.fov+=(fov-cam.fov)*(dt?ease(4,dt):1);cam.updateProjectionMatrix()}
- if(st==='home'){const a=2.75+Math.sin(time*.13)*.5,r=17;X.set(Math.sin(a)*r,4.5+Math.sin(time*.21)*2,-4-Math.cos(a)*r).applyAxisAngle(UP,-Math.atan2(F.x,-F.z)).add(P);X.y=Math.max(X.y,surf(X.x,X.z)+3);cam.position.copy(X);look.copy(P).addScaledVector(F,8);look.y-=VW()<VH()?5:3;cam.up.copy(UP);cam.lookAt(look);camSnap=true}
+ if(st==='home'){const a=2.75+Math.sin(time*.13)*.5,r=17;X.set(Math.sin(a)*r,4.5+Math.sin(time*.21)*2,-4-Math.cos(a)*r).applyAxisAngle(UP,-Math.atan2(F.x,-F.z)).add(P);X.y=Math.max(X.y,surf(X.x,X.z)+3);cam.position.copy(X);look.copy(P).addScaledVector(F,8);look.y-=VW()<VH()?5:3;cam.up.copy(UP);cam.lookAt(look);if(!$('root').classList.contains('thin')){cam.translateX(VH()<=480?-4.6:-3.2);cam.position.y=Math.max(cam.position.y,surf(cam.position.x,cam.position.z)+3)}camSnap=true}
  else if(st==='replay')filmCam(dt);
  else if(st==='crash'||st==='end'){X.copy(P).addScaledVector(F,-24);X.y=Math.max(P.y+9,surf(X.x,X.z)+6);X.addScaledVector(Rt,Math.sin(time*.3)*4);cam.position.lerp(X,ease(2,dt));cam.up.copy(UP);cam.lookAt(P)}
  else{if(cock){cam.quaternion.copy(q0);cam.position.set(0,6.3,1.4).applyQuaternion(q0).add(P)}
@@ -115,11 +115,28 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
 
 /* ---------- screens ---------- */
 function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;bt.on=false}
-function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;menu();show('home')}
-function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief+(save.best[lv]?`　最佳 ${save.best[lv]} 分`:'');$('miss').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===lv}">${l.name}</button>`).join('');$('mode').textContent=save.assist?'輔助操控':'真實操控';$('mode').setAttribute('aria-pressed',save.assist);$('mus').setAttribute('aria-pressed',save.music);$('fin').hidden=!allWon();
- $('tilt').hidden=!coarse;$('tilt').textContent='傾斜操控：'+(!save.tilt?'關':gyro?'開':'按此啟用');$('tilt').setAttribute('aria-pressed',save.tilt&&gyro);$('tmsg').hidden=!tiltMsg;$('tmsg').textContent=tiltMsg;
- $('keys').textContent=(save.assist?'輔助：左右就是轉彎，放手會自動改平，禮物會微微修正。':'真實：左右控制滾轉率，放手維持坡度，禮物沒有導引。')+(coarse?' 傾斜手機或用左側搖桿操縱，往後拉就是爬升。':' 方向鍵或按住滑鼠拖曳操縱（下＝拉起），W／S 油門，空白鍵投禮物，F 誘餌，Shift 加力，B 減速板，V 視角。')}
-$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home()};
+function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
+const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
+function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief;$('plan').hidden=false;
+ $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${l.name}，${b?`${n} 顆星，最佳 ${b} 分`:'還沒飛過'}"><span>${l.name}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||'未飛'}</em></button>`}).join('');
+ $('mode').innerHTML=`<span class="${save.assist?'on':''}">輔助</span><span class="${save.assist?'':'on'}">真實</span>`;$('mode').setAttribute('aria-label','操控方式：'+(save.assist?'輔助':'真實'));
+ $('mus').textContent='配樂：'+(save.music?'開':'關');$('fin').hidden=!allWon();
+ $('tilt').hidden=!coarse;$('tilt').textContent='傾斜：'+(!save.tilt?'關':gyro?'開':'按此啟用');$('tmsg').hidden=!tiltMsg;$('tmsg').textContent=tiltMsg;
+ $('keys').innerHTML='<p>'+(save.assist?'輔助：左右就是轉彎，放手自動改平，禮物會微微修正。':'真實：左右控制滾轉率，放手維持坡度，禮物沒有導引。')+(coarse?'<br>傾斜手機或用左側搖桿，往後拉就是爬升。':'')+'</p>'+(coarse?'':'<ul>'+[['方向鍵','操縱（下＝拉起）'],['W／S','油門'],['空白','投禮物'],['F','誘餌'],['Shift','加力'],['B','減速板'],['V','視角']].map(([k,t])=>`<li><kbd>${k}</kbd>${t}</li>`).join('')+'</ul>');
+ chart(L)}
+// 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
+function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
+ for(let d=0;d<=end;d+=100){const x=pathX(-d);pts.push([x,d]);a=Math.min(a,x);b=Math.max(b,x)}
+ const ky=(h-44)/end,kx=Math.min(ky*2.2,(w-90)/Math.max(1,b-a)),X=x=>(w/2+(x-(a+b)/2)*kx).toFixed(1),Y=d=>(h-20-d*ky).toFixed(1),line=pts.map(([x,d],i)=>(i?'L':'M')+X(x)+' '+Y(d)).join(''),p=(d,o=0)=>[+X(pathX(-d))+o,+Y(d)];
+ let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
+ for(const[d]of L.obs){const[x,y]=p(d);s+=`<path d="M${x-7} ${y}h14" stroke="#1a2440" stroke-width="2.5"/>`}
+ for(const[d,o]of L.houses){const[x,y]=p(d,o<0?-15:15);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
+ const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${t}</text>`;
+ s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'主目標','t')+lab(sx,sy,'起點');
+ $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').textContent=L.name;
+ $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>房屋 ${L.houses.length}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>障礙 ${L.obs.length}</span>`;
+ $('facts').innerHTML=[['航程',(end/1000).toFixed(1)+' km'],['限時',L.par+' 秒'],['雷達高度',L.ceil+' m']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
@@ -194,7 +211,7 @@ function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(
 $('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{save.seen=true;keep();film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
-addEventListener('resize',resize);resize();build();home();
+addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 if(!save.seen){film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500)}
 window.strike={intro,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why,mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);

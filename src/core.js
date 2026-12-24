@@ -4,7 +4,7 @@ const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, coarse=matchMedia('(pointer:coarse)').matches;
 // Screen size and pointer position as the player sees them. side: the page is upright, so the game is turned by 90 degrees.
 let side=false,film_=false;const VW=()=>side?innerHeight:innerWidth, VH=()=>side?innerWidth:innerHeight, at2=e=>side?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
-function turnPage(){side=coarse&&innerHeight>innerWidth&&!film_;const c=$('root').classList;c.toggle('side',side);c.toggle('short',VH()<=480);c.toggle('narrow',VW()<=760)}
+function turnPage(){side=coarse&&innerHeight>innerWidth&&!film_;const c=$('root').classList;c.toggle('side',side);c.toggle('short',VH()<=480);c.toggle('narrow',VW()<=760);c.toggle('thin',VW()<620)}
 /* ---------- browsers built into other apps get no gyroscope: say so and point to the real browser ---------- */
 const PAGE=location.hostname.endsWith('github.io')?location.origin+location.pathname:'https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9';
 function inApp(u=navigator.userAgent){
