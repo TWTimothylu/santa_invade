@@ -53,7 +53,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(expo>.35?'SAM LOCK':missiles()?'BREAK':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(locked?'SAM LOCK':expo>.15?'SAM SEARCH':missiles()?'BREAK':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);if(boosting)tx('AB',f[0]+26,f[1]-14,13)}
 
 /* ---------- drawing ---------- */

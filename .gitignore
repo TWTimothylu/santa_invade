@@ -4,3 +4,4 @@ __pycache__/
 tools/*.onnx
 tools/*.bin
 tools/*.wav
+tools/.venv/

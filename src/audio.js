@@ -9,17 +9,21 @@ function tone(f,t=0,d=.5,v=.12,type='sine',out=master,f2){if(!ac)return;const o=
 const thud=v=>{tone(90,0,.6,.6*v,'sine',master,30);tone(52,.03,.9,.5*v,'triangle',master,28)};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
 // Cockpit voice: one channel, more urgent calls cut off less urgent ones. The radio has a channel of its own.
-const RANK={pullup:9,altitude:8,warning:7,out:4,low:4,bingo:5,counter:3},again={},log=[];let vNow=null,vEnd=0,vRank=0,vt=0;
+const RANK={pullup:9,altitude:8,warning:7,lock:6,caution:6,out:4,low:4,bingo:5,counter:3},again={},log=[];let vNow=null,vEnd=0,vRank=0,vt=0;
 function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);s.start();return s}
 function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
-const hush=()=>{vEnd=0;vRank=0;for(const k in again)delete again[k]};
+const hush=()=>{callouts.length=0;vEnd=0;vRank=0;for(const k in again)delete again[k]};
 let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
-/* F-16 tones, synthesised to the published timings.
-   Threat receiver, new ground radar: 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
-   Threat receiver, missile launch: 1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
+/* F-16 style tones, synthesised here (no recordings). Search and launch keep the published pitch and timing;
+   lock and master caution are our own.
+   radar:   new ground radar. 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
+   lock:    1250 Hz chopped 30/30 ms for 0.24 s, just before the voice says "Lock, lock".
+   launch:  1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
+   caution: master caution, three 800 Hz beeps.
    Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
-function chop(f,on,off,dur,t=0,v=.12){if(!ac)return;const o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+t;o.type='square';o.frequency.value=f;q.type='lowpass';q.frequency.value=f*3.4;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}o.connect(q);q.connect(g);g.connect(master);o.start(n);o.stop(n+dur+.05)}
-const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},launch(){chop(1000,.1,.1,2)}};
+let headset=null;function phones(){if(headset)return headset;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=c;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(master);return headset=sh}
+function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
+const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
 let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
 let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */

@@ -8,7 +8,7 @@ import base64, json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).parent
 read = lambda p: (ROOT / p).read_text(encoding="utf-8").replace("\r\n", "\n")
 CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
-VOICE = ["pullup", "altitude", "warning", "bingo", "counter", "low", "out", "r_go", "r_hot", "r_away", "r_hit", "r_miss", "r_climb", "r_home"]
+VOICE = ["pullup", "altitude", "warning", "caution", "lock", "bingo", "counter", "low", "out", "r_go", "r_hot", "r_away", "r_hit", "r_miss", "r_climb", "r_home"]
 
 voice = {k: base64.b64encode((ROOT / f"assets/voice/{k}.mp3").read_bytes()).decode() for k in VOICE}
 voice_js = "const VOICE=" + json.dumps(voice).replace('", "', '",\n"') + ";\n"

@@ -43,7 +43,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 - **關卡**：`turns` 是 [路段長, 結束時的航向角]，房子前要留約 500 公尺直線才瞄得準；轉彎太急會超過可飛的 G。改完用 autopilot 確認。
 - **手機橫式**：直拿時整個 `#root` 用 CSS 轉 90 度（`side`）。畫面尺寸要用 `VW()`/`VH()`，指標座標要用 `at2(e)`，不要直接用 `innerWidth` 或 `clientX`。開場動畫是直式，播放時 `film_` 為 true，不轉。
 - **陀螺儀**：iOS 要由點擊觸發 `requestPermission()`；FB、IG、LINE 等內建瀏覽器通常拿不到，會跳提醒。
-- **警告音**：使用者要求和 F-16 一樣，只用 F-16 有的語音（Pull up、Altitude、Warning、Bingo、Chaff flare、Low、Out）和蜂鳴聲。不要加回民航 GPWS 語音，除非使用者要求。
+- **警告音**：使用者要求和 F-16 一樣，只用 F-16 有的語音（Pull up、Altitude、Warning、Caution、Lock、Bingo、Chaff flare、Low、Out）和蜂鳴聲。不要加回民航 GPWS 語音，除非使用者要求。語音用 `tools/make_voice.py`（Kokoro，裝在 `tools/.venv`，模型檔不進 repo）產生，蜂鳴聲在 `RWR` 即時合成；不要擷取網路影片的錄音。雷達分三段：`expo` 超過 0.15 是搜尋、超過 `LOCK` 是鎖定、超過 1.7 發射飛彈。
 - **配樂**：Carol of the Bells（公版）與原創段落。不要使用 Top Gun 的音樂、台詞或素材。
 - **開場動畫**：使用者要求每次載入都播，所以一律先顯示開始畫面 `#splash`，玩家在這裡選輔助或真實（`#ask`，記在 `save.assist`、`save.picked`），選了就播放、可略過，不記錄看過沒有。時間軸由 `intro.mp3` 的播放時間驅動。改鏡頭長度要同時改 `SHOTS`、`SUBS` 和 `tools/mix_intro.py`，再重做 mp3。字幕翻譯在 `TR`，句數和順序要和 `SUBS`、`CARDS` 相同；主控台可用 `strike.intro.lang = 'ja'` 切換測試。分鏡在 `storyboard/index.html`。
 - **首頁**：左邊 `#menu`、右邊 `#plan` 航線圖，中間留給雪橇（`draw()` 裡把鏡頭往左移）。航線圖由 `chart()` 用 `pathX` 和 `LEVELS` 即時畫，改關卡會自動更新。`#root` 的 class：`short` 是高度 480 以下（手機橫式），`thin` 是寬度不到 620（不顯示航線圖）。星等門檻在 `starsFor()`，首頁和結算共用。
