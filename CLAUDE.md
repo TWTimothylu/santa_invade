@@ -5,7 +5,7 @@ three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒
 ## 指令
 
 - `python build.py`：組出 `index.html`（GitHub Pages）。加 `--claude` 另外產生 `dist/index.html`（claude.ai artifact 版）。
-- `D:\Blender\blender.exe -b assets/models/strike.blend -P tools/export_models.py`：改過 `.blend` 後重新匯出模型，再跑 `build.py`。
+- `D:\Blender\blender.exe -b assets/models/strike.blend -P tools/export_models.py`：改過 `.blend` 後重新匯出模型，再跑 `build.py`。動畫的人物和場景在 `assets/models/film.blend`，用法相同。
 - `python -m http.server`：本機試玩。不要用 `file://` 開，`intro.mp3` 會載入失敗。
 - `python tests/autopilot.py`：自動駕駛飛三關並截圖。改了物理、地形或關卡後要跑。
 
@@ -32,6 +32,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | `src/audio.js` | 語音優先順序 `RANK`、F-16 蜂鳴聲 `RWR`、低速警告、配樂 |
 | `src/flight.js` | 狀態、輸入、氣動模型、自動駕駛、投放與 CCIP、飛彈、GPWS、任務流程、`step()` |
 | `src/screens.js` | F-16 HUD、`draw()`、投放小重播、任務重播、靈敏度、選單、主迴圈 |
+| `src/actors.js` | 動畫的角色與場景：`person()`（米亞、爸爸、精靈）、`bust()`（聖誕老人）、`arm()` 會彎的手臂與手勢、`room()`、`carrier()`，插在 `intro.js` 的 `@@ACTORS` 位置 |
 | `src/intro.js` | 58 秒開場動畫，插在 `screens.js` 的 `@@INTRO` 位置 |
 | `src/ending.js` | 38 秒結尾動畫的分鏡、字幕與合成配樂，插在 `intro.js` 的 `@@ENDING` 位置，共用開場的角色和播放器 |
 
@@ -39,7 +40,8 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 
 ## 要知道的事
 
-- **模型**：雪橇、聖誕老人、馴鹿（`deer`、`leg`、`shin`）、禮物、飛彈、雪人、木屋、小屋都在 `assets/models/strike.blend`，每個 collection 是一個模型，原點就是遊戲裡的原點，Blender 的 +Y 是遊戲的前方 `-z`。匯出只讀材質的自訂屬性（`rgb`、`rough`、`metal`、`glow`、`tint`）和頂點色 `Col`，不讀貼圖；在 Blender 改材質時要一起改自訂屬性。`tools/make_models.py` 會從頭重建並**覆蓋** `strike.blend`，手動改過就只跑匯出。樹、橋、障礙物、開場的航艦和人物仍是程式做的。
+- **模型**：雪橇、聖誕老人、馴鹿（`deer`、`leg`、`shin`）、禮物、飛彈、雪人、木屋、小屋都在 `assets/models/strike.blend`，每個 collection 是一個模型，原點就是遊戲裡的原點，Blender 的 +Y 是遊戲的前方 `-z`。匯出只讀材質的自訂屬性（`rgb`、`rough`、`metal`、`glow`、`tint`）和頂點色 `Col`，不讀貼圖；在 Blender 改材質時要一起改自訂屬性。`tools/make_models.py` 會從頭重建並**覆蓋** `strike.blend`，手動改過就只跑匯出。樹、橋、障礙物仍是程式做的。
+- **動畫模型**：`film.blend` 由 `tools/make_film.py` 建立（同樣會**覆蓋**），和 `make_models.py` 共用 `tools/modelkit.py`。人物面向 `+z`；頭部零件以頭的半徑為 1，眼球、眼皮、眉毛、嘴、手是分開的 collection，由 `actors.js` 組裝。嘴型（`open`、`small`、`sad`、`smile`、`grin`）、聖誕老人張嘴、帽尖搖晃是形狀鍵，匯出成 morph target；基準（Basis）是閉嘴，存檔時其他形狀鍵的值要是 0。動畫仍由遊戲引擎即時播放，不是預先算好的影片，動作寫在 `intro.js`、`ending.js` 的分鏡裡；`blink(人, 秒)` 每格要呼叫一次，表情才會更新。
 - **座標**：公尺，飛行方向是 `-z`，`+x` 向右。關卡裡的距離是 `d = -z`，山脊在 `d = len`，最後目標在 `len + 1050`。
 - **狀態** `st`：`home`、`intro`、`fly`、`crash`、`pause`、`end`、`replay`。物理固定 1/60 秒一步。
 - **氣動**：1 G 失速 55 m/s，最佳轉彎速度約 165 m/s（可拉到 9 G）。FBW 限制攻角約 21.5 度。輔助模式的左右是坡度，真實模式是滾轉率。

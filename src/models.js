@@ -7,6 +7,7 @@ const geo=name=>{const m=MODELS[name];if(m.g)return m.g;
  const p=new Float32Array(n*3),q=new Float32Array(n*3),c=new Float32Array(n*3),f=new Uint8Array(n*4),k=m.s/32767,L=Float32Array.from({length:256},(_,i)=>{const x=i/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});
  for(let i=0;i<n;i++)for(let j=0;j<3;j++){p[i*3+j]=P[j][i]*k;q[i*3+j]=(N[j][i]<<24>>24)/127;c[i*3+j]=L[C[j][i]];f[i*4+j]=F[j][i]}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('fin',new T.BufferAttribute(f,4,true));g.setIndex(new T.BufferAttribute(ix,1));
+ if(m.m){const u=m.s/16383;g.morphTargetsRelative=true;g.morphAttributes.position=m.m.map(name=>{const D3=[s16(n),s16(n),s16(n)],a=new Float32Array(n*3);for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*3+j]=D3[j][i]*u;const b=new T.BufferAttribute(a,3);b.name=name;return b})} // 形狀鍵
  m.d='';return m.g=g};
 // 同一個模型換包裝紙的顏色：fin.z 為 1 的頂點乘上 c
 const dyed=(name,c)=>{const g=geo(name).clone(),a=g.attributes.color,f=g.attributes.fin,t=new T.Color(c);for(let i=0;i<a.count;i++)if(f.getZ(i)>.9)a.setXYZ(i,a.getX(i)*t.r,a.getY(i)*t.g,a.getZ(i)*t.b);return g};

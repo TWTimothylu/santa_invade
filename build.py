@@ -13,12 +13,12 @@ VOICE = ["pullup", "altitude", "warning", "caution", "lock", "bingo", "counter",
 voice = {k: base64.b64encode((ROOT / f"assets/voice/{k}.mp3").read_bytes()).decode() for k in VOICE}
 voice_js = "const VOICE=" + json.dumps(voice).replace('", "', '",\n"') + ";\n"
 
-# Blender 模型：tools/make_models.py 建模，tools/export_models.py 匯出
-models_js = "const MODELS=" + read("assets/models/models.json") + ";\n"
+# Blender 模型：任務用的 strike.blend 和動畫用的 film.blend，由 tools/export_models.py 匯出
+models_js = "const MODELS={..." + read("assets/models/models.json") + ",\n..." + read("assets/models/film.json") + "};\n"
 
 # 順序很重要：全部接成同一個 <script>，後面的檔案會用到前面宣告的東西
 claude = (read("src/page.html") + read("src/i18n.js") + read("src/core.js") + models_js + read("src/models.js") + read("src/kit.js") + read("src/world.js") + voice_js
-          + read("src/audio.js") + read("src/flight.js") + read("src/screens.js").replace("@@INTRO", read("src/intro.js").replace("@@ENDING", read("src/ending.js"))))
+          + read("src/audio.js") + read("src/flight.js") + read("src/screens.js").replace("@@INTRO", read("src/intro.js").replace("@@ACTORS", read("src/actors.js")).replace("@@ENDING", read("src/ending.js"))))
 
 meta = read("src/site-meta.html")
 site = re.sub(r'<meta name="claude:search".*?>\n', lambda m: meta, claude, count=1).replace(CDN, "three.min.js")
