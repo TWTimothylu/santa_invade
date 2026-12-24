@@ -47,6 +47,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 - **配樂**：Carol of the Bells（公版）與原創段落。不要使用 Top Gun 的音樂、台詞或素材。
 - **開場動畫**：使用者要求每次載入都播，所以一律先顯示開始畫面 `#splash`，玩家在這裡選輔助或真實（`#ask`，記在 `save.assist`、`save.picked`），選了就播放、可略過，不記錄看過沒有。時間軸由 `intro.mp3` 的播放時間驅動。改鏡頭長度要同時改 `SHOTS`、`SUBS` 和 `tools/mix_intro.py`，再重做 mp3。字幕翻譯在 `TR`，句數和順序要和 `SUBS`、`CARDS` 相同；主控台可用 `strike.intro.lang = 'ja'` 切換測試。分鏡在 `storyboard/index.html`。
 - **首頁**：左邊 `#menu`、右邊 `#plan` 航線圖，中間留給雪橇（`draw()` 裡把鏡頭往左移）。航線圖由 `chart()` 用 `pathX` 和 `LEVELS` 即時畫，改關卡會自動更新。`#root` 的 class：`short` 是高度 480 以下（手機橫式），`thin` 是寬度不到 620（不顯示航線圖）。星等門檻在 `starsFor()`，首頁和結算共用。
+- **全螢幕**：開始畫面、首頁和所有選單的 `.full` 按鈕，由 `flipFull()` 切換；`canFull` 為 false（例如 iPhone 的瀏覽器）時不顯示。
 - **結尾動畫**：三關都投進主目標（`save.won`）後，結算畫面的主按鈕變成「看結局」，選單也會多一個「看結局」。橫式播放，不轉直。聲音全部即時合成（`ENDEV`，秒數要和 `ENDING` 的鏡頭長度對齊），塔台那句沿用 `r_home`；字幕是 `ESUBS`、`ECARDS` 和 `TR` 的 `esubs`、`ecards`。預覽用 `strike.intro.ending()`。
 - **除錯**：主控台有 `strike`，例如 `strike.level(2)`、`strike.start()`、`strike.bot = true`（自動駕駛）、`strike.s`（目前狀態）、`strike.intro.seek(41)`。
 

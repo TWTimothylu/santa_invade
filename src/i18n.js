@@ -26,6 +26,7 @@ const TXT={
  pReal:['You control the roll and hold the bank. Gifts are unguided.','自己控制滾轉和坡度，禮物沒有導引。給想挑戰的人。','ロールと傾きを自分で操作。誘導なしの上級者向け。'],
  tagRec:['Recommended','推薦','おすすめ'],tagLast:['Last used','上次使用','前回使用'],
  skip:['Skip to menu','不看開場，直接進選單','オープニングを飛ばす'],loading:['LOADING…','載入中…','読み込み中…'],
+ fullOn:['Full screen','全螢幕','全画面'],fullOff:['Exit full screen','離開全螢幕','全画面を終了'],
  scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
  boost:['BOOST','紅鼻加力','赤鼻ブースト'],flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],throttle:['Throttle','油門','スロットル'],
  setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],

@@ -140,7 +140,12 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
-function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
+let noWide=false;function goWide(){if(!coarse||noWide)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
+// 選單上的全螢幕按鈕。玩家自己按離開後，出擊時就不再自動進全螢幕（noWide）
+const fullEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function paintFull(){const on=!!fullEl(),k=on?'fullOff':'fullOn';for(const b of document.querySelectorAll('.full')){b.hidden=!canFull;b.title=pl(k);b.setAttribute('aria-label',en(k));b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}}
+async function flipFull(){const d=document,e=d.documentElement;try{if(fullEl()){noWide=true;await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{noWide=false;await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen())}}catch(q){}}
+for(const b of document.querySelectorAll('.full'))b.onclick=flipFull;for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,paintFull);
 let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
 $('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
@@ -214,9 +219,9 @@ $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)
 const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
-const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();menu()};
+const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu()};
 for(const e of document.querySelectorAll('.lang'))e.onclick=v=>{const k=v.target.closest('button')?.dataset.l;if(k){setLang(k);e.querySelector(`[data-l=${k}]`).focus({preventScroll:true})}};
-paintText();
+paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);

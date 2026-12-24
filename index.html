@@ -36,9 +36,13 @@ button{line-height:1.12;font-size:18px}
 #head{width:100%}
 .lang{display:flex;gap:2px;padding:4px;border-radius:9px;background:rgba(12,18,34,.62)}
 .lang button{height:36px;min-width:0;padding:0 11px;font-size:14px;background:none;border-radius:6px}.lang button[aria-pressed=true]{background:#fff;color:#1a2440}
-#home .lang{position:absolute;top:calc(14px + var(--t));right:calc(44px + var(--r))}
+.tools{display:flex;gap:8px;align-items:center}
+/* 全螢幕按鈕：開始畫面和首頁接在語言切換右邊，其他選單放右上角；不支援的瀏覽器（iPhone）不顯示 */
+.full{width:44px;min-width:44px;height:44px;padding:0;border-radius:9px;background:rgba(12,18,34,.62)}.full:hover{background:rgba(52,64,104,.9)}.full svg{width:22px;height:22px}
+.layer>.full{position:absolute;top:calc(12px + var(--t));right:calc(16px + var(--r))}
+#home .tools{position:absolute;top:calc(14px + var(--t));right:calc(44px + var(--r))}
 #splash h1 x-b{transform-origin:50% 50%}
-#splash .lang{position:absolute;top:calc(14px + var(--t));right:calc(20px + var(--r))}
+#splash .tools{position:absolute;top:calc(14px + var(--t));right:calc(20px + var(--r))}
 /* 首頁：左邊任務與出擊，右邊紙本航線圖，中間留給雪橇 */
 #home{display:grid;grid-template-columns:minmax(0,440px) auto;justify-content:space-between;align-items:center;gap:20px;padding:calc(28px + var(--t)) calc(44px + var(--r)) calc(24px + var(--b)) calc(44px + var(--l));background:linear-gradient(90deg,rgba(8,12,26,.86),rgba(8,12,26,.62) 34%,rgba(8,12,26,0) 62%)}
 #menu{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
@@ -76,12 +80,12 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:15px;line-height:1.1}
 #facts dd{font-size:17px;font-weight:700;color:#1a2440;font-variant-numeric:tabular-nums}
 #legend{display:flex;gap:14px;margin-top:6px;font-size:15px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
-.thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .lang{right:20px}
+.thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .tools{right:20px}
 @media(max-height:760px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
 @media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
 .short #home{grid-template-columns:minmax(0,450px) auto;gap:16px;padding:calc(12px + var(--t)) calc(20px + var(--r)) calc(8px + var(--b)) calc(20px + var(--l))}
 .short #home #menu{gap:7px}
-.short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .lang{position:static;padding:2px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
+.short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .tools{position:static;gap:5px}.short #home .lang{padding:2px}.short #home .full{width:40px;min-width:40px;height:40px}.short.narrow #home .lang button{padding:0 6px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
 .short #miss{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .short #home #miss button{grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;gap:2px 6px;height:64px;padding:0 9px}
 .short #miss span{grid-column:1/3;font-size:16px;line-height:1.05}.short #miss x-s{font-size:11px;line-height:1.2}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
@@ -200,7 +204,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 
 <div id="home" class="layer">
   <div id="menu">
-    <div id="head"><h1 data-t="title"></h1><div class="lang" role="group" data-a="lang"></div></div>
+    <div id="head"><h1 data-t="title"></h1><div class="tools"><div class="lang" role="group" data-a="lang"></div><button class="full" hidden></button></div></div>
     <div id="miss" role="group" data-a="pick"></div>
     <p id="brief"></p>
     <div id="act"><button id="go" class="go" data-t="go"></button><button id="mode"></button></div>
@@ -212,7 +216,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 </div>
 
 <div id="splash" class="layer" hidden>
-  <div class="lang" role="group" data-a="lang"></div>
+  <div class="tools"><div class="lang" role="group" data-a="lang"></div><button class="full" hidden></button></div>
   <h1 data-t="title"></h1>
   <h2 id="askq" data-t="askMode"></h2>
   <div id="ask" role="group" aria-labelledby="askq"><button data-m="1"><b data-t="assist"></b><span data-t="pAssist"></span><i></i></button><button data-m="0"><b data-t="real"></b><span data-t="pReal"></span><i></i></button></div>
@@ -222,17 +226,20 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 <div id="intro" class="layer" hidden><div id="icard"></div><div id="isub"></div><button id="iskip">SKIP</button></div>
 
 <div id="set" class="layer" hidden>
+  <button class="full" hidden></button>
   <h2 data-t="setTitle"></h2>
   <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
   <div class="row"><button id="inv"></button><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
 </div>
 
 <div id="mrep" class="layer" hidden>
+  <button class="full" hidden></button>
   <div id="rinfo"></div>
   <div class="row"><button id="rplay" data-a="playPause"></button><div class="sl" id="seek" role="slider" tabindex="0" data-a="progress" aria-valuemin="0" aria-valuemax="100"></div><button id="rspeed" data-a="speed"></button><button id="rcam"></button><button id="rclose" data-t="close"></button></div>
 </div>
 
 <div id="panel" class="layer" hidden>
+  <button class="full" hidden></button>
   <div id="stars"></div>
   <h2 id="msg"></h2>
   <table id="sub"></table>
@@ -278,6 +285,7 @@ const TXT={
  pReal:['You control the roll and hold the bank. Gifts are unguided.','自己控制滾轉和坡度，禮物沒有導引。給想挑戰的人。','ロールと傾きを自分で操作。誘導なしの上級者向け。'],
  tagRec:['Recommended','推薦','おすすめ'],tagLast:['Last used','上次使用','前回使用'],
  skip:['Skip to menu','不看開場，直接進選單','オープニングを飛ばす'],loading:['LOADING…','載入中…','読み込み中…'],
+ fullOn:['Full screen','全螢幕','全画面'],fullOff:['Exit full screen','離開全螢幕','全画面を終了'],
  scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
  boost:['BOOST','紅鼻加力','赤鼻ブースト'],flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],throttle:['Throttle','油門','スロットル'],
  setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],
@@ -1066,7 +1074,12 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
-function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
+let noWide=false;function goWide(){if(!coarse||noWide)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
+// 選單上的全螢幕按鈕。玩家自己按離開後，出擊時就不再自動進全螢幕（noWide）
+const fullEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function paintFull(){const on=!!fullEl(),k=on?'fullOff':'fullOn';for(const b of document.querySelectorAll('.full')){b.hidden=!canFull;b.title=pl(k);b.setAttribute('aria-label',en(k));b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}}
+async function flipFull(){const d=document,e=d.documentElement;try{if(fullEl()){noWide=true;await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{noWide=false;await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen())}}catch(q){}}
+for(const b of document.querySelectorAll('.full'))b.onclick=flipFull;for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,paintFull);
 let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
 $('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
@@ -1418,9 +1431,9 @@ $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)
 const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
-const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();menu()};
+const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu()};
 for(const e of document.querySelectorAll('.lang'))e.onclick=v=>{const k=v.target.closest('button')?.dataset.l;if(k){setLang(k);e.querySelector(`[data-l=${k}]`).focus({preventScroll:true})}};
-paintText();
+paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
