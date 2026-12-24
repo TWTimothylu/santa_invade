@@ -179,7 +179,7 @@ const black=()=>{R.setScissorTest(false);R.setClearColor(0x05070f,1);R.clear()};
 async function ending(){if(O.on||O.gate)return;audio();O.gate=true;if(O.sets.length)strike_sets();reel=FINALE;const e=$('intro');$('home').hidden=$('panel').hidden=$('radio').hidden=$('iskip').hidden=true;e.lang=TR[O.lang].tag;e.style.background='#05070f';$('icard').textContent=TR[O.lang].load;$('icard').dataset.v='-';$('isub').textContent='';e.hidden=false;await wait(40);
  try{await warm()}catch(x){console.error(x);O.gate=false;O.on=true;$('iskip').hidden=false;return end(false)}
  O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){try{await ac.resume()}catch(x){}openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
-async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').innerHTML=bi('loading');await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
+async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
  O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=0;clock=0;film_=true;show('intro');menuGate(false);turnPage();resize();black();g2.clearRect(0,0,pw,ph);$('radio').hidden=true;
  mode='clock';if(ac&&O.buf){try{await ac.resume()}catch(e){}O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=ac.currentTime;stall=0;clock=Math.max(0,lastAc-at0)}else if((stall+=dt)>1.2)mode='clock'}O.t=clock;if(reel.fin){endSound();if(O.t>=reel.end)end(false);return}
@@ -195,5 +195,5 @@ function strike_sets(){for(const k of O.sets){S.remove(k.G);k.G.traverse(o=>{o.g
 function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}catch(e){}O.src=null;$('icard').textContent=$('isub').textContent='';$('icard').dataset.v='';strike_sets();$('intro').style.background='';if(reel.fin){closeSound();save.fin=true;reel=OPENING}
  applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
-function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
+function menuGate(b){$('splash').classList.toggle('busy',b);$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
 return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();

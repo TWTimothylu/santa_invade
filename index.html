@@ -58,7 +58,7 @@ h1{font-size:88px;font-style:normal}h1 x-b{transform:skewX(-8deg);transform-orig
 #act{display:flex;gap:12px;align-items:center}
 .go{background:var(--red);font-weight:700;font-size:18px;height:56px;padding:0 30px}
 #go{height:64px;padding:0 46px;font-size:28px;border-radius:10px;letter-spacing:.04em}#go x-s{font-size:14px;font-weight:700}
-#go:hover,#sgo:hover{background:#ec343d}
+#go:hover{background:#ec343d}
 #mode{display:flex;gap:4px;height:64px;padding:6px;border-radius:10px}
 #mode span{display:grid;place-items:center;height:100%;padding:0 14px;border-radius:6px;opacity:.85}
 #mode .on{background:#fff;color:#1a2440;opacity:1}
@@ -144,7 +144,20 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 @media(max-width:560px){.narrow #rcam{display:none}}
 /* opening film */
 #splash{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;text-align:center;padding-bottom:calc(56px + var(--b));background:linear-gradient(rgba(8,12,26,.15) 30%,rgba(8,12,26,.86))}
-#splash .go{min-width:180px}#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
+#splash h2{font-size:26px;line-height:1.05}#splash h2 x-s{font-size:15px;margin-top:4px}
+#ask{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:12px;width:100%;justify-content:center}
+#ask button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;height:auto;min-height:132px;padding:14px 16px;text-align:left;border-radius:10px;background:rgba(20,28,52,.86);border:2px solid rgba(255,255,255,.28)}
+#ask .top{background:#fff;color:#1a2440;border-color:#fff}
+#ask button:hover{border-color:#ffd35c}
+#ask b{font-size:26px;line-height:1}#ask b x-s{font-size:14px;margin-top:3px}
+#ask span{font:500 14px/1.35 "Noto Sans TC",sans-serif}#ask span x-s{font-size:12.5px;margin-top:3px}
+#ask i{position:absolute;top:12px;right:12px;padding:4px 9px;border-radius:5px;background:var(--red);color:#fff;font-style:normal;font-size:14px;line-height:1.1}#ask i:empty{display:none}#ask i x-s{display:inline;font-size:12px;opacity:1}
+#swait{display:none;font:700 24px/1.1 "Saira Condensed","Noto Sans TC",sans-serif}#splash.busy>:not(h1,#swait){display:none}#splash.busy #swait{display:block}
+@media(max-width:560px){#ask{grid-template-columns:minmax(0,1fr)}#ask button{min-height:0}}
+@media(max-height:480px){#splash{gap:8px;padding-bottom:calc(10px + var(--b))}#splash h1{font-size:44px}#splash h1 x-s{font-size:14px;margin-top:2px}#splash h2{font-size:21px}#splash h2 x-s{font-size:13px;margin-top:2px}#ask button{min-height:0;padding:10px 14px}}
+@media(max-height:480px) and (max-width:760px){#splash h1{align-self:flex-start;text-align:left;font-size:36px}}
+@media(max-width:560px) and (max-height:740px){#splash{gap:8px;padding-bottom:calc(8px + var(--b))}#splash h1{font-size:44px}#splash h1 x-s{font-size:14px;margin-top:2px}#splash h2{font-size:21px}#splash h2 x-s{font-size:13px}#ask{gap:8px}#ask button{padding:10px 14px}}
+#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
 #intro{pointer-events:none;padding:0}
 #isub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11% + var(--b));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(21px,3.1vh,30px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000}
 #icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
@@ -201,7 +214,9 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 <div id="splash" class="layer" hidden>
   <div class="lang" role="group" data-a="lang"></div>
   <h1 data-t="title"></h1>
-  <button id="sgo" class="go" data-t="start"></button>
+  <h2 id="askq" data-t="askMode"></h2>
+  <div id="ask" role="group" aria-labelledby="askq"><button data-m="1"><b data-t="assist"></b><span data-t="pAssist"></span><i></i></button><button data-m="0"><b data-t="real"></b><span data-t="pReal"></span><i></i></button></div>
+  <p id="swait" role="status" data-t="loading"></p>
   <button id="sno" class="plain" data-t="skip"></button>
 </div>
 <div id="intro" class="layer" hidden><div id="icard"></div><div id="isub"></div><button id="iskip">SKIP</button></div>
@@ -258,7 +273,11 @@ const TXT={
  houses:[n=>`Houses ${n}`,'房屋','家'],obstacles:[n=>`Obstacles ${n}`,'障礙','障害物'],target:['Target','主目標','目標'],begin:['Start','起點','出発点'],
  dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],radar:['Radar floor','雷達高度','レーダー高度'],
  lang:['Second language','副語言','第二言語'],enOnly:['EN only'],
- start:['START','開始','スタート'],skip:['Skip to menu','不看開場，直接進選單','オープニングを飛ばす'],loading:['LOADING…','載入中…','読み込み中…'],
+ askMode:['How do you want to fly?','選擇操控方式，馬上出發','操縦モードを選んで出発'],
+ pAssist:['The sleigh levels itself and gifts steer slightly. Best for a first flight.','放手自動改平，禮物會微微修正。第一次玩選這個。','離せば水平に戻り、贈り物も少し誘導。初めての方に。'],
+ pReal:['You control the roll and hold the bank. Gifts are unguided.','自己控制滾轉和坡度，禮物沒有導引。給想挑戰的人。','ロールと傾きを自分で操作。誘導なしの上級者向け。'],
+ tagRec:['Recommended','推薦','おすすめ'],tagLast:['Last used','上次使用','前回使用'],
+ skip:['Skip to menu','不看開場，直接進選單','オープニングを飛ばす'],loading:['LOADING…','載入中…','読み込み中…'],
  scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
  boost:['BOOST','紅鼻加力','赤鼻ブースト'],flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],throttle:['Throttle','油門','スロットル'],
  setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],
@@ -345,7 +364,7 @@ const LEVELS=[
   houses:[[1850,-10],[4100,10],[6000,-8],[8000,0]],
   obs:[[800,'bridge',70],[1300,'cable',72,16],[2350,'pillars',31],[2950,'arch',34,44],[3450,'mill',-30],[4500,'cable',70,16],[4850,'bridge',62],[5200,'gondola',54],[5480,'arch',32,42],[6500,'canes',24],[7000,'cable',68,16],[7450,'bridge',64],[8600,'mill',30]],
   sun:[.66,.34,.1],top:'#31508f',mid:'#c48f8c',low:'#ffb27a',lit:'#ffc489',mist:[-10,50,.22],cloud:.3,fog:.00036,stars:0,night:0,sea:null,rock:'#a8694a',wood:'#3b4a30',pal:['#b07a55','#93664a','#7d5139',190,170],water:['#23365f','#3f5a72'],tree:'pine'}];
-let lv=0,save={best:[],open:0,assist:true,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.map((l,i)=>(save.best[i]||0)>72);
@@ -1030,6 +1049,7 @@ function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hid
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
  $('keys').innerHTML='<p>'+bi(save.assist?'hAssist':'hReal')+'</p>'+(coarse?'<p>'+bi('hTouch')+'</p>':'<ul>'+[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']].map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
+ for(const b of $('ask').children){const top=(b.dataset.m==='1')===(save.picked?save.assist:true);b.className=top?'top':'';b.lastChild.innerHTML=top?bi(save.picked?'tagLast':'tagRec'):''}
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
 function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
@@ -1044,7 +1064,7 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
  $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
-$('mode').onclick=()=>{save.assist=!save.assist;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
+$('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
 let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
@@ -1374,7 +1394,7 @@ const black=()=>{R.setScissorTest(false);R.setClearColor(0x05070f,1);R.clear()};
 async function ending(){if(O.on||O.gate)return;audio();O.gate=true;if(O.sets.length)strike_sets();reel=FINALE;const e=$('intro');$('home').hidden=$('panel').hidden=$('radio').hidden=$('iskip').hidden=true;e.lang=TR[O.lang].tag;e.style.background='#05070f';$('icard').textContent=TR[O.lang].load;$('icard').dataset.v='-';$('isub').textContent='';e.hidden=false;await wait(40);
  try{await warm()}catch(x){console.error(x);O.gate=false;O.on=true;$('iskip').hidden=false;return end(false)}
  O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){try{await ac.resume()}catch(x){}openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
-async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').innerHTML=bi('loading');await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
+async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
  O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=0;clock=0;film_=true;show('intro');menuGate(false);turnPage();resize();black();g2.clearRect(0,0,pw,ph);$('radio').hidden=true;
  mode='clock';if(ac&&O.buf){try{await ac.resume()}catch(e){}O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=ac.currentTime;stall=0;clock=Math.max(0,lastAc-at0)}else if((stall+=dt)>1.2)mode='clock'}O.t=clock;if(reel.fin){endSound();if(O.t>=reel.end)end(false);return}
@@ -1390,10 +1410,11 @@ function strike_sets(){for(const k of O.sets){S.remove(k.G);k.G.traverse(o=>{o.g
 function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}catch(e){}O.src=null;$('icard').textContent=$('isub').textContent='';$('icard').dataset.v='';strike_sets();$('intro').style.background='';if(reel.fin){closeSound();save.fin=true;reel=OPENING}
  applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
-function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
+function menuGate(b){$('splash').classList.toggle('busy',b);$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
 return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
 
-$('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
+// 開始畫面：先選輔助或真實，選了就播開場並出發
+$('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)return;save.assist=b.dataset.m==='1';save.picked=true;keep();menu();audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換

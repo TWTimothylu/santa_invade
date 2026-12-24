@@ -51,7 +51,7 @@ h1{font-size:88px;font-style:normal}h1 x-b{transform:skewX(-8deg);transform-orig
 #act{display:flex;gap:12px;align-items:center}
 .go{background:var(--red);font-weight:700;font-size:18px;height:56px;padding:0 30px}
 #go{height:64px;padding:0 46px;font-size:28px;border-radius:10px;letter-spacing:.04em}#go x-s{font-size:14px;font-weight:700}
-#go:hover,#sgo:hover{background:#ec343d}
+#go:hover{background:#ec343d}
 #mode{display:flex;gap:4px;height:64px;padding:6px;border-radius:10px}
 #mode span{display:grid;place-items:center;height:100%;padding:0 14px;border-radius:6px;opacity:.85}
 #mode .on{background:#fff;color:#1a2440;opacity:1}
@@ -137,7 +137,20 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 @media(max-width:560px){.narrow #rcam{display:none}}
 /* opening film */
 #splash{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;text-align:center;padding-bottom:calc(56px + var(--b));background:linear-gradient(rgba(8,12,26,.15) 30%,rgba(8,12,26,.86))}
-#splash .go{min-width:180px}#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
+#splash h2{font-size:26px;line-height:1.05}#splash h2 x-s{font-size:15px;margin-top:4px}
+#ask{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:12px;width:100%;justify-content:center}
+#ask button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;height:auto;min-height:132px;padding:14px 16px;text-align:left;border-radius:10px;background:rgba(20,28,52,.86);border:2px solid rgba(255,255,255,.28)}
+#ask .top{background:#fff;color:#1a2440;border-color:#fff}
+#ask button:hover{border-color:#ffd35c}
+#ask b{font-size:26px;line-height:1}#ask b x-s{font-size:14px;margin-top:3px}
+#ask span{font:500 14px/1.35 "Noto Sans TC",sans-serif}#ask span x-s{font-size:12.5px;margin-top:3px}
+#ask i{position:absolute;top:12px;right:12px;padding:4px 9px;border-radius:5px;background:var(--red);color:#fff;font-style:normal;font-size:14px;line-height:1.1}#ask i:empty{display:none}#ask i x-s{display:inline;font-size:12px;opacity:1}
+#swait{display:none;font:700 24px/1.1 "Saira Condensed","Noto Sans TC",sans-serif}#splash.busy>:not(h1,#swait){display:none}#splash.busy #swait{display:block}
+@media(max-width:560px){#ask{grid-template-columns:minmax(0,1fr)}#ask button{min-height:0}}
+@media(max-height:480px){#splash{gap:8px;padding-bottom:calc(10px + var(--b))}#splash h1{font-size:44px}#splash h1 x-s{font-size:14px;margin-top:2px}#splash h2{font-size:21px}#splash h2 x-s{font-size:13px;margin-top:2px}#ask button{min-height:0;padding:10px 14px}}
+@media(max-height:480px) and (max-width:760px){#splash h1{align-self:flex-start;text-align:left;font-size:36px}}
+@media(max-width:560px) and (max-height:740px){#splash{gap:8px;padding-bottom:calc(8px + var(--b))}#splash h1{font-size:44px}#splash h1 x-s{font-size:14px;margin-top:2px}#splash h2{font-size:21px}#splash h2 x-s{font-size:13px}#ask{gap:8px}#ask button{padding:10px 14px}}
+#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
 #intro{pointer-events:none;padding:0}
 #isub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11% + var(--b));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(21px,3.1vh,30px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000}
 #icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
@@ -194,7 +207,9 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 <div id="splash" class="layer" hidden>
   <div class="lang" role="group" data-a="lang"></div>
   <h1 data-t="title"></h1>
-  <button id="sgo" class="go" data-t="start"></button>
+  <h2 id="askq" data-t="askMode"></h2>
+  <div id="ask" role="group" aria-labelledby="askq"><button data-m="1"><b data-t="assist"></b><span data-t="pAssist"></span><i></i></button><button data-m="0"><b data-t="real"></b><span data-t="pReal"></span><i></i></button></div>
+  <p id="swait" role="status" data-t="loading"></p>
   <button id="sno" class="plain" data-t="skip"></button>
 </div>
 <div id="intro" class="layer" hidden><div id="icard"></div><div id="isub"></div><button id="iskip">SKIP</button></div>

@@ -123,6 +123,7 @@ function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hid
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
  $('keys').innerHTML='<p>'+bi(save.assist?'hAssist':'hReal')+'</p>'+(coarse?'<p>'+bi('hTouch')+'</p>':'<ul>'+[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']].map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
+ for(const b of $('ask').children){const top=(b.dataset.m==='1')===(save.picked?save.assist:true);b.className=top?'top':'';b.lastChild.innerHTML=top?bi(save.picked?'tagLast':'tagRec'):''}
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
 function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
@@ -137,7 +138,7 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
  $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
-$('mode').onclick=()=>{save.assist=!save.assist;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
+$('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
 let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
@@ -208,7 +209,8 @@ let t0=0,stop=false,slow=0,dpr=Math.min(devicePixelRatio||1,2);
 function pace(dt){if(st==='pause'||dt<=0||dt>.09)return;slow=slow*.985+(dt>.024?1:0)*.015;if(slow>.6&&dpr>1){dpr=Math.max(1,dpr-.25);slow=0;R.setPixelRatio(dpr);resize()}}
 function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(t-t0)/1000||0);t0=t;pace(dt);tryStick(dt);if(st==='replay')barDraw();if(st!=='pause'){let r=dt;while(r>1e-5){const s=Math.min(r,1/60);step(s);r-=s}}draw(st==='pause'?0:dt)}
 @@INTRO
-$('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
+// 開始畫面：先選輔助或真實，選了就播開場並出發
+$('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)return;save.assist=b.dataset.m==='1';save.picked=true;keep();menu();audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換

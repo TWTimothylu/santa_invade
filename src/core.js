@@ -44,7 +44,7 @@ const LEVELS=[
   houses:[[1850,-10],[4100,10],[6000,-8],[8000,0]],
   obs:[[800,'bridge',70],[1300,'cable',72,16],[2350,'pillars',31],[2950,'arch',34,44],[3450,'mill',-30],[4500,'cable',70,16],[4850,'bridge',62],[5200,'gondola',54],[5480,'arch',32,42],[6500,'canes',24],[7000,'cable',68,16],[7450,'bridge',64],[8600,'mill',30]],
   sun:[.66,.34,.1],top:'#31508f',mid:'#c48f8c',low:'#ffb27a',lit:'#ffc489',mist:[-10,50,.22],cloud:.3,fog:.00036,stars:0,night:0,sea:null,rock:'#a8694a',wood:'#3b4a30',pal:['#b07a55','#93664a','#7d5139',190,170],water:['#23365f','#3f5a72'],tree:'pine'}];
-let lv=0,save={best:[],open:0,assist:true,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.map((l,i)=>(save.best[i]||0)>72);
