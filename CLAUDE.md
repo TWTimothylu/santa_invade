@@ -12,7 +12,7 @@ three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒
 
 ## 發布
 
-- GitHub Pages：https://github.com/TWTimothylu/santa_invade ，網址 https://twtimothylu.github.io/santa_invade/ 。`main` 根目錄直接當網站，推送時 `index.html`、`intro.mp3`、`three.min.js`、`cover.jpg`、`.nojekyll` 都要在。交接當下還沒有推送過，repo 是空的，Pages 也還沒開。
+- GitHub Pages：https://github.com/TWTimothylu/santa_invade ，網址 https://twtimothylu.github.io/santa_invade/ 。`main` 根目錄直接當網站，推送時 `index.html`、`intro.mp3`、`three.min.js`、`cover.jpg`、`.nojekyll` 都要在。Pages 已開啟，推送到 `main` 後會自動更新網站。
 - claude.ai artifact（公開中）：https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9 。上傳 `dist/index.html` 和 `intro.mp3`；需要 `motion` capability 才有陀螺儀。
 
 ## 原始碼
