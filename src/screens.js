@@ -87,7 +87,7 @@ function draw(dt){
  if(st==='intro')intro.camera();
  cam.updateMatrixWorld();sky.position.copy(cam.position);skyMat.uniforms.t.value=calm?0:time;
  {const a=snowGeo.attributes.position,c=cam.position,C=[c.x,c.y,c.z],w=[W.x,-4,W.z],vv=[V.x,V.y,V.z],n=Math.floor(NS*(.35+.65*LEVELS[lv].snow));for(let i=0;i<n;i++)for(let k=0;k<3;k++){const j=i*3+k;flk[j]+=dt*w[k];let d=flk[j]-C[k];if(d>SB/2||d<-SB/2)flk[j]=C[k]+(((d+SB/2)%SB)+SB)%SB-SB/2;a.array[i*6+k]=flk[j];a.array[i*6+3+k]=flk[j]-(vv[k]-w[k])*.016}snowGeo.setDrawRange(0,n*2);a.needsUpdate=true}
- if(st==='fly'){$('thr').firstElementChild.style.height=22+n1*($('thr').clientHeight-44)+'px';drawJoy();$('boost').classList.toggle('on',boosting);const s='星星<br>誘餌 '+flares;if($('flare').dataset.n!=flares){$('flare').dataset.n=flares;$('flare').innerHTML=s}}
+ if(st==='fly'){$('thr').firstElementChild.style.height=22+n1*($('thr').clientHeight-44)+'px';drawJoy();$('boost').classList.toggle('on',boosting);const s=lang2+flares;if($('flare').dataset.n!==s){$('flare').dataset.n=s;$('flare').innerHTML=bi('flare')+`<u>${flares}</u>`}}
  hudDraw();
  if(ac&&ac.state==='running'){const n=ac.currentTime,on=st==='fly'||st==='crash'||st==='replay'&&!film.hold,k=clamp(sp/220,.2,1.3);windG.gain.setTargetAtTime(on?k*k*.2:st==='home'?.03:0,n,.15);wind.frequency.setTargetAtTime(380+k*900+Math.max(0,nz-1)*60,n,.12);boomG.gain.setTargetAtTime(on?.12+n1*.16+(boosting?.35:0):0,n,.12);boom.frequency.setTargetAtTime(boosting?340:130+n1*80,n,.1);
   const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(save.music?(sayNow?.2:.46):0,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013)}}if(st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
@@ -117,12 +117,12 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
 function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;bt.on=false}
 function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
 const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
-function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief;$('plan').hidden=false;
- $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${l.name}，${b?`${n} 顆星，最佳 ${b} 分`:'還沒飛過'}"><span>${l.name}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||'未飛'}</em></button>`}).join('');
- $('mode').innerHTML=`<span class="${save.assist?'on':''}">輔助</span><span class="${save.assist?'':'on'}">真實</span>`;$('mode').setAttribute('aria-label','操控方式：'+(save.assist?'輔助':'真實'));
- $('mus').textContent='配樂：'+(save.music?'開':'關');$('fin').hidden=!allWon();
- $('tilt').hidden=!coarse;$('tilt').textContent='傾斜：'+(!save.tilt?'關':gyro?'開':'按此啟用');$('tmsg').hidden=!tiltMsg;$('tmsg').textContent=tiltMsg;
- $('keys').innerHTML='<p>'+(save.assist?'輔助：左右就是轉彎，放手自動改平，禮物會微微修正。':'真實：左右控制滾轉率，放手維持坡度，禮物沒有導引。')+(coarse?'<br>傾斜手機或用左側搖桿，往後拉就是爬升。':'')+'</p>'+(coarse?'':'<ul>'+[['方向鍵','操縱（下＝拉起）'],['W／S','油門'],['空白','投禮物'],['F','誘餌'],['Shift','加力'],['B','減速板'],['V','視角']].map(([k,t])=>`<li><kbd>${k}</kbd>${t}</li>`).join('')+'</ul>');
+function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
+ $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
+ $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
+ $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
+ $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
+ $('keys').innerHTML='<p>'+bi(save.assist?'hAssist':'hReal')+'</p>'+(coarse?'<p>'+bi('hTouch')+'</p>':'<ul>'+[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']].map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
 function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
@@ -131,25 +131,25 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
  for(const[d]of L.obs){const[x,y]=p(d);s+=`<path d="M${x-7} ${y}h14" stroke="#1a2440" stroke-width="2.5"/>`}
  for(const[d,o]of L.houses){const[x,y]=p(d,o<0?-15:15);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
- const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${t}</text>`;
- s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'主目標','t')+lab(sx,sy,'起點');
- $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').textContent=L.name;
- $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>房屋 ${L.houses.length}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>障礙 ${L.obs.length}</span>`;
- $('facts').innerHTML=[['航程',(end/1000).toFixed(1)+' km'],['限時',L.par+' 秒'],['雷達高度',L.ceil+' m']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+ const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${en(t)}<tspan class="s" lang="${LANGS[lang2][2]}" x="${x>w*.6?x-14:x+14}" dy="13">${sub2(t)}</tspan></text>`;
+ s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'target','t')+lab(sx,sy-6,'begin');
+ $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
+ $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
+ $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
-let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,'沒有陀螺儀訊號，先用左側搖桿'),3500)}};
-$('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').textContent='啟用中…';await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
+let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
+$('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
-function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,'暫停',[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').textContent=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.textContent={play:'繼續',next:'下一個任務',final:'看結局',again:'再飛一次',retry:'從檢查點再飛'}[act];$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').textContent=mute?'開聲音':'關聲音'}
+function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,bi('paused'),[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
+function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
 $('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}start()}};
-$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').textContent=mute?'開聲音':'關聲音'};
+$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
 
 /* ---------- mission replay ---------- */
-const CAMS=[['auto','自動運鏡'],['chase','追尾'],['road','路邊'],['cock','座艙']],SEQ=['road','chase','road','front','orbit'];
+const CAMS=[['auto','cAuto'],['chase','cChase'],['road','cRoad'],['cock','cCock']],SEQ=['road','chase','road','front','orbit'];
 Object.assign(film,{at:0,hold:false,rate:1,cam:0,n:0,shot:null,i:0});
 const filmEnd=()=>film.f.length?film.f[film.f.length-1][0]:0;
 function openFilm(){if(film.f.length<10)return;film.at=0;film.i=0;film.hold=false;film.rate=1;film.n=0;film.shot=null;hush();show('replay');const D=filmEnd();
@@ -182,7 +182,7 @@ function filmCam(dt){let e=nearHit(),s=film.shot;const fovTo=f=>{if(Math.abs(cam
  X.set(Math.sin(a)*r,s.k==='front'?4:8.5,Math.cos(a)*r).applyAxisAngle(UP,-yaw).add(P);X.y=Math.max(X.y,surf(X.x,X.z)+3);cam.position.copy(X);look.copy(P).addScaledVector(F,s.k==='chase'?14:3);look.y+=1.5;cam.lookAt(look);fovTo(54)}
 function barDraw(){const D=filmEnd()||1,p=film.at/D*100+'%',e=$('seek');e.querySelector('i').style.width=e.querySelector('u').style.left=p;e.setAttribute('aria-valuenow',Math.round(film.at/D*100));
  const ic=film.hold?'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';if($('rplay').dataset.s!==String(film.hold)){$('rplay').dataset.s=film.hold;$('rplay').innerHTML=ic}
- $('rspeed').textContent=film.rate+'×';$('rcam').textContent=CAMS[film.cam][1];$('rinfo').textContent=`${clock(film.at)} / ${clock(D)}　${Math.round(sp*KT)} kt　${nz.toFixed(1)} G`}
+ $('rspeed').textContent=film.rate+'×';if($('rcam').dataset.s!==lang2+film.cam){$('rcam').dataset.s=lang2+film.cam;$('rcam').innerHTML=bi(CAMS[film.cam][1])}$('rinfo').textContent=`${clock(film.at)} / ${clock(D)}　${Math.round(sp*KT)} kt　${nz.toFixed(1)} G`}
 $('watch').onclick=openFilm;$('rclose').onclick=closeFilm;$('rplay').onclick=()=>{if(film.done){film.at=0;film.i=0;film.done=false;wipe()}film.hold=!film.hold;barDraw()};
 $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rcam').onclick=()=>{film.cam=(film.cam+1)%CAMS.length;film.shot=null;barDraw()};
 {const e=$('seek');let on=null;const jump=t=>{film.at=clamp(t,0,filmEnd());film.done=film.at>=filmEnd();wipe();pose();barDraw()},go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;jump(clamp((at2(v).x-a.x)/w,0,1)*filmEnd())};
@@ -190,11 +190,11 @@ $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rc
  e.addEventListener('keydown',v=>{const d=v.key==='ArrowRight'?5:v.key==='ArrowLeft'?-5:0;if(d){v.preventDefault();v.stopPropagation();jump(film.at+d)}})}
 
 /* ---------- sensitivity ---------- */
-const AX=[['tr','傾斜　左右'],['tp','傾斜　俯仰'],['sr','搖桿鍵盤　左右'],['sp','搖桿鍵盤　俯仰']],SMIN=.5,SMAX=2.5;
-$('axes').innerHTML=AX.map(([k,n])=>`<div class="ax"><span id="l-${k}">${n}</span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
+const AX=[['tr'],['tp'],['sr'],['sp']],SMIN=.5,SMAX=2.5;
+$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
 // 100% sits in the middle of the track
 const toPos=s=>s<1?(s-SMIN)/(1-SMIN)/2:.5+(s-1)/(SMAX-1)/2,toSens=p=>p<.5?SMIN+p*2*(1-SMIN):1+(p-.5)*2*(SMAX-1);
-function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').textContent='俯仰反轉：'+(save.inv?'開':'關');$('inv').setAttribute('aria-pressed',save.inv)}
+function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
 const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,SMIN,SMAX);drawSens()};
 for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;setSens(k,toSens(clamp((at2(v).x-a.x)/w,0,1)))};
  e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{on=null;keep()});
@@ -211,12 +211,16 @@ function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(
 $('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{save.seen=true;keep();film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
+// 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
+const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();menu()};
+for(const e of document.querySelectorAll('.lang'))e.onclick=v=>{const k=v.target.closest('button')?.dataset.l;if(k){setLang(k);e.querySelector(`[data-l=${k}]`).focus({preventScroll:true})}};
+paintText();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 if(!save.seen){film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500)}
-window.strike={intro,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why,mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
-try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').textContent='此裝置無法顯示 3D 畫面。'}
+try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}
 }
 </script>
 </body>

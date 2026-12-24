@@ -145,7 +145,7 @@ const SHOTS=[
 
 const SUBS=[[3.7,6.4,'Santa isn’t real, kiddo. He’s a capitalist plot.'],[8.5,10.1,'So… no presents?'],[10.25,12.2,'No presents. We’re resisting.'],[12.95,16,'Please send help. P.S. We have a chimney.'],[23.75,24.9,'Capitalist?'],[24.9,27.4,'I give everything away for free.'],[35.3,36.6,'Burners!'],[39.15,41.4,'Merry Christmas. Launch me.'],[45.9,47.9,'Hold on to your stockings!'],[48.5,50.4,'Dad? What’s that noise?'],[50.9,52.8,'…That’s the free market.'],[53.5,55.4,'Santa One, you are cleared into the canyon.']];
 const CARDS=[[.5,2.9,'DECEMBER 24<br>SOMEWHERE IN THE CANYON'],[20.4,22.8,'USS NORTH POLE<br>0500 HOURS']];
-// 字幕語言：照瀏覽器的語言偏好順序，取第一個有提供的；都沒有就用英文。每種語言的句數必須和 SUBS、CARDS（結尾是 ESUBS、ECARDS）相同。
+// 字幕語言跟著介面的副語言（i18n.js 的 lang2）；選 EN only 就用英文。每種語言的句數必須和 SUBS、CARDS（結尾是 ESUBS、ECARDS）相同。
 @@ENDING
 const TR={
  zh:{tag:'zh-Hant',subs:['聖誕老人是假的，孩子。那是資本主義的陰謀。','所以……沒有禮物？','沒有禮物。我們要抵抗。','請派人來救我。附註：我們家有煙囪。','資本主義？','我的東西全都免費送。','開加力！','聖誕快樂。彈射吧。','抓緊你們的聖誕襪！','爸？那是什麼聲音？','……那是自由市場的聲音。','聖誕一號，准許進入峽谷。'],
@@ -155,8 +155,7 @@ const TR={
   cards:['12月24日<br>峡谷のどこか','空母ノースポール<br>午前5時'],turn:'スマホを横向きにしてください',load:'読み込み中…',
   esubs:['ミアへ。これはタダだよ。','ぜんぶタダなんだ。サンタより。','追伸：いい煙突だね。','パパへ。陰謀ではありません。','任務完了。メリークリスマス、サンタ・ワン。'],ecards:['クリスマス・イブ<br>最後の配達','メリークリスマス']},
  en:{tag:'en',subs:SUBS.map(s=>s[2]),cards:CARDS.map(c=>c[2]),turn:'TURN YOUR PHONE',load:'LOADING…',esubs:ESUBS.map(s=>s[2]),ecards:ECARDS.map(c=>c[2])}};
-const pickLang=(l=navigator.languages?.length?navigator.languages:[navigator.language||''])=>l.map(x=>x.toLowerCase().split('-')[0]).find(x=>Object.hasOwn(TR,x))||'en';
-const O={lang:pickLang(),on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
+const O={lang:lang2==='off'?'en':lang2,on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
 let clock=0,at0=0,mode='clock',lastAc=0,stall=0;
 // 一支影片的資料。fin：結尾動畫，橫式，最後不接回任務
 const reelOf=(shots,subs,cards,ks,kc,o)=>{let c=0;return{shots,subs,cards,ks,kc,T0s:shots.map(s=>(c+=s[0])-s[0]),end:c,...o}};
@@ -180,7 +179,7 @@ const black=()=>{R.setScissorTest(false);R.setClearColor(0x05070f,1);R.clear()};
 async function ending(){if(O.on||O.gate)return;audio();O.gate=true;if(O.sets.length)strike_sets();reel=FINALE;const e=$('intro');$('home').hidden=$('panel').hidden=$('radio').hidden=$('iskip').hidden=true;e.lang=TR[O.lang].tag;e.style.background='#05070f';$('icard').textContent=TR[O.lang].load;$('icard').dataset.v='-';$('isub').textContent='';e.hidden=false;await wait(40);
  try{await warm()}catch(x){console.error(x);O.gate=false;O.on=true;$('iskip').hidden=false;return end(false)}
  O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){try{await ac.resume()}catch(x){}openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
-async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').textContent='載入中…';await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
+async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').innerHTML=bi('loading');await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
  O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=0;clock=0;film_=true;show('intro');menuGate(false);turnPage();resize();black();g2.clearRect(0,0,pw,ph);$('radio').hidden=true;
  mode='clock';if(ac&&O.buf){try{await ac.resume()}catch(e){}O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=ac.currentTime;stall=0;clock=Math.max(0,lastAc-at0)}else if((stall+=dt)>1.2)mode='clock'}O.t=clock;if(reel.fin){endSound();if(O.t>=reel.end)end(false);return}
@@ -197,4 +196,4 @@ function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}cat
  applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;save.seen=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
 function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
-return Object.assign(O,{pickLang,TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
+return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();

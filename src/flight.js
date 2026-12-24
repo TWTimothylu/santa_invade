@@ -5,7 +5,7 @@ let bot=false,T1=0,left=0,flares=6,cool=0,seen=0,expo=0,crashes=0,hurt=0,chk=0,d
 const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
 function place(z,s=150){const g=guide(z);P.set(g.x,g.y,z);const n=guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callout='';painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');setThr(.5);if(!quiet)radio('r_go','塔台：聖誕一號，准許進入峽谷。飛低、飛快。')}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callout='';painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');setThr(.5);if(!quiet)radio('r_go',bi('rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');setThr(.5)}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -50,7 +50,7 @@ async function enableTilt(force){if(gyro||tried&&!force)return;tried=true;
   try{if(perms&&mState!=='granted'&&mState!=='unavailable'){await perms.request(['motion']);mState=await perms.state('motion')}}catch(e){}
   addEventListener('deviceorientation',onTilt);for(const D of[window.DeviceOrientationEvent,window.DeviceMotionEvent])if(D&&typeof D.requestPermission==='function'&&!gyro){try{if(await Promise.race([D.requestPermission(),permsHeard()])==='granted')break}catch(e){}}
   for(let i=0;i<14&&!gyro;i++)await wait(100)}
- if(!gyro)tiltMsg=mState==='unavailable'||window.claude?.use&&!perms?'這個視窗拿不到陀螺儀（Claude App 內不開放）。請用手機的 Safari 或 Chrome 開啟這個頁面；這裡先用左側搖桿。':'沒有收到陀螺儀訊號。請允許「動作與方向」權限後再按一次；現在先用左側搖桿。'}
+ if(!gyro)tiltMsg=mState==='unavailable'||window.claude?.use&&!perms?'tNone':'tDeny'}
 let tiltMsg='';
 // settles as soon as motion data arrives, for browsers whose permission promise never answers
 const permsHeard=async()=>{for(let i=0;i<300&&!gyro;i++)await wait(100);return gyro?'granted':'denied'};
@@ -104,7 +104,7 @@ const inside=(h,x,y,z)=>{const dx=x-h.x,dz=z-h.z,c=Math.cos(h.ang),n=Math.sin(h.
 const fall=(p,v,dt)=>{const s=v.length(),k=1-KD*s*dt;v.multiplyScalar(k);v.y-=G*dt;p.addScaledVector(v,dt)};
 function predict(){bp.copy(P);bp.y-=1.5;bv.copy(V);let t=0;while(t<9){fall(bp,bv,.05);t+=.05;const h=houses.find(h=>Math.abs(bp.z-h.z)<30&&inside(h,bp.x,bp.y,bp.z));if(h)return{x:bp.x,y:bp.y,z:bp.z,t,h};if(bp.y<surf(bp.x,bp.z))return{x:bp.x,y:surf(bp.x,bp.z),z:bp.z,t,h:null}}return null}
 function drop(){if(st!=='fly'||auto||cool>0)return;const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',master,70);tone(1200,.04,.1,.08);buzz(25)}
-const GRADE=m=>m<=4?'正中煙囪':'送進屋內';
+const bull=m=>m<=4;
 const party=hh=>{for(let i=0;i<150;i++)puff(hh.x+(Math.random()-.5)*8,hh.y+20*hh.s,hh.z+(Math.random()-.5)*8,(Math.random()-.5)*30,16+Math.random()*34,(Math.random()-.5)*30,['#ffd35c','#ff5548','#63e0a0','#7ab4ff'][i%4],3.5,2.4+Math.random()*1.4,16)};
 function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(trail.length>600)trail.splice(0,200);for(const g of gifts){if(!g.on)continue;g.t+=dt;fall(g.p,g.v,dt);g.rec.push([time,g.p.x,g.p.y,g.p.z]);const h=g.h;
   if(h){ctr.set(h.x,h.y+12*h.s,h.z);
@@ -114,9 +114,9 @@ function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(tra
   g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.4,.7,0);
   const hh=houses.find(h=>Math.abs(g.p.z-h.z)<40&&inside(h,g.p.x,g.p.y,g.p.z)),gy=surf(g.p.x,g.p.z);
   if(hh||g.p.y<gy){g.on=false;g.m.visible=false;
-   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:`重播　${GRADE(m/hh.s)} ${m.toFixed(1)} m`};radio('r_hit',`${GRADE(m/hh.s)}！誤差 ${m.toFixed(1)} 公尺`);thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
+   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
     mark('hit',{h:hh,g:gifts.indexOf(g)});party(hh)}
-   else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',`沒進屋，偏了 ${Math.round(d)} 公尺`)}}}}}
+   else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
 let lastLaunch=0,painted=false;
@@ -138,7 +138,7 @@ function stepSam(dt){const L=LEVELS[lv],s=-P.z-L.len;
   X.copy(tv).sub(r.v);const vc=-X.dot(A)/d;Y3.copy(A).cross(X).divideScalar(d*d);X.copy(Y3).cross(A.normalize()).multiplyScalar(3.4*Math.max(vc,40));if(X.length()>15*G)X.setLength(15*G);if(r.t>.35)r.v.addScaledVector(X,dt);
   const v=r.v.length();r.v.multiplyScalar(1+((r.t<4.5?90:-28)*dt)/v);if(r.v.length()>290)r.v.setLength(290);r.p.addScaledVector(r.v,dt);
   r.m.position.copy(r.p);r.m.lookAt(X.copy(r.p).sub(r.v));puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*3,2,(Math.random()-.5)*3,r.t<4.5?'#ffb36a':'#8a93a8',3.4,1.1,0);
-  if(d<8&&!r.lure){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1)return crash('被煙火飛彈擊中');say('warning',1);radio(null,'雪橇受損，加力失效，別再被打中！')}
+  if(d<8&&!r.lure){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1)return crash('xSam');say('warning',1);radio(null,bi('rHurt'))}
   else if(r.t>9||r.p.y<ground(r.p.x,r.p.z)||r.lure&&d<10){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}}}
 
 /* ---------- ground proximity warning ---------- */
@@ -161,21 +161,21 @@ const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160]);wreck()}
 function score(){const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
 const starsFor=(win,all)=>!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home','塔台：任務完成。聖誕快樂，聖誕一號。');save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
- panel(n,win?(q.T2.hit===2?'正中煙囪，全身而退':'禮物送達，全身而退'):'最後一份禮物沒進屋',[['主目標',q.T2.hit?`誤差 ${q.T2.miss.toFixed(1)} m`:q.T2.miss!=null?`偏 ${Math.round(q.T2.miss)} m`:'沒有投放',q.a+' / 40'],['沿途房屋',`${q.n} / ${q.m} 間`,q.b+' / 25'],['時間',left>=0?`剩 ${left.toFixed(1)} 秒`:`超時 ${(-left).toFixed(1)} 秒`,q.c+' / 20'],['匿蹤',`曝露 ${seen.toFixed(1)} 秒`,q.d+' / 15'],['墜毀',crashes+' 次',String(q.e)],['總分',q.all>old?'新紀錄':'最佳 '+old,q.all]],win&&allWon()&&(!save.fin||lv===LEVELS.length-1)?'final':win&&lv<LEVELS.length-1?'next':'again')}
+ panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===LEVELS.length-1)?'final':win&&lv<LEVELS.length-1?'next':'again')}
 function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
  if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;show('end');panel(-1,said.why,[],'retry')}return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
  stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
- if(!said.pop&&s>-1500){said.pop=1;radio('r_hot','塔台：山脊後就是目標，准許投放。先拉起，再俯衝。')}
- if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb','塔台：快拉起來，離開那裡！');else radio('r_climb','塔台：錯過投放點了，拉起脫離！')}
+ if(!said.pop&&s>-1500){said.pop=1;radio('r_hot',bi('rHot'))}
+ if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}
  for(const h of houses)if(!h.big&&!h.called&&h.z>P.z-1300){h.called=1}
- if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'撞上冰面':'撞上地形');
- const o=hitObs(P.x,P.y,P.z,1.3);if(o)return crash(o.big!==undefined?'撞上房子':'撞上障礙物');
+ if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'xIce':'xGround');
+ const o=hitObs(P.x,P.y,P.z,1.3);if(o)return crash(o.big!==undefined?'xHouse':'xObs');
  if(s>TGT+960&&P.y>L.far-20&&!gifts.some(g=>g.on)||s>TGT+1700||P.z>500)return finish()}

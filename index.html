@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>聖誕老人低空突防</title>
+<title>Santa Strike 聖誕老人低空突防</title>
 <meta name="description" content="駕駛聖誕老人的雪橇低空穿越峽谷，閃過橋和飛彈，把禮物精準投進房子。手機和電腦都能玩。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="聖誕老人低空突防">
+<meta property="og:title" content="Santa Strike 聖誕老人低空突防">
 <meta property="og:description" content="駕駛聖誕老人的雪橇低空穿越峽谷，把禮物精準投進房子。手機和電腦都能玩。">
 <meta property="og:url" content="https://twtimothylu.github.io/santa_invade/">
 <meta property="og:image" content="https://twtimothylu.github.io/santa_invade/cover.jpg">
@@ -27,60 +27,71 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 [hidden]{display:none!important}
 .layer{position:fixed;inset:0;padding:calc(16px + var(--t)) calc(20px + var(--r)) calc(22px + var(--b)) calc(20px + var(--l))}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* 雙語文字：英文在前，x-s 是副語言 */
+x-b{display:inline-block}x-s{display:block;font:500 .72em/1.3 "Noto Sans TC","PingFang TC",sans-serif;letter-spacing:0;text-indent:0;opacity:.82}
+x-s:lang(ja),.lang :lang(ja),#chart .s:lang(ja){font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+button,h1,h2,#miss span,#mode,#facts dt,#legend,#keys li,.ax,#sub,#radio,#try{font-family:"Saira Condensed","Noto Sans TC",sans-serif;font-weight:700}
+button{line-height:1.12;font-size:18px}
+#legend x-s,#keys li x-s,#sub x-s{display:inline;margin-left:.15em}
+#head{width:100%}
+.lang{display:flex;gap:2px;padding:4px;border-radius:9px;background:rgba(12,18,34,.62)}
+.lang button{height:36px;min-width:0;padding:0 11px;font-size:14px;background:none;border-radius:6px}.lang button[aria-pressed=true]{background:#fff;color:#1a2440}
+#home .lang{position:absolute;top:calc(14px + var(--t));right:calc(44px + var(--r))}
+#splash h1 x-b{transform-origin:50% 50%}
+#splash .lang{position:absolute;top:calc(14px + var(--t));right:calc(20px + var(--r))}
 /* 首頁：左邊任務與出擊，右邊紙本航線圖，中間留給雪橇 */
 #home{display:grid;grid-template-columns:minmax(0,440px) auto;justify-content:space-between;align-items:center;gap:20px;padding:calc(28px + var(--t)) calc(44px + var(--r)) calc(24px + var(--b)) calc(44px + var(--l));background:linear-gradient(90deg,rgba(8,12,26,.86),rgba(8,12,26,.62) 34%,rgba(8,12,26,0) 62%)}
 #menu{display:flex;flex-direction:column;align-items:flex-start;gap:18px;min-width:0}
 #menu h1{margin-bottom:6px}
-h1{font-weight:900;line-height:1;text-shadow:0 2px 16px rgba(8,12,26,.6)}
-h1 small{display:block;font-size:24px;font-weight:700;margin-bottom:8px}
-h1 b{display:block;font-size:76px;font-weight:900;transform:skewX(-8deg);transform-origin:0 100%}
+h1{font-weight:700;line-height:.95;text-shadow:0 2px 16px rgba(8,12,26,.6)}
+h1{font-size:88px;font-style:normal}h1 x-b{transform:skewX(-8deg);transform-origin:0 100%;white-space:nowrap}h1 x-s{font-size:22px;font-weight:700;margin-top:8px;opacity:1}
 #miss{display:grid;gap:4px;width:100%}
 #miss button{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;place-items:center start;gap:14px;width:100%;height:52px;padding:0 16px;text-align:left;background:rgba(20,28,52,.66);border-radius:8px}
 #miss button:hover{background:rgba(52,64,104,.8)}
 #miss button[aria-pressed=true]{background:#fff;color:#1a2440}
-#miss span{font-size:18px;font-weight:700;white-space:nowrap}
+#miss span{font-size:20px;line-height:1.1;white-space:nowrap}#miss x-s{font-size:12px}
 #miss em{font-style:normal;justify-self:end;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-#miss em.no{font-size:14px;font-weight:500;opacity:.75}
+#miss em.no{font-size:15px;font-weight:500;opacity:.8;text-align:right}
 .pips{display:flex;gap:2px}.pips svg{width:17px;height:17px;stroke:none;fill:rgba(255,255,255,.22)}.pips .on{fill:#ffd35c}
 #miss [aria-pressed=true] .pips svg{fill:#d5dae6}#miss [aria-pressed=true] .pips .on{fill:#e09a00}
-#brief{max-width:30em;min-height:2.9em}
+#brief{line-height:1.4;font-size:15px}#brief x-s{font-size:13px;margin-top:3px}
 #act{display:flex;gap:12px;align-items:center}
 .go{background:var(--red);font-weight:700;font-size:18px;height:56px;padding:0 30px}
-#go{height:64px;padding:0 46px;font-size:24px;font-weight:900;letter-spacing:.08em;text-indent:.08em;border-radius:10px}
+#go{height:64px;padding:0 46px;font-size:28px;border-radius:10px;letter-spacing:.04em}#go x-s{font-size:14px;font-weight:700}
 #go:hover,#sgo:hover{background:#ec343d}
 #mode{display:flex;gap:4px;height:64px;padding:6px;border-radius:10px}
-#mode span{display:grid;place-items:center;height:100%;padding:0 16px;border-radius:6px;font-weight:700;opacity:.8}
+#mode span{display:grid;place-items:center;height:100%;padding:0 14px;border-radius:6px;opacity:.85}
 #mode .on{background:#fff;color:#1a2440;opacity:1}
 #opts{display:flex;flex-wrap:wrap;gap:0 4px;margin-left:-12px}
-#opts button{background:none;height:44px;min-width:0;padding:0 12px;font-size:15px;border-radius:8px}
+#opts button{background:none;height:44px;min-width:0;padding:0 12px;font-size:17px;border-radius:8px}#opts x-s{font-size:12px}
 #opts button:hover{background:rgba(255,255,255,.14)}
 #tmsg{max-width:30em;padding:8px 14px;border-radius:10px;background:#fff;color:#1a2440;font-size:15px}
-#keys{font-size:14px;line-height:1.6}#keys p{opacity:.9}
+#keys{font-size:14px;line-height:1.45}#keys li{font-size:16px}#keys li x-s{font-size:12px}#keys p x-s{font-size:12px}#keys p{opacity:.9}
 #keys ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}#keys li{white-space:nowrap}
 kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1px solid rgba(255,255,255,.5);border-radius:4px;font:700 12px/20px "B612 Mono","Noto Sans TC",monospace;text-align:center}
 #plan{width:290px;padding:18px 20px 16px;background:#fbf7ea;color:#2b3a5c;border-radius:3px;transform:rotate(1.6deg);box-shadow:0 14px 40px rgba(6,10,24,.5)}
-#plan h2{font-size:20px;line-height:1.2;font-weight:900;color:#1a2440}
+#plan h2{font-size:26px;line-height:1;color:#1a2440}#plan h2 x-s{font-size:14px;margin-top:3px}
 #chart{display:block;width:100%;height:min(52vh,370px);margin:10px 0;stroke-width:1;background:linear-gradient(#cfdcee 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,#cfdcee 1px,transparent 1px) 0 0/24px 100%}
-#chart text{font:700 12px "Noto Sans TC",sans-serif;fill:#2b3a5c;stroke:#fbf7ea;stroke-width:4;paint-order:stroke}#chart .t{fill:#c01f29}
-#facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:13px;line-height:1.35}
+#chart text{font:700 15px "Saira Condensed","Noto Sans TC",sans-serif;fill:#2b3a5c;stroke:#fbf7ea;stroke-width:4;paint-order:stroke}#chart .s{font:500 11px "Noto Sans TC",sans-serif}#chart .t{fill:#c01f29}
+#facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;font-size:15px;line-height:1.1}
 #facts dd{font-size:17px;font-weight:700;color:#1a2440;font-variant-numeric:tabular-nums}
-#legend{display:flex;gap:14px;margin-top:4px;font-size:13px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
-.thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1 b{font-size:54px}
-@media(max-height:760px){#home h1 b{font-size:62px}#home #menu{gap:14px}}
-@media(max-height:640px){#home h1 b{font-size:46px}#home h1 small{font-size:18px;margin-bottom:4px}#home #menu{gap:10px}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
+#legend{display:flex;gap:14px;margin-top:6px;font-size:15px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
+.thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .lang{right:20px}
+@media(max-height:760px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
+@media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
 .short #home{grid-template-columns:minmax(0,450px) auto;gap:16px;padding:calc(12px + var(--t)) calc(20px + var(--r)) calc(8px + var(--b)) calc(20px + var(--l))}
-.short #home #menu{gap:8px}
-.short #home h1{display:flex;align-items:baseline;gap:8px}.short #home h1 small{font-size:17px;margin:0}.short #home h1 b{font-size:30px}
+.short #home #menu{gap:7px}
+.short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .lang{position:static;padding:2px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
 .short #miss{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.short #home #miss button{grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;gap:2px 6px;height:58px;padding:0 10px}
-.short #miss span{grid-column:1/3;font-size:15px}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
-.short #brief{font-size:14px;line-height:1.4;min-height:2.8em}
-.short #home #go,.short #home #mode{height:52px}.short #go{padding:0 34px;font-size:21px}.short #mode span{padding:0 12px;font-size:15px}
-.short #opts button{font-size:14px;padding:0 10px;height:44px}.short #opts{margin:-4px 0 -4px -10px;flex-wrap:nowrap;white-space:nowrap}
-.short #keys{font-size:13px;line-height:1.4}.short #keys ul{gap:2px 10px;margin-top:4px}.short kbd{font-size:11px;line-height:16px;min-width:18px;padding:0 4px;margin-right:3px}
+.short #home #miss button{grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-content:center;gap:2px 6px;height:64px;padding:0 9px}
+.short #miss span{grid-column:1/3;font-size:16px;line-height:1.05}.short #miss x-s{font-size:11px;line-height:1.2}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
+.short #home #brief{font-size:13px;line-height:1.3}.short #home #brief x-s{font-size:11.5px;margin-top:1px}
+.short #home #go,.short #home #mode{height:52px}.short #go{padding:0 34px;font-size:24px}.short #go x-s{font-size:12px}.short #mode span{padding:0 11px;font-size:16px}
+.short #opts button{font-size:15px;padding:0 9px;height:44px}.short #opts x-s{font-size:11px}.short #opts{margin:-4px 0 -4px -10px;flex-wrap:nowrap;white-space:nowrap}
+.short #keys{font-size:12.5px;line-height:1.3}.gyro.short #keys p,.short #keys p+p{display:block}.short #keys li{font-size:14px}.short #keys li x-s{font-size:11px}.short #keys ul{gap:2px 10px;margin-top:4px}.short kbd{font-size:11px;line-height:16px;min-width:18px;padding:0 4px;margin-right:3px}
 .short #tmsg{font-size:13px;padding:5px 10px}.short #tmsg:not([hidden])~#keys{display:none}
-.short #plan{width:200px;padding:10px 12px}.short #plan h2{font-size:15px}.short #chart{height:calc(100vh - 160px);max-height:210px;margin:6px 0}.side.short #chart{height:calc(100vw - 160px)}
-.short #facts{font-size:11px}.short #facts dd{font-size:13px}.short #legend{font-size:11px;margin-top:1px}.short #menu h1{margin-bottom:0}
+.short #plan{width:200px;padding:10px 12px}.short #plan h2{font-size:19px}.short #plan h2 x-s{font-size:11px;margin-top:1px}.short #chart{height:calc(100vh - 180px);max-height:200px;margin:6px 0}.side.short #chart{height:calc(100vw - 180px)}
+.short #facts{font-size:12px}.short #facts dd{font-size:14px}.short #legend x-s,.short.narrow #keys li x-s{display:none}.short #legend{font-size:12px;margin-top:3px;gap:8px}.short #menu h1{margin-bottom:0}
 @media(hover:none){#miss button:hover:not([aria-pressed=true]){background:rgba(20,28,52,.66)}#opts button:hover{background:none}}
 #hud{pointer-events:none}#hud button,#hud #thr,#joy{pointer-events:auto}
 #hud button{border:1.5px solid rgba(255,255,255,.32);touch-action:none}
@@ -88,39 +99,39 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #top button{width:44px;min-width:44px;height:44px;padding:0}
 #thr{position:absolute;right:calc(12px + var(--r));bottom:calc(20px + var(--b));width:58px;height:200px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:var(--glass);touch-action:none;cursor:ns-resize;overflow:hidden}
 #thr i{position:absolute;left:0;right:0;bottom:0;background:rgba(77,255,124,.3);border-top:2px solid var(--hud)}
-#thr b{position:absolute;left:6px;right:6px;height:40px;margin-bottom:-20px;border-radius:8px;background:#fff;color:#1a2440;display:grid;place-items:center;font-size:13px}
+#thr b{position:absolute;left:6px;right:6px;height:40px;margin-bottom:-20px;border-radius:8px;background:#fff;color:#1a2440;display:grid;place-items:center;text-align:center;font:700 15px/1 "Saira Condensed",sans-serif}#thr x-s{font-size:10px;line-height:1.1}
 #pads{position:absolute;right:calc(82px + var(--r));bottom:calc(20px + var(--b));display:grid;grid-template-columns:repeat(2,64px);gap:10px}
-#pads button{width:64px;height:64px;min-width:0;padding:0;font-size:13px;line-height:1.15;align-content:center;gap:2px}
-#drop{grid-column:span 2;width:138px!important;height:76px!important;background:var(--red);font-size:16px!important;font-weight:700}
+#pads button{width:64px;height:64px;min-width:0;padding:0;position:relative;font-size:16px;line-height:1.05}#pads x-s{font-size:11px}#pads u{position:absolute;top:3px;right:6px;font-size:13px;text-decoration:none;color:#ffd35c}#pads .on u{color:inherit}#drop x-s{font-size:13px!important}
+#drop{grid-column:span 2;width:138px!important;height:76px!important;background:var(--red);font-size:24px!important}
 #pads .on{background:#fff;color:#1a2440}
 #joy{position:absolute;left:calc(16px + var(--l));bottom:calc(24px + var(--b));width:132px;height:132px;border-radius:50%;background:var(--glass);border:1.5px solid rgba(255,255,255,.4);touch-action:none;cursor:grab}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(10,16,50,.45)}
 #joy.on i{background:var(--hud)}
 .gyro #joy{display:none}
-#radio{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--b));max-width:min(420px,calc(100vw - 32px));text-align:center;padding:7px 16px;border-radius:10px;background:var(--glass);font-size:15px}
-.narrow #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:calc(120px + var(--r));transform:none;max-width:none;text-align:left;font-size:14px;padding:6px 12px}
+#radio{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--b));max-width:min(420px,calc(100vw - 32px));text-align:center;padding:7px 16px;border-radius:10px;background:var(--glass);font-size:18px;line-height:1.2}#radio x-s{font-size:13px}
+.narrow #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:calc(120px + var(--r));transform:none;max-width:none;text-align:left;font-size:16px;padding:6px 12px}
 #panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(8,12,26,.72);text-align:center}
-#panel h2{font-size:34px;line-height:1.1;font-weight:900}
+#panel h2{font-size:42px;line-height:1}#panel h2 x-s{font-size:18px;margin-top:6px}
 #stars{display:flex;gap:10px}#stars svg{width:52px;height:52px;stroke:none;fill:rgba(255,255,255,.2)}#stars svg.on{fill:#ffd35c}
-#sub{width:min(360px,86vw);border-collapse:collapse;font-variant-numeric:tabular-nums}
+#sub{width:min(440px,86vw);font-size:19px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #sub td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.16);text-align:left}#sub td:last-child{text-align:right;font-weight:700}#sub td:nth-child(2){text-align:right;opacity:.8;padding-right:16px}
-.short #panel{gap:9px}.short #stars svg{width:34px;height:34px}.short #panel h2{font-size:25px}.short #sub td{padding:1px 0;font-size:14px}.short #pads button{height:52px}.short #drop{height:58px!important}.short #thr{height:172px}.short #joy{width:116px;height:116px}.short #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:auto;transform:none;max-width:200px;text-align:left;font-size:14px;padding:6px 12px}
+.short #panel{gap:9px}.short #stars svg{width:34px;height:34px}.short #panel h2{font-size:28px}.short #panel h2 x-s{font-size:13px;margin-top:2px}.short #sub td{padding:1px 0;font-size:16px}.short #pads button{height:52px}.short #drop{height:58px!important}.short #thr{height:172px}.short #joy{width:116px;height:116px}.short #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:auto;transform:none;max-width:230px;text-align:left;font-size:16px;padding:6px 12px}.short #radio x-s{font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #set{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,12,26,.86)}
-#set h2{font-size:24px;line-height:1.1}
+#set h2{font-size:30px;line-height:1;text-align:center}#set h2 x-s{font-size:15px}
 #cols{display:flex;gap:34px;align-items:center;justify-content:center;width:min(720px,100%)}
 #axes{flex:1;display:grid;gap:4px}
-.ax{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15px}
+.ax{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:18px;line-height:1.05}
 .ax b{text-align:right;font-variant-numeric:tabular-nums}
 .sl{position:relative;height:44px;touch-action:none;cursor:ew-resize}
 .sl::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;border-radius:6px;background:rgba(255,255,255,.24)}
 .sl i{position:absolute;left:0;top:19px;height:6px;border-radius:6px;background:var(--hud)}
 .sl u{position:absolute;top:9px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .sl:focus-visible{outline:2px solid #fff;border-radius:8px}
-#try{text-align:center;font-size:13px}
+#try{text-align:center;font-size:16px;line-height:1.1}
 #dot{position:relative;width:124px;height:124px;margin:0 auto 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/100% 1px no-repeat;touch-action:none;cursor:grab}
 #dot i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--hud)}
-.short #set{gap:8px}.short #set h2{font-size:20px}
+.short #set{gap:8px}.short #set h2{font-size:24px}.short #set h2 x-s{font-size:12px}
 #rep{position:absolute;border:2px solid #fff;border-radius:6px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 #rep span{position:absolute;left:0;right:0;bottom:0;padding:2px 8px;background:rgba(8,12,26,.72);font-size:13px;white-space:nowrap;overflow:hidden}
 #mrep{pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
@@ -143,7 +154,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 /* in-app browser notice: sits outside the turned game, so it reads the way the phone is held */
 #wb{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:calc(12px + var(--t)) calc(16px + var(--r)) calc(12px + var(--b)) calc(16px + var(--l));background:rgba(8,12,26,.78)}
 #wb>div{width:min(420px,100%);max-height:100%;overflow:auto;touch-action:pan-y;padding:22px;border-radius:16px;background:#fff;color:#1a2440}
-#wb h2{font-size:21px;line-height:1.3;margin-bottom:8px}
+#wb h2{font-size:26px;line-height:1.1;margin-bottom:8px}
 #wb ol{margin:10px 0 12px;padding-left:1.4em}#wb li{margin:4px 0}
 #wb code{display:block;padding:8px 10px;border-radius:8px;background:#eef1f7;font:14px/1.4 "B612 Mono",monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 #wb .row{margin-top:16px}#wb button{flex:1 1 130px;background:#e3e8f2}#wb .go{background:var(--red);color:#fff;font-size:16px;height:48px;padding:0 14px}
@@ -156,73 +167,138 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 </head>
 <body>
 <div id="root">
-<canvas id="c" aria-label="聖誕老人雪橇在峽谷中低空飛行"></canvas>
+<canvas id="c" data-a="scene"></canvas>
 <canvas id="hc" aria-hidden="true"></canvas>
 
 <div id="hud" class="layer" hidden>
   <div id="top">
-    <button id="view" aria-label="切換視角"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="view" data-a="view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="pause" data-a="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
   <div id="radio" role="status" hidden></div>
   <div id="rep" hidden><span></span></div>
-  <div id="joy" role="img" aria-label="飛行搖桿"><i></i></div>
+  <div id="joy" role="img" data-a="stick"><i></i></div>
   <div id="pads">
-    <button id="boost">紅鼻<br>加力</button><button id="flare">星星<br>誘餌</button>
-    <button id="drop">投禮物</button>
+    <button id="boost" data-t="boost"></button><button id="flare"></button>
+    <button id="drop" data-t="drop"></button>
   </div>
-  <div id="thr" role="slider" tabindex="0" aria-label="油門" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i></i><b>油門</b></div>
+  <div id="thr" role="slider" tabindex="0" data-a="throttle" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><i></i><b data-t="thr"></b></div>
 </div>
 
 <div id="home" class="layer">
   <div id="menu">
-    <h1><small>聖誕老人</small><b>低空突防</b></h1>
-    <div id="miss" role="group" aria-label="選擇任務"></div>
+    <div id="head"><h1 data-t="title"></h1><div class="lang" role="group" data-a="lang"></div></div>
+    <div id="miss" role="group" data-a="pick"></div>
     <p id="brief"></p>
-    <div id="act"><button id="go" class="go">出擊</button><button id="mode"></button></div>
-    <div id="opts"><button id="tilt" hidden></button><button id="sens">靈敏度</button><button id="mus"></button><button id="film">看開場</button><button id="fin" hidden>看結局</button></div>
+    <div id="act"><button id="go" class="go" data-t="go"></button><button id="mode"></button></div>
+    <div id="opts"><button id="tilt" hidden></button><button id="sens" data-t="sens"></button><button id="mus"></button><button id="film" data-t="film"></button><button id="fin" data-t="fin" hidden></button></div>
     <p id="tmsg" role="status" hidden></p>
     <div id="keys"></div>
   </div>
-  <section id="plan" aria-label="航線圖" hidden><h2 id="pname"></h2><div id="legend"></div><svg id="chart" role="img" aria-label="峽谷航線，標出房屋、障礙和主目標"></svg><dl id="facts"></dl></section>
+  <section id="plan" data-a="plan" hidden><h2 id="pname"></h2><div id="legend"></div><svg id="chart" role="img" data-a="chart"></svg><dl id="facts"></dl></section>
 </div>
 
 <div id="splash" class="layer" hidden>
-  <h1><small>聖誕老人</small><b>低空突防</b></h1>
-  <button id="sgo" class="go">開始</button>
-  <button id="sno" class="plain">不看開場，直接進選單</button>
+  <div class="lang" role="group" data-a="lang"></div>
+  <h1 data-t="title"></h1>
+  <button id="sgo" class="go" data-t="start"></button>
+  <button id="sno" class="plain" data-t="skip"></button>
 </div>
 <div id="intro" class="layer" hidden><div id="icard"></div><div id="isub"></div><button id="iskip">SKIP</button></div>
 
 <div id="set" class="layer" hidden>
-  <h2>操控靈敏度</h2>
-  <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div>試試看：傾斜或拖曳</div></div>
-  <div class="row"><button id="inv"></button><button id="sreset">恢復預設</button><button id="sdone" class="go">完成</button></div>
+  <h2 data-t="setTitle"></h2>
+  <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
+  <div class="row"><button id="inv"></button><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
 </div>
 
 <div id="mrep" class="layer" hidden>
   <div id="rinfo"></div>
-  <div class="row"><button id="rplay" aria-label="播放或暫停"></button><div class="sl" id="seek" role="slider" tabindex="0" aria-label="重播進度" aria-valuemin="0" aria-valuemax="100"></div><button id="rspeed" aria-label="播放速度"></button><button id="rcam"></button><button id="rclose">關閉</button></div>
+  <div class="row"><button id="rplay" data-a="playPause"></button><div class="sl" id="seek" role="slider" tabindex="0" data-a="progress" aria-valuemin="0" aria-valuemax="100"></div><button id="rspeed" data-a="speed"></button><button id="rcam"></button><button id="rclose" data-t="close"></button></div>
 </div>
 
 <div id="panel" class="layer" hidden>
   <div id="stars"></div>
   <h2 id="msg"></h2>
   <table id="sub"></table>
-  <div class="row" style="justify-content:center"><button id="main" class="go"></button><button id="watch">看任務重播</button><button id="again">重飛任務</button><button id="toHome">選任務</button><button id="sens2">靈敏度</button><button id="mute"></button></div>
+  <div class="row" style="justify-content:center"><button id="main" class="go"></button><button id="watch" data-t="watch"></button><button id="again" data-t="refly"></button><button id="toHome" data-t="toHome"></button><button id="sens2" data-t="sens"></button><button id="mute"></button></div>
 </div>
 
 </div>
 <div id="wb" role="dialog" aria-modal="true" aria-labelledby="wbt" hidden><div>
   <h2 id="wbt"></h2>
   <p id="wbp"></p>
-  <ol><li id="wb1"></li><li>選「在瀏覽器開啟」或「以預設瀏覽器開啟」。</li><li>找不到的話，複製下面的連結，貼到 <span id="wbn"></span>。</li></ol>
+  <ol><li data-t="w1"></li><li data-t="w2"></li><li id="wb3"></li></ol>
   <code id="wbu"></code>
-  <div class="row"><button id="wbc" class="go">複製連結</button><button id="wbx">先用搖桿玩</button></div>
+  <div class="row"><button id="wbc" class="go"></button><button id="wbx" data-t="wPlay"></button></div>
 </div></div>
 <script src="three.min.js"></script>
 <script>
 {
+/* ================= 介面文字：英文為主，下方或旁邊附副語言 =================
+   每一條是 [英文, 繁中, 日文]，要帶數字的寫成函式。新增文字時三種都要寫。
+   bi(key)：雙語 HTML。pl(key)：雙語純文字。en(key)：只有英文（給 aria-label 用）。
+   HTML 裡用 data-t="key" 填內容、data-a="key" 填 aria-label，由 paintText() 套用。 */
+const TXT={
+ title:['SANTA STRIKE','聖誕老人低空突防','サンタ低空突破'],
+ m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],
+ b0:['First sortie. Wide floor, gentle turns. Learn to fly low and drop with the CCIP sight.','第一次出擊。谷底寬、彎道緩，先練貼地飛行和 CCIP 投放。','初出撃。谷は広くカーブも緩やか。低空飛行と CCIP 投下を練習しよう。'],
+ b1:['Night run over a frozen fjord. No landmarks to judge height, so watch the radar altimeter.','夜間飛越冰封峽灣。沒有地標判斷高度，請盯緊雷達高度表。','凍った峡湾の夜間飛行。目印がないので電波高度計から目を離すな。'],
+ b2:['Tightest turns, most snowmen. Past the ridge you get only seconds to aim.','最窄最急，防空雪人最多。翻過山脊只有幾秒能瞄準。','最も狭く急で、対空雪だるまも最多。尾根を越えたら狙えるのは数秒。'],
+ pick:['Choose a mission','選擇任務','ミッション選択'],unflown:['New','未飛','未飛行'],
+ go:['LAUNCH','出擊','出撃'],assist:['Assisted','輔助','アシスト'],real:['Realistic','真實','リアル'],control:['Flight controls','操控方式','操縦モード'],
+ sens:['Sensitivity','靈敏度','感度'],musOn:['Music on','配樂開','音楽オン'],musOff:['Music off','配樂關','音楽オフ'],film:['Opening','看開場','オープニング'],fin:['Ending','看結局','エンディング'],
+ tiltOn:['Tilt on','傾斜開','傾き操作オン'],tiltOff:['Tilt off','傾斜關','傾き操作オフ'],tiltAsk:['Enable tilt','啟用傾斜','傾き操作を有効に'],tiltWait:['Enabling…','啟用中…','有効化中…'],
+ hAssist:['Left and right turn the sleigh. Let go to level off. Gifts steer slightly.','左右就是轉彎，放手自動改平，禮物會微微修正。','左右で旋回。離せば自動で水平に戻り、贈り物も少し誘導される。'],
+ hReal:['Left and right set the roll rate. Bank holds, gifts are unguided.','左右控制滾轉率，放手維持坡度，禮物沒有導引。','左右はロール率。離しても傾きは維持、誘導なし。'],
+ hTouch:['Tilt the phone or use the left stick. Pull back to climb.','傾斜手機或用左側搖桿，往後拉就是爬升。','端末を傾けるか左スティックで操縦。手前に引くと上昇。'],
+ kArrows:['Arrows','方向鍵','矢印'],kSpace:['Space','空白','スペース'],
+ kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['Boost','加力','ブースト'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],
+ plan:['Flight plan','航線圖','飛行計画'],chart:['Canyon route with houses, obstacles and the main target','峽谷航線，標出房屋、障礙和主目標','峡谷の航路図'],
+ houses:[n=>`Houses ${n}`,'房屋','家'],obstacles:[n=>`Obstacles ${n}`,'障礙','障害物'],target:['Target','主目標','目標'],begin:['Start','起點','出発点'],
+ dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],radar:['Radar floor','雷達高度','レーダー高度'],
+ lang:['Second language','副語言','第二言語'],enOnly:['EN only'],
+ start:['START','開始','スタート'],skip:['Skip to menu','不看開場，直接進選單','オープニングを飛ばす'],loading:['LOADING…','載入中…','読み込み中…'],
+ scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
+ boost:['BOOST','紅鼻加力','赤鼻ブースト'],flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],throttle:['Throttle','油門','スロットル'],
+ setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],
+ tryIt:['Try it: tilt or drag','試試看：傾斜或拖曳','試す：傾ける・ドラッグ'],invOn:['Invert pitch: on','俯仰反轉：開','上下反転：オン'],invOff:['Invert pitch: off','俯仰反轉：關','上下反転：オフ'],reset:['Reset','恢復預設','初期値に戻す'],done:['Done','完成','完了'],
+ playPause:['Play or pause','播放或暫停','再生・一時停止'],progress:['Replay position','重播進度','再生位置'],speed:['Playback speed','播放速度','再生速度'],close:['Close','關閉','閉じる'],
+ cAuto:['Auto','自動運鏡','自動'],cChase:['Chase','追尾','追尾'],cRoad:['Trackside','路邊','沿道'],cCock:['Cockpit','座艙','操縦席'],
+ paused:['Paused','暫停','一時停止'],resume:['Resume','繼續','再開'],next:['Next mission','下一個任務','次のミッション'],final:['Watch the ending','看結局','エンディングを見る'],again:['Fly again','再飛一次','もう一度飛ぶ'],retry:['Retry from checkpoint','從檢查點再飛','チェックポイントから再開'],
+ watch:['Replay','看任務重播','リプレイ'],refly:['Restart','重飛任務','最初から'],toHome:['Missions','選任務','ミッション選択'],sndOn:['Sound on','開聲音','音を出す'],sndOff:['Sound off','關聲音','消音'],
+ winBull:['Down the chimney, home safe','正中煙囪，全身而退','煙突に命中、無事帰還'],winHit:['Delivered, home safe','禮物送達，全身而退','配達完了、無事帰還'],lose:['The last gift missed the house','最後一份禮物沒進屋','最後の贈り物は家に届かず'],
+ sTarget:['Main target','主目標','主目標'],sHouses:['Houses','沿途房屋','途中の家'],sTime:['Time','時間','時間'],sStealth:['Stealth','匿蹤','ステルス'],sCrash:['Crashes','墜毀','墜落'],sTotal:['Total','總分','合計'],
+ vErr:[m=>`${m} m off`,'誤差','誤差'],vMiss:[m=>`Missed by ${m} m`,'偏離','外れ'],vNone:['No drop','沒有投放','投下なし'],vLeft:[s=>`${s} s left`,'剩餘','残り'],vOver:[s=>`${s} s over`,'超時','超過'],vSeen:[s=>`${s} s seen`,'曝露','露見'],vNew:['New best','新紀錄','新記録'],vBest:[n=>`Best ${n}`,'最佳','最高'],
+ xSam:['Hit by a firework missile','被煙火飛彈擊中','花火ミサイルに被弾'],xIce:['Hit the ice','撞上冰面','氷面に衝突'],xGround:['Hit the ground','撞上地形','地面に衝突'],xHouse:['Hit a house','撞上房子','家に衝突'],xObs:['Hit an obstacle','撞上障礙物','障害物に衝突'],
+ rGo:['Santa One, you are cleared into the canyon. Stay low, stay fast.','塔台：聖誕一號，准許進入峽谷。飛低、飛快。','管制：サンタ・ワン、峡谷への進入を許可。低く、速く。'],
+ rHome:['Mission complete. Merry Christmas, Santa One.','塔台：任務完成。聖誕快樂，聖誕一號。','管制：任務完了。メリークリスマス、サンタ・ワン。'],
+ rHot:['Target in sight. Cleared hot.','塔台：山脊後就是目標，准許投放。先拉起，再俯衝。','管制：尾根の先が目標、投下を許可。上昇してから降下。'],
+ rClimb:['Climb, climb! Get out of there!','塔台：快拉起來，離開那裡！','管制：上昇しろ、離脱だ！'],rLate:['Drop point passed. Climb, climb!','塔台：錯過投放點了，拉起脫離！','管制：投下点を通過。上昇して離脱！'],
+ rHurt:['Sleigh damaged. No boost. Don’t get hit again!','雪橇受損，加力失效，別再被打中！','ソリ損傷、ブースト不能。次の被弾に注意！'],
+ rHit:[(g,m)=>`${g?'Down the chimney':'Direct hit'}! ${m} m off`,(g,m)=>`${g?'正中煙囪':'送進屋內'}！誤差 ${m} 公尺`,(g,m)=>`${g?'煙突に命中':'家に届いた'}！誤差 ${m} m`],
+ rMiss:[m=>`No joy. Missed by ${m} m`,m=>`沒進屋，偏了 ${m} 公尺`,m=>`家を外れた。${m} m ずれ`],
+ replay:[(g,m)=>`Replay: ${g?'chimney':'hit'}, ${m} m`,(g,m)=>g?'正中煙囪':'送進屋內',(g,m)=>g?'煙突に命中':'命中'],
+ rNoGyro:['No tilt signal. Use the left stick.','沒有陀螺儀訊號，先用左側搖桿','傾きを検出できません。左スティックを使用'],
+ tNone:['Tilt isn’t available in this window. Open the page in Safari or Chrome on your phone, or use the left stick.','這個視窗拿不到陀螺儀。請用手機的 Safari 或 Chrome 開啟，或先用左側搖桿。','この画面では傾き操作を使えません。Safari か Chrome で開くか、左スティックを使ってください。'],
+ tDeny:['No tilt signal. Allow motion access and try again, or use the left stick.','沒有收到陀螺儀訊號。請允許「動作與方向」權限後再按一次，或先用左側搖桿。','傾きを検出できません。「動作と方向」を許可して再度押すか、左スティックを使ってください。'],
+ no3d:['This device can’t show 3D graphics.','此裝置無法顯示 3D 畫面。','この端末では 3D を表示できません。'],
+ wTitle:['Tilt may not work here','這裡可能無法用傾斜操控','ここでは傾き操作が使えない場合があります'],
+ wBody:[a=>`You’re in ${a?`the ${a} browser`:'an app’s built-in browser'}, which usually blocks the motion sensor. To fly by tilting, open the game in your phone’s own browser:`,a=>`你正在用${a?` ${a} `:'某個 App '}的內建瀏覽器，它通常不開放陀螺儀。要傾斜手機來飛，請改用手機的瀏覽器：`,a=>`${a||'アプリ'}の内蔵ブラウザでは、傾きセンサーを使えないことがあります。端末のブラウザで開いてください：`],
+ w1:['Tap the ⋯ or ⋮ menu in the corner.','點畫面角落的「⋯」或「⋮」選單。','画面の隅の「⋯」か「⋮」をタップ。'],w2:['Choose “Open in browser”.','選「在瀏覽器開啟」或「以預設瀏覽器開啟」。','「ブラウザで開く」を選択。'],
+ w3:[b=>`Not there? Copy this link into ${b}.`,b=>`找不到的話，複製下面的連結，貼到 ${b}。`,b=>`見つからなければ、下のリンクを ${b} に貼り付け。`],
+ wCopy:['Copy link','複製連結','リンクをコピー'],wCopied:['Copied','已複製','コピーしました'],wHold:['Press and hold the link','請長按上方連結複製','リンクを長押ししてコピー'],wPlay:['Play with the stick','先用搖桿玩','スティックで遊ぶ']};
+// 副語言：玩家選過就用選的；沒選過就看瀏覽器語言，中文用繁中、日文用日文，其他只顯示英文
+const LANGS={zh:['繁中',1,'zh-Hant'],ja:['日本語',2,'ja'],off:['EN only',0,'en']};
+let lang2=(()=>{try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null')?.lang;if(Object.hasOwn(LANGS,s))return s}catch(e){}
+ const l=navigator.languages?.length?navigator.languages:[navigator.language||''];return l.map(x=>x.toLowerCase().split('-')[0]).find(x=>x==='en'||x==='zh'||x==='ja')?.replace('en','off')||'off'})();
+const textOf=(k,i,a)=>{const v=TXT[k][i];return typeof v==='function'?v(...a):v||''};
+const en=(k,...a)=>textOf(k,0,a), sub2=(k,...a)=>lang2==='off'?'':textOf(k,LANGS[lang2][1],a);
+const bi=(k,...a)=>{const s=sub2(k,...a);return`<x-b>${en(k,...a)}${s?` <x-s lang="${LANGS[lang2][2]}">${s}</x-s>`:''}</x-b>`};
+const pl=(k,...a)=>{const s=sub2(k,...a);return en(k,...a)+(s?'　'+s:'')};
+function paintText(){for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=bi(e.dataset.t);for(const e of document.querySelectorAll('[data-a]'))e.setAttribute('aria-label',en(e.dataset.a));
+ for(const e of document.querySelectorAll('.lang'))e.innerHTML=Object.entries(LANGS).map(([k,v])=>`<button data-l="${k}" lang="${v[2]}" aria-pressed="${k===lang2}">${v[0]}</button>`).join('')}
+paintText();
 const $=id=>document.getElementById(id), T=window.THREE;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=(r,dt)=>1-Math.exp(-r*dt);
 const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -233,39 +309,38 @@ function turnPage(){side=coarse&&innerHeight>innerWidth&&!film_;const c=$('root'
 /* ---------- browsers built into other apps get no gyroscope: say so and point to the real browser ---------- */
 const PAGE=location.hostname.endsWith('github.io')?location.origin+location.pathname:'https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9';
 function inApp(u=navigator.userAgent){
- for(const[r,n]of[[/Barcelona/i,'Threads'],[/Instagram/i,'Instagram'],[/MessengerForiOS|MessengerLite|Orca-Android|FB_IAB\/(MESSENGER|Orca)/i,'Messenger'],[/FBAN|FBAV|FB_IAB|FBIOS/i,'Facebook'],[/\bLine\//i,'LINE'],[/MicroMessenger/i,'微信'],[/musical_ly|BytedanceWebview|TikTok|trill_/i,'TikTok'],[/Twitter|TwitterAndroid/i,'X'],[/Snapchat/i,'Snapchat'],[/LinkedInApp/i,'LinkedIn'],[/Pinterest/i,'Pinterest'],[/KAKAOTALK/i,'KakaoTalk'],[/Discord/i,'Discord'],[/Slack/i,'Slack'],[/\bGSA\//,'Google App'],[/Claude/i,'Claude App']])if(r.test(u))return n;
+ for(const[r,n]of[[/Barcelona/i,'Threads'],[/Instagram/i,'Instagram'],[/MessengerForiOS|MessengerLite|Orca-Android|FB_IAB\/(MESSENGER|Orca)/i,'Messenger'],[/FBAN|FBAV|FB_IAB|FBIOS/i,'Facebook'],[/\bLine\//i,'LINE'],[/MicroMessenger/i,'WeChat'],[/musical_ly|BytedanceWebview|TikTok|trill_/i,'TikTok'],[/Twitter|TwitterAndroid/i,'X'],[/Snapchat/i,'Snapchat'],[/LinkedInApp/i,'LinkedIn'],[/Pinterest/i,'Pinterest'],[/KAKAOTALK/i,'KakaoTalk'],[/Discord/i,'Discord'],[/Slack/i,'Slack'],[/\bGSA\//,'Google App'],[/Claude/i,'Claude App']])if(r.test(u))return n;
  // unnamed web views: Android marks them "wv"; on iPhone they lack the word Safari
  if(/Android/.test(u)&&/;\s*wv\)/.test(u))return'App';
  if(/iPhone|iPad|iPod/.test(u)&&/AppleWebKit/.test(u)&&!/Safari\//.test(u))return'App';
  return''}
 let noticeBack=null;
-function appNotice(name){const app=!name||name==='App'?'某個 App 的內建瀏覽器':name+(/App$/.test(name)?' 內建的瀏覽器':' 的內建瀏覽器'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
- $('wbt').textContent='這裡可能無法用傾斜操控';$('wbp').textContent=`你正在用${/^[A-Z]/.test(app)?' ':''}${app}，它通常不開放陀螺儀。要傾斜手機來飛，請改用手機的瀏覽器：`;
- $('wb1').textContent='點畫面角落的「⋯」或「⋮」選單。';$('wbn').textContent=ios?'Safari':'Chrome';$('wbu').textContent=PAGE;$('wbc').textContent='複製連結';noticeBack=document.activeElement;$('wb').hidden=false;$('wbc').focus({preventScroll:true})}
+function appNotice(name){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ $('wbt').innerHTML=bi('wTitle');$('wbp').innerHTML=bi('wBody',name==='App'?'':name||'');$('wb3').innerHTML=bi('w3',ios?'Safari':'Chrome');$('wbu').textContent=PAGE;$('wbc').innerHTML=bi('wCopy');noticeBack=document.activeElement;$('wb').hidden=false;$('wbc').focus({preventScroll:true})}
 const closeNotice=()=>{$('wb').hidden=true;noticeBack?.focus?.({preventScroll:true})};
 $('wbx').onclick=closeNotice;
-$('wbc').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PAGE);ok=true}catch(e){try{const s=getSelection();s.selectAllChildren($('wbu'));ok=document.execCommand('copy')}catch(q){}}$('wbc').textContent=ok?'已複製':'請長按上方連結複製'};
+$('wbc').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PAGE);ok=true}catch(e){try{const s=getSelection();s.selectAllChildren($('wbu'));ok=document.execCommand('copy')}catch(q){}}$('wbc').innerHTML=bi(ok?'wCopied':'wHold')};
 $('wb').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeNotice();if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('wbc')?$('wbx'):$('wbc')).focus()}});
 if(coarse&&inApp())appNotice(inApp());
 
 const KT=1.944, FT=3.281, G=9.81, D2=Math.PI/180;
 
-/* ---------- missions ---------- */
+/* ---------- missions: names and briefings are m0..m2 and b0..b2 in i18n.js ---------- */
 // The canyon runs towards -z from z=0 to the ridge at z=-len; the target basin and the escape wall lie beyond it.
 // turns: [distance of this stretch, track angle at its end in degrees]. w: half width of the floor.
 // obs: [distance, type, a, b]. houses: [distance, sideways offset]. ceil: height above the floor where radar sees you.
 const LEVELS=[
- {name:'雪嶺峽谷',brief:'第一次出擊。谷底寬、彎道緩，先練貼地飛行和 CCIP 投放。',par:70,len:7000,w:74,rim:185,wall:95,ridge:170,far:260,ceil:135,mt:170,sams:1,wind:3,gust:.7,snow:1,
+ {par:70,len:7000,w:74,rim:185,wall:95,ridge:170,far:260,ceil:135,mt:170,sams:1,wind:3,gust:.7,snow:1,
   turns:[[700,0],[800,22],[750,22],[800,-18],[700,-30],[700,-30],[800,18],[800,0]],
   houses:[[2150,-14],[4350,16]],
   obs:[[1100,'bridge',84],[1480,'cable',88,16],[2850,'pillars',34],[3500,'bridge',78],[4850,'cable',80,18],[5500,'arch',40,52]],
   sun:[-.62,.26,.4],top:'#2b4f95',mid:'#8c9fd0',low:'#ffc79b',lit:'#ffd2a0',mist:[-10,46,.3],cloud:.34,fog:.00034,stars:0,night:0,sea:null,rock:'#646a78',wood:'#2a4a3c',pal:['#c9d3e2','#b4bfd2','#7d8494',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'},
- {name:'極光冰峽',brief:'夜間突防。谷底是結冰的峽灣，沒有地標幫你判斷高度，請盯緊雷達高度表。',par:84,len:8600,w:62,rim:215,wall:85,ridge:215,far:320,ceil:118,mt:210,sams:2,wind:-5,gust:1.1,snow:.8,
+ {par:84,len:8600,w:62,rim:215,wall:85,ridge:215,far:320,ceil:118,mt:210,sams:2,wind:-5,gust:1.1,snow:.8,
   turns:[[600,0],[700,30],[750,30],[750,-34],[500,-34],[700,-34],[800,36],[800,-8],[750,-8],[850,30],[700,0]],
   houses:[[1950,12],[3900,-14],[6250,0]],
   obs:[[850,'arch',42,50],[1350,'gondola',62],[2600,'bridge',74],[3150,'cable',74,18],[4550,'canes',26],[5050,'arch',36,46],[5550,'cable',70,16],[6900,'bridge',68]],
   sun:[.5,.6,.35],top:'#071030',mid:'#1c3a6b',low:'#3f7d92',lit:'#bcd8ff',mist:[-10,40,.25],cloud:.12,fog:.00036,stars:1,night:1,aur:1,sea:-1.5,rock:'#4a5670',wood:'#1f3d3c',pal:['#a9bcd8','#8ea3c4','#5b6880',20,140],water:['#0c2342','#3a7f92'],tree:'pineS'},
- {name:'薑餅大峽谷',brief:'最窄、最急、最多防空雪人。限時穿越，翻過山脊只有幾秒能瞄準。',par:98,len:10200,w:52,rim:235,wall:70,ridge:240,far:380,ceil:105,mt:150,sams:3,wind:6,gust:1.7,snow:.35,
+ {par:98,len:10200,w:52,rim:235,wall:70,ridge:240,far:380,ceil:105,mt:150,sams:3,wind:6,gust:1.7,snow:.35,
   turns:[[450,0],[750,36],[750,36],[750,-42],[750,4],[750,4],[800,46],[350,46],[750,46],[900,-22],[400,-22],[700,-22],[850,10],[400,0]],
   houses:[[1850,-10],[4100,10],[6000,-8],[8000,0]],
   obs:[[800,'bridge',70],[1300,'cable',72,16],[2350,'pillars',31],[2950,'arch',34,44],[3450,'mill',-30],[4500,'cable',70,16],[4850,'bridge',62],[5200,'gondola',54],[5480,'arch',32,42],[6500,'canes',24],[7000,'cable',68,16],[7450,'bridge',64],[8600,'mill',30]],
@@ -632,7 +707,7 @@ const RANK={pullup:9,altitude:8,warning:7,out:4,low:4,bingo:5,counter:3},again={
 function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);s.start();return s}
 function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
 const hush=()=>{vEnd=0;vRank=0;for(const k in again)delete again[k]};
-let radT;function radio(k,text){if(k)play(k,.8);const e=$('radio');e.textContent=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
+let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
 /* F-16 tones, synthesised to the published timings.
    Threat receiver, new ground radar: 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
    Threat receiver, missile launch: 1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
@@ -656,7 +731,7 @@ let bot=false,T1=0,left=0,flares=6,cool=0,seen=0,expo=0,crashes=0,hurt=0,chk=0,d
 const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
 function place(z,s=150){const g=guide(z);P.set(g.x,g.y,z);const n=guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callout='';painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');setThr(.5);if(!quiet)radio('r_go','塔台：聖誕一號，准許進入峽谷。飛低、飛快。')}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callout='';painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');setThr(.5);if(!quiet)radio('r_go',bi('rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');setThr(.5)}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -701,7 +776,7 @@ async function enableTilt(force){if(gyro||tried&&!force)return;tried=true;
   try{if(perms&&mState!=='granted'&&mState!=='unavailable'){await perms.request(['motion']);mState=await perms.state('motion')}}catch(e){}
   addEventListener('deviceorientation',onTilt);for(const D of[window.DeviceOrientationEvent,window.DeviceMotionEvent])if(D&&typeof D.requestPermission==='function'&&!gyro){try{if(await Promise.race([D.requestPermission(),permsHeard()])==='granted')break}catch(e){}}
   for(let i=0;i<14&&!gyro;i++)await wait(100)}
- if(!gyro)tiltMsg=mState==='unavailable'||window.claude?.use&&!perms?'這個視窗拿不到陀螺儀（Claude App 內不開放）。請用手機的 Safari 或 Chrome 開啟這個頁面；這裡先用左側搖桿。':'沒有收到陀螺儀訊號。請允許「動作與方向」權限後再按一次；現在先用左側搖桿。'}
+ if(!gyro)tiltMsg=mState==='unavailable'||window.claude?.use&&!perms?'tNone':'tDeny'}
 let tiltMsg='';
 // settles as soon as motion data arrives, for browsers whose permission promise never answers
 const permsHeard=async()=>{for(let i=0;i<300&&!gyro;i++)await wait(100);return gyro?'granted':'denied'};
@@ -755,7 +830,7 @@ const inside=(h,x,y,z)=>{const dx=x-h.x,dz=z-h.z,c=Math.cos(h.ang),n=Math.sin(h.
 const fall=(p,v,dt)=>{const s=v.length(),k=1-KD*s*dt;v.multiplyScalar(k);v.y-=G*dt;p.addScaledVector(v,dt)};
 function predict(){bp.copy(P);bp.y-=1.5;bv.copy(V);let t=0;while(t<9){fall(bp,bv,.05);t+=.05;const h=houses.find(h=>Math.abs(bp.z-h.z)<30&&inside(h,bp.x,bp.y,bp.z));if(h)return{x:bp.x,y:bp.y,z:bp.z,t,h};if(bp.y<surf(bp.x,bp.z))return{x:bp.x,y:surf(bp.x,bp.z),z:bp.z,t,h:null}}return null}
 function drop(){if(st!=='fly'||auto||cool>0)return;const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',master,70);tone(1200,.04,.1,.08);buzz(25)}
-const GRADE=m=>m<=4?'正中煙囪':'送進屋內';
+const bull=m=>m<=4;
 const party=hh=>{for(let i=0;i<150;i++)puff(hh.x+(Math.random()-.5)*8,hh.y+20*hh.s,hh.z+(Math.random()-.5)*8,(Math.random()-.5)*30,16+Math.random()*34,(Math.random()-.5)*30,['#ffd35c','#ff5548','#63e0a0','#7ab4ff'][i%4],3.5,2.4+Math.random()*1.4,16)};
 function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(trail.length>600)trail.splice(0,200);for(const g of gifts){if(!g.on)continue;g.t+=dt;fall(g.p,g.v,dt);g.rec.push([time,g.p.x,g.p.y,g.p.z]);const h=g.h;
   if(h){ctr.set(h.x,h.y+12*h.s,h.z);
@@ -765,9 +840,9 @@ function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(tra
   g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.4,.7,0);
   const hh=houses.find(h=>Math.abs(g.p.z-h.z)<40&&inside(h,g.p.x,g.p.y,g.p.z)),gy=surf(g.p.x,g.p.z);
   if(hh||g.p.y<gy){g.on=false;g.m.visible=false;
-   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:`重播　${GRADE(m/hh.s)} ${m.toFixed(1)} m`};radio('r_hit',`${GRADE(m/hh.s)}！誤差 ${m.toFixed(1)} 公尺`);thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
+   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
     mark('hit',{h:hh,g:gifts.indexOf(g)});party(hh)}
-   else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',`沒進屋，偏了 ${Math.round(d)} 公尺`)}}}}}
+   else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
 let lastLaunch=0,painted=false;
@@ -789,7 +864,7 @@ function stepSam(dt){const L=LEVELS[lv],s=-P.z-L.len;
   X.copy(tv).sub(r.v);const vc=-X.dot(A)/d;Y3.copy(A).cross(X).divideScalar(d*d);X.copy(Y3).cross(A.normalize()).multiplyScalar(3.4*Math.max(vc,40));if(X.length()>15*G)X.setLength(15*G);if(r.t>.35)r.v.addScaledVector(X,dt);
   const v=r.v.length();r.v.multiplyScalar(1+((r.t<4.5?90:-28)*dt)/v);if(r.v.length()>290)r.v.setLength(290);r.p.addScaledVector(r.v,dt);
   r.m.position.copy(r.p);r.m.lookAt(X.copy(r.p).sub(r.v));puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*3,2,(Math.random()-.5)*3,r.t<4.5?'#ffb36a':'#8a93a8',3.4,1.1,0);
-  if(d<8&&!r.lure){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1)return crash('被煙火飛彈擊中');say('warning',1);radio(null,'雪橇受損，加力失效，別再被打中！')}
+  if(d<8&&!r.lure){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1)return crash('xSam');say('warning',1);radio(null,bi('rHurt'))}
   else if(r.t>9||r.p.y<ground(r.p.x,r.p.z)||r.lure&&d<10){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}}}
 
 /* ---------- ground proximity warning ---------- */
@@ -812,23 +887,23 @@ const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160]);wreck()}
 function score(){const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
 const starsFor=(win,all)=>!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home','塔台：任務完成。聖誕快樂，聖誕一號。');save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
- panel(n,win?(q.T2.hit===2?'正中煙囪，全身而退':'禮物送達，全身而退'):'最後一份禮物沒進屋',[['主目標',q.T2.hit?`誤差 ${q.T2.miss.toFixed(1)} m`:q.T2.miss!=null?`偏 ${Math.round(q.T2.miss)} m`:'沒有投放',q.a+' / 40'],['沿途房屋',`${q.n} / ${q.m} 間`,q.b+' / 25'],['時間',left>=0?`剩 ${left.toFixed(1)} 秒`:`超時 ${(-left).toFixed(1)} 秒`,q.c+' / 20'],['匿蹤',`曝露 ${seen.toFixed(1)} 秒`,q.d+' / 15'],['墜毀',crashes+' 次',String(q.e)],['總分',q.all>old?'新紀錄':'最佳 '+old,q.all]],win&&allWon()&&(!save.fin||lv===LEVELS.length-1)?'final':win&&lv<LEVELS.length-1?'next':'again')}
+ panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===LEVELS.length-1)?'final':win&&lv<LEVELS.length-1?'next':'again')}
 function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
  if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;show('end');panel(-1,said.why,[],'retry')}return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
  stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
- if(!said.pop&&s>-1500){said.pop=1;radio('r_hot','塔台：山脊後就是目標，准許投放。先拉起，再俯衝。')}
- if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb','塔台：快拉起來，離開那裡！');else radio('r_climb','塔台：錯過投放點了，拉起脫離！')}
+ if(!said.pop&&s>-1500){said.pop=1;radio('r_hot',bi('rHot'))}
+ if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}
  for(const h of houses)if(!h.big&&!h.called&&h.z>P.z-1300){h.called=1}
- if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'撞上冰面':'撞上地形');
- const o=hitObs(P.x,P.y,P.z,1.3);if(o)return crash(o.big!==undefined?'撞上房子':'撞上障礙物');
+ if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'xIce':'xGround');
+ const o=hitObs(P.x,P.y,P.z,1.3);if(o)return crash(o.big!==undefined?'xHouse':'xObs');
  if(s>TGT+960&&P.y>L.far-20&&!gifts.some(g=>g.on)||s>TGT+1700||P.z>500)return finish()}
 /* ---------- F-16 head-up display ---------- */
 const hc=$('hc'),g2=hc.getContext('2d');let pw=0,ph=0,pad=[0,0,0,0];
@@ -919,7 +994,7 @@ function draw(dt){
  if(st==='intro')intro.camera();
  cam.updateMatrixWorld();sky.position.copy(cam.position);skyMat.uniforms.t.value=calm?0:time;
  {const a=snowGeo.attributes.position,c=cam.position,C=[c.x,c.y,c.z],w=[W.x,-4,W.z],vv=[V.x,V.y,V.z],n=Math.floor(NS*(.35+.65*LEVELS[lv].snow));for(let i=0;i<n;i++)for(let k=0;k<3;k++){const j=i*3+k;flk[j]+=dt*w[k];let d=flk[j]-C[k];if(d>SB/2||d<-SB/2)flk[j]=C[k]+(((d+SB/2)%SB)+SB)%SB-SB/2;a.array[i*6+k]=flk[j];a.array[i*6+3+k]=flk[j]-(vv[k]-w[k])*.016}snowGeo.setDrawRange(0,n*2);a.needsUpdate=true}
- if(st==='fly'){$('thr').firstElementChild.style.height=22+n1*($('thr').clientHeight-44)+'px';drawJoy();$('boost').classList.toggle('on',boosting);const s='星星<br>誘餌 '+flares;if($('flare').dataset.n!=flares){$('flare').dataset.n=flares;$('flare').innerHTML=s}}
+ if(st==='fly'){$('thr').firstElementChild.style.height=22+n1*($('thr').clientHeight-44)+'px';drawJoy();$('boost').classList.toggle('on',boosting);const s=lang2+flares;if($('flare').dataset.n!==s){$('flare').dataset.n=s;$('flare').innerHTML=bi('flare')+`<u>${flares}</u>`}}
  hudDraw();
  if(ac&&ac.state==='running'){const n=ac.currentTime,on=st==='fly'||st==='crash'||st==='replay'&&!film.hold,k=clamp(sp/220,.2,1.3);windG.gain.setTargetAtTime(on?k*k*.2:st==='home'?.03:0,n,.15);wind.frequency.setTargetAtTime(380+k*900+Math.max(0,nz-1)*60,n,.12);boomG.gain.setTargetAtTime(on?.12+n1*.16+(boosting?.35:0):0,n,.12);boom.frequency.setTargetAtTime(boosting?340:130+n1*80,n,.1);
   const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(save.music?(sayNow?.2:.46):0,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013)}}if(st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
@@ -949,12 +1024,12 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
 function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;bt.on=false}
 function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
 const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
-function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief;$('plan').hidden=false;
- $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${l.name}，${b?`${n} 顆星，最佳 ${b} 分`:'還沒飛過'}"><span>${l.name}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||'未飛'}</em></button>`}).join('');
- $('mode').innerHTML=`<span class="${save.assist?'on':''}">輔助</span><span class="${save.assist?'':'on'}">真實</span>`;$('mode').setAttribute('aria-label','操控方式：'+(save.assist?'輔助':'真實'));
- $('mus').textContent='配樂：'+(save.music?'開':'關');$('fin').hidden=!allWon();
- $('tilt').hidden=!coarse;$('tilt').textContent='傾斜：'+(!save.tilt?'關':gyro?'開':'按此啟用');$('tmsg').hidden=!tiltMsg;$('tmsg').textContent=tiltMsg;
- $('keys').innerHTML='<p>'+(save.assist?'輔助：左右就是轉彎，放手自動改平，禮物會微微修正。':'真實：左右控制滾轉率，放手維持坡度，禮物沒有導引。')+(coarse?'<br>傾斜手機或用左側搖桿，往後拉就是爬升。':'')+'</p>'+(coarse?'':'<ul>'+[['方向鍵','操縱（下＝拉起）'],['W／S','油門'],['空白','投禮物'],['F','誘餌'],['Shift','加力'],['B','減速板'],['V','視角']].map(([k,t])=>`<li><kbd>${k}</kbd>${t}</li>`).join('')+'</ul>');
+function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
+ $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
+ $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
+ $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
+ $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
+ $('keys').innerHTML='<p>'+bi(save.assist?'hAssist':'hReal')+'</p>'+(coarse?'<p>'+bi('hTouch')+'</p>':'<ul>'+[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']].map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
 function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
@@ -963,25 +1038,25 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
  for(const[d]of L.obs){const[x,y]=p(d);s+=`<path d="M${x-7} ${y}h14" stroke="#1a2440" stroke-width="2.5"/>`}
  for(const[d,o]of L.houses){const[x,y]=p(d,o<0?-15:15);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
- const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${t}</text>`;
- s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'主目標','t')+lab(sx,sy,'起點');
- $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').textContent=L.name;
- $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>房屋 ${L.houses.length}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>障礙 ${L.obs.length}</span>`;
- $('facts').innerHTML=[['航程',(end/1000).toFixed(1)+' km'],['限時',L.par+' 秒'],['雷達高度',L.ceil+' m']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+ const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${en(t)}<tspan class="s" lang="${LANGS[lang2][2]}" x="${x>w*.6?x-14:x+14}" dy="13">${sub2(t)}</tspan></text>`;
+ s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'target','t')+lab(sx,sy-6,'begin');
+ $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
+ $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
+ $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 function goWide(){if(!coarse)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
-let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,'沒有陀螺儀訊號，先用左側搖桿'),3500)}};
-$('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').textContent='啟用中…';await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
+let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
+$('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
-function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,'暫停',[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').textContent=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.textContent={play:'繼續',next:'下一個任務',final:'看結局',again:'再飛一次',retry:'從檢查點再飛'}[act];$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').textContent=mute?'開聲音':'關聲音'}
+function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,bi('paused'),[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
+function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
 $('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}start()}};
-$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').textContent=mute?'開聲音':'關聲音'};
+$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
 
 /* ---------- mission replay ---------- */
-const CAMS=[['auto','自動運鏡'],['chase','追尾'],['road','路邊'],['cock','座艙']],SEQ=['road','chase','road','front','orbit'];
+const CAMS=[['auto','cAuto'],['chase','cChase'],['road','cRoad'],['cock','cCock']],SEQ=['road','chase','road','front','orbit'];
 Object.assign(film,{at:0,hold:false,rate:1,cam:0,n:0,shot:null,i:0});
 const filmEnd=()=>film.f.length?film.f[film.f.length-1][0]:0;
 function openFilm(){if(film.f.length<10)return;film.at=0;film.i=0;film.hold=false;film.rate=1;film.n=0;film.shot=null;hush();show('replay');const D=filmEnd();
@@ -1014,7 +1089,7 @@ function filmCam(dt){let e=nearHit(),s=film.shot;const fovTo=f=>{if(Math.abs(cam
  X.set(Math.sin(a)*r,s.k==='front'?4:8.5,Math.cos(a)*r).applyAxisAngle(UP,-yaw).add(P);X.y=Math.max(X.y,surf(X.x,X.z)+3);cam.position.copy(X);look.copy(P).addScaledVector(F,s.k==='chase'?14:3);look.y+=1.5;cam.lookAt(look);fovTo(54)}
 function barDraw(){const D=filmEnd()||1,p=film.at/D*100+'%',e=$('seek');e.querySelector('i').style.width=e.querySelector('u').style.left=p;e.setAttribute('aria-valuenow',Math.round(film.at/D*100));
  const ic=film.hold?'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';if($('rplay').dataset.s!==String(film.hold)){$('rplay').dataset.s=film.hold;$('rplay').innerHTML=ic}
- $('rspeed').textContent=film.rate+'×';$('rcam').textContent=CAMS[film.cam][1];$('rinfo').textContent=`${clock(film.at)} / ${clock(D)}　${Math.round(sp*KT)} kt　${nz.toFixed(1)} G`}
+ $('rspeed').textContent=film.rate+'×';if($('rcam').dataset.s!==lang2+film.cam){$('rcam').dataset.s=lang2+film.cam;$('rcam').innerHTML=bi(CAMS[film.cam][1])}$('rinfo').textContent=`${clock(film.at)} / ${clock(D)}　${Math.round(sp*KT)} kt　${nz.toFixed(1)} G`}
 $('watch').onclick=openFilm;$('rclose').onclick=closeFilm;$('rplay').onclick=()=>{if(film.done){film.at=0;film.i=0;film.done=false;wipe()}film.hold=!film.hold;barDraw()};
 $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rcam').onclick=()=>{film.cam=(film.cam+1)%CAMS.length;film.shot=null;barDraw()};
 {const e=$('seek');let on=null;const jump=t=>{film.at=clamp(t,0,filmEnd());film.done=film.at>=filmEnd();wipe();pose();barDraw()},go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;jump(clamp((at2(v).x-a.x)/w,0,1)*filmEnd())};
@@ -1022,11 +1097,11 @@ $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rc
  e.addEventListener('keydown',v=>{const d=v.key==='ArrowRight'?5:v.key==='ArrowLeft'?-5:0;if(d){v.preventDefault();v.stopPropagation();jump(film.at+d)}})}
 
 /* ---------- sensitivity ---------- */
-const AX=[['tr','傾斜　左右'],['tp','傾斜　俯仰'],['sr','搖桿鍵盤　左右'],['sp','搖桿鍵盤　俯仰']],SMIN=.5,SMAX=2.5;
-$('axes').innerHTML=AX.map(([k,n])=>`<div class="ax"><span id="l-${k}">${n}</span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
+const AX=[['tr'],['tp'],['sr'],['sp']],SMIN=.5,SMAX=2.5;
+$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
 // 100% sits in the middle of the track
 const toPos=s=>s<1?(s-SMIN)/(1-SMIN)/2:.5+(s-1)/(SMAX-1)/2,toSens=p=>p<.5?SMIN+p*2*(1-SMIN):1+(p-.5)*2*(SMAX-1);
-function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').textContent='俯仰反轉：'+(save.inv?'開':'關');$('inv').setAttribute('aria-pressed',save.inv)}
+function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
 const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,SMIN,SMAX);drawSens()};
 for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;setSens(k,toSens(clamp((at2(v).x-a.x)/w,0,1)))};
  e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{on=null;keep()});
@@ -1186,7 +1261,7 @@ const SHOTS=[
 
 const SUBS=[[3.7,6.4,'Santa isn’t real, kiddo. He’s a capitalist plot.'],[8.5,10.1,'So… no presents?'],[10.25,12.2,'No presents. We’re resisting.'],[12.95,16,'Please send help. P.S. We have a chimney.'],[23.75,24.9,'Capitalist?'],[24.9,27.4,'I give everything away for free.'],[35.3,36.6,'Burners!'],[39.15,41.4,'Merry Christmas. Launch me.'],[45.9,47.9,'Hold on to your stockings!'],[48.5,50.4,'Dad? What’s that noise?'],[50.9,52.8,'…That’s the free market.'],[53.5,55.4,'Santa One, you are cleared into the canyon.']];
 const CARDS=[[.5,2.9,'DECEMBER 24<br>SOMEWHERE IN THE CANYON'],[20.4,22.8,'USS NORTH POLE<br>0500 HOURS']];
-// 字幕語言：照瀏覽器的語言偏好順序，取第一個有提供的；都沒有就用英文。每種語言的句數必須和 SUBS、CARDS（結尾是 ESUBS、ECARDS）相同。
+// 字幕語言跟著介面的副語言（i18n.js 的 lang2）；選 EN only 就用英文。每種語言的句數必須和 SUBS、CARDS（結尾是 ESUBS、ECARDS）相同。
 /* ================= 結尾動畫：三關都投進主目標後解鎖。橫式、38 秒，沿用開場的角色與房間 =================
    插在 intro.js 的 @@ENDING，和它共用同一個作用域。配樂與音效用程式合成，照 ENDEV 的秒數播放。 */
 const paperNote=(w,h,lines)=>txt(w,h,(g)=>{g.fillStyle='#fbf7ea';g.fillRect(0,0,w,h);g.strokeStyle='#b9cbe6';g.lineWidth=2;for(let y=170;y<h;y+=110){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(const[t,x,y,s,c]of lines){g.fillStyle=c||'#2b3a8c';g.font=s+'px "Patrick Hand"';g.fillText(t,x,y)}});
@@ -1275,8 +1350,7 @@ const TR={
   cards:['12月24日<br>峡谷のどこか','空母ノースポール<br>午前5時'],turn:'スマホを横向きにしてください',load:'読み込み中…',
   esubs:['ミアへ。これはタダだよ。','ぜんぶタダなんだ。サンタより。','追伸：いい煙突だね。','パパへ。陰謀ではありません。','任務完了。メリークリスマス、サンタ・ワン。'],ecards:['クリスマス・イブ<br>最後の配達','メリークリスマス']},
  en:{tag:'en',subs:SUBS.map(s=>s[2]),cards:CARDS.map(c=>c[2]),turn:'TURN YOUR PHONE',load:'LOADING…',esubs:ESUBS.map(s=>s[2]),ecards:ECARDS.map(c=>c[2])}};
-const pickLang=(l=navigator.languages?.length?navigator.languages:[navigator.language||''])=>l.map(x=>x.toLowerCase().split('-')[0]).find(x=>Object.hasOwn(TR,x))||'en';
-const O={lang:pickLang(),on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
+const O={lang:lang2==='off'?'en':lang2,on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
 let clock=0,at0=0,mode='clock',lastAc=0,stall=0;
 // 一支影片的資料。fin：結尾動畫，橫式，最後不接回任務
 const reelOf=(shots,subs,cards,ks,kc,o)=>{let c=0;return{shots,subs,cards,ks,kc,T0s:shots.map(s=>(c+=s[0])-s[0]),end:c,...o}};
@@ -1300,7 +1374,7 @@ const black=()=>{R.setScissorTest(false);R.setClearColor(0x05070f,1);R.clear()};
 async function ending(){if(O.on||O.gate)return;audio();O.gate=true;if(O.sets.length)strike_sets();reel=FINALE;const e=$('intro');$('home').hidden=$('panel').hidden=$('radio').hidden=$('iskip').hidden=true;e.lang=TR[O.lang].tag;e.style.background='#05070f';$('icard').textContent=TR[O.lang].load;$('icard').dataset.v='-';$('isub').textContent='';e.hidden=false;await wait(40);
  try{await warm()}catch(x){console.error(x);O.gate=false;O.on=true;$('iskip').hidden=false;return end(false)}
  O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){try{await ac.resume()}catch(x){}openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
-async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').textContent='載入中…';await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
+async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);$('sgo').innerHTML=bi('loading');await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
  O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=0;clock=0;film_=true;show('intro');menuGate(false);turnPage();resize();black();g2.clearRect(0,0,pw,ph);$('radio').hidden=true;
  mode='clock';if(ac&&O.buf){try{await ac.resume()}catch(e){}O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=ac.currentTime;stall=0;clock=Math.max(0,lastAc-at0)}else if((stall+=dt)>1.2)mode='clock'}O.t=clock;if(reel.fin){endSound();if(O.t>=reel.end)end(false);return}
@@ -1317,17 +1391,21 @@ function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}cat
  applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;save.seen=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
 function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
-return Object.assign(O,{pickLang,TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
+return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
 
 $('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{save.seen=true;keep();film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
+// 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
+const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();menu()};
+for(const e of document.querySelectorAll('.lang'))e.onclick=v=>{const k=v.target.closest('button')?.dataset.l;if(k){setLang(k);e.querySelector(`[data-l=${k}]`).focus({preventScroll:true})}};
+paintText();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 if(!save.seen){film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500)}
-window.strike={intro,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why,mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
-try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').textContent='此裝置無法顯示 3D 畫面。'}
+try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}
 }
 </script>
 </body>

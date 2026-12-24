@@ -8,39 +8,38 @@ function turnPage(){side=coarse&&innerHeight>innerWidth&&!film_;const c=$('root'
 /* ---------- browsers built into other apps get no gyroscope: say so and point to the real browser ---------- */
 const PAGE=location.hostname.endsWith('github.io')?location.origin+location.pathname:'https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9';
 function inApp(u=navigator.userAgent){
- for(const[r,n]of[[/Barcelona/i,'Threads'],[/Instagram/i,'Instagram'],[/MessengerForiOS|MessengerLite|Orca-Android|FB_IAB\/(MESSENGER|Orca)/i,'Messenger'],[/FBAN|FBAV|FB_IAB|FBIOS/i,'Facebook'],[/\bLine\//i,'LINE'],[/MicroMessenger/i,'微信'],[/musical_ly|BytedanceWebview|TikTok|trill_/i,'TikTok'],[/Twitter|TwitterAndroid/i,'X'],[/Snapchat/i,'Snapchat'],[/LinkedInApp/i,'LinkedIn'],[/Pinterest/i,'Pinterest'],[/KAKAOTALK/i,'KakaoTalk'],[/Discord/i,'Discord'],[/Slack/i,'Slack'],[/\bGSA\//,'Google App'],[/Claude/i,'Claude App']])if(r.test(u))return n;
+ for(const[r,n]of[[/Barcelona/i,'Threads'],[/Instagram/i,'Instagram'],[/MessengerForiOS|MessengerLite|Orca-Android|FB_IAB\/(MESSENGER|Orca)/i,'Messenger'],[/FBAN|FBAV|FB_IAB|FBIOS/i,'Facebook'],[/\bLine\//i,'LINE'],[/MicroMessenger/i,'WeChat'],[/musical_ly|BytedanceWebview|TikTok|trill_/i,'TikTok'],[/Twitter|TwitterAndroid/i,'X'],[/Snapchat/i,'Snapchat'],[/LinkedInApp/i,'LinkedIn'],[/Pinterest/i,'Pinterest'],[/KAKAOTALK/i,'KakaoTalk'],[/Discord/i,'Discord'],[/Slack/i,'Slack'],[/\bGSA\//,'Google App'],[/Claude/i,'Claude App']])if(r.test(u))return n;
  // unnamed web views: Android marks them "wv"; on iPhone they lack the word Safari
  if(/Android/.test(u)&&/;\s*wv\)/.test(u))return'App';
  if(/iPhone|iPad|iPod/.test(u)&&/AppleWebKit/.test(u)&&!/Safari\//.test(u))return'App';
  return''}
 let noticeBack=null;
-function appNotice(name){const app=!name||name==='App'?'某個 App 的內建瀏覽器':name+(/App$/.test(name)?' 內建的瀏覽器':' 的內建瀏覽器'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
- $('wbt').textContent='這裡可能無法用傾斜操控';$('wbp').textContent=`你正在用${/^[A-Z]/.test(app)?' ':''}${app}，它通常不開放陀螺儀。要傾斜手機來飛，請改用手機的瀏覽器：`;
- $('wb1').textContent='點畫面角落的「⋯」或「⋮」選單。';$('wbn').textContent=ios?'Safari':'Chrome';$('wbu').textContent=PAGE;$('wbc').textContent='複製連結';noticeBack=document.activeElement;$('wb').hidden=false;$('wbc').focus({preventScroll:true})}
+function appNotice(name){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+ $('wbt').innerHTML=bi('wTitle');$('wbp').innerHTML=bi('wBody',name==='App'?'':name||'');$('wb3').innerHTML=bi('w3',ios?'Safari':'Chrome');$('wbu').textContent=PAGE;$('wbc').innerHTML=bi('wCopy');noticeBack=document.activeElement;$('wb').hidden=false;$('wbc').focus({preventScroll:true})}
 const closeNotice=()=>{$('wb').hidden=true;noticeBack?.focus?.({preventScroll:true})};
 $('wbx').onclick=closeNotice;
-$('wbc').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PAGE);ok=true}catch(e){try{const s=getSelection();s.selectAllChildren($('wbu'));ok=document.execCommand('copy')}catch(q){}}$('wbc').textContent=ok?'已複製':'請長按上方連結複製'};
+$('wbc').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(PAGE);ok=true}catch(e){try{const s=getSelection();s.selectAllChildren($('wbu'));ok=document.execCommand('copy')}catch(q){}}$('wbc').innerHTML=bi(ok?'wCopied':'wHold')};
 $('wb').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')closeNotice();if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('wbc')?$('wbx'):$('wbc')).focus()}});
 if(coarse&&inApp())appNotice(inApp());
 
 const KT=1.944, FT=3.281, G=9.81, D2=Math.PI/180;
 
-/* ---------- missions ---------- */
+/* ---------- missions: names and briefings are m0..m2 and b0..b2 in i18n.js ---------- */
 // The canyon runs towards -z from z=0 to the ridge at z=-len; the target basin and the escape wall lie beyond it.
 // turns: [distance of this stretch, track angle at its end in degrees]. w: half width of the floor.
 // obs: [distance, type, a, b]. houses: [distance, sideways offset]. ceil: height above the floor where radar sees you.
 const LEVELS=[
- {name:'雪嶺峽谷',brief:'第一次出擊。谷底寬、彎道緩，先練貼地飛行和 CCIP 投放。',par:70,len:7000,w:74,rim:185,wall:95,ridge:170,far:260,ceil:135,mt:170,sams:1,wind:3,gust:.7,snow:1,
+ {par:70,len:7000,w:74,rim:185,wall:95,ridge:170,far:260,ceil:135,mt:170,sams:1,wind:3,gust:.7,snow:1,
   turns:[[700,0],[800,22],[750,22],[800,-18],[700,-30],[700,-30],[800,18],[800,0]],
   houses:[[2150,-14],[4350,16]],
   obs:[[1100,'bridge',84],[1480,'cable',88,16],[2850,'pillars',34],[3500,'bridge',78],[4850,'cable',80,18],[5500,'arch',40,52]],
   sun:[-.62,.26,.4],top:'#2b4f95',mid:'#8c9fd0',low:'#ffc79b',lit:'#ffd2a0',mist:[-10,46,.3],cloud:.34,fog:.00034,stars:0,night:0,sea:null,rock:'#646a78',wood:'#2a4a3c',pal:['#c9d3e2','#b4bfd2','#7d8494',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'},
- {name:'極光冰峽',brief:'夜間突防。谷底是結冰的峽灣，沒有地標幫你判斷高度，請盯緊雷達高度表。',par:84,len:8600,w:62,rim:215,wall:85,ridge:215,far:320,ceil:118,mt:210,sams:2,wind:-5,gust:1.1,snow:.8,
+ {par:84,len:8600,w:62,rim:215,wall:85,ridge:215,far:320,ceil:118,mt:210,sams:2,wind:-5,gust:1.1,snow:.8,
   turns:[[600,0],[700,30],[750,30],[750,-34],[500,-34],[700,-34],[800,36],[800,-8],[750,-8],[850,30],[700,0]],
   houses:[[1950,12],[3900,-14],[6250,0]],
   obs:[[850,'arch',42,50],[1350,'gondola',62],[2600,'bridge',74],[3150,'cable',74,18],[4550,'canes',26],[5050,'arch',36,46],[5550,'cable',70,16],[6900,'bridge',68]],
   sun:[.5,.6,.35],top:'#071030',mid:'#1c3a6b',low:'#3f7d92',lit:'#bcd8ff',mist:[-10,40,.25],cloud:.12,fog:.00036,stars:1,night:1,aur:1,sea:-1.5,rock:'#4a5670',wood:'#1f3d3c',pal:['#a9bcd8','#8ea3c4','#5b6880',20,140],water:['#0c2342','#3a7f92'],tree:'pineS'},
- {name:'薑餅大峽谷',brief:'最窄、最急、最多防空雪人。限時穿越，翻過山脊只有幾秒能瞄準。',par:98,len:10200,w:52,rim:235,wall:70,ridge:240,far:380,ceil:105,mt:150,sams:3,wind:6,gust:1.7,snow:.35,
+ {par:98,len:10200,w:52,rim:235,wall:70,ridge:240,far:380,ceil:105,mt:150,sams:3,wind:6,gust:1.7,snow:.35,
   turns:[[450,0],[750,36],[750,36],[750,-42],[750,4],[750,4],[800,46],[350,46],[750,46],[900,-22],[400,-22],[700,-22],[850,10],[400,0]],
   houses:[[1850,-10],[4100,10],[6000,-8],[8000,0]],
   obs:[[800,'bridge',70],[1300,'cable',72,16],[2350,'pillars',31],[2950,'arch',34,44],[3450,'mill',-30],[4500,'cable',70,16],[4850,'bridge',62],[5200,'gondola',54],[5480,'arch',32,42],[6500,'canes',24],[7000,'cable',68,16],[7450,'bridge',64],[8600,'mill',30]],
