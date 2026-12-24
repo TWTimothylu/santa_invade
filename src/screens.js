@@ -62,7 +62,7 @@ const vUp=new T.Vector3();
 function draw(dt){
  if(st==='intro'&&!intro.live)return intro.drawFilm();
  craft.position.copy(P);hull.quaternion.copy(q0);if(spin>.01&&st!=='fly')hull.rotateX(-spin*.6),hull.rotateZ(spin);
- const pace=8+n1*8;team.forEach(d=>{const a=time*pace+d.ph;d.g.position.y=Math.sin(time*2.4+d.z*.4)*.12+Math.abs(Math.sin(a))*.12+clamp(p0*0-nz*.03,-.3,.1)*(-d.z*.12);d.g.position.x=d.x-p0*d.z*-.03;d.g.rotation.x=Math.sin(a)*.05;d.legs.forEach((l,i)=>l.rotation.x=Math.sin(a+(i<2?0:2.4)+(i%2)*.5)*.75)});
+ const pace=8+n1*8;team.forEach(d=>{const a=time*pace+d.ph;d.g.position.y=Math.sin(time*2.4+d.z*.4)*.12+Math.abs(Math.sin(a))*.12+clamp(p0*0-nz*.03,-.3,.1)*(-d.z*.12);d.g.position.x=d.x-p0*d.z*-.03;d.g.rotation.x=Math.sin(a)*.05;d.legs.forEach((l,i)=>gallop(l,a+(i<2?0:2.4)+(i%2)*.5))});
  {const p=reinGeo.attributes.position;let i=0;const seg=(a,b)=>{p.setXYZ(i++,...a);p.setXYZ(i++,...b)},w=d=>[d.g.position.x,1.75+d.g.position.y,d.g.position.z-.2];for(const s of[0,1]){const x=s?.49:-.49,n=w(team[3+s]),m=w(team[1+s]),f=w(team[0]);seg([x,2.26,-.5],n);seg(n,m);seg(m,f);seg([x*1.8,1.2,-2.4],[n[0],1.3+team[3+s].g.position.y,n[2]+.6])}p.needsUpdate=true}
  const gy=surf(P.x,P.z),alt=Math.max(0,P.y-gy);blob.position.set(P.x+F.x*4,gy+.5,P.z+F.z*4);blob.rotation.set(-Math.PI/2,0,-Math.atan2(F.x,-F.z));const b=1+alt*.012;blob.scale.set(2.6*b,8*b,1);blob.material.opacity=.45*(1-sm(20,130,alt));
  for(const m of movers)m(time);

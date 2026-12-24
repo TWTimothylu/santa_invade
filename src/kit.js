@@ -26,7 +26,7 @@ function merge(parts){
   for(const v of g.attributes.position.array)pos.push(v);for(const v of g.attributes.normal.array)nor.push(v);
   for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b)}
  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('color',new T.Float32BufferAttribute(col,3));return o}
-const matte=new T.MeshStandardMaterial({vertexColors:true,roughness:.75});
+const matte=lacquer(new T.MeshStandardMaterial({vertexColors:true,roughness:.75}));
 const flat=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true});
 const ball=(r,a=16,b=12)=>new T.SphereGeometry(r,a,b), box=(x,y,z)=>new T.BoxGeometry(x,y,z), cyl=(a,b,h,n=12)=>new T.CylinderGeometry(a,b,h,n);
 const cap=(r,h)=>new T.CapsuleGeometry(r,h,6,14);
@@ -119,30 +119,12 @@ sky.traverse(o=>o.renderOrder=-1);S.add(sky);
 /* ---------- sleigh, Santa, reindeer (all face -z) ---------- */
 const craft=new T.Group(), hull=new T.Group(), santa=new T.Group();
 S.add(craft);craft.add(hull);hull.rotation.order='YXZ';
-{const red='#d3202c',gold='#f2b83c',s=new T.Shape();
- s.moveTo(-1.75,.75);s.bezierCurveTo(-2.3,1.3,-2.2,2.3,-1.75,2.65);s.bezierCurveTo(-1.35,2.6,-1.35,1.75,-.75,1.6);s.bezierCurveTo(.1,1.45,.75,1.35,1.2,1.75);s.bezierCurveTo(1.6,2.15,2.15,2,2.05,1.6);s.bezierCurveTo(1.95,1.05,1.6,.6,1.1,.55);s.lineTo(-1.3,.55);
- const side=new T.ExtrudeGeometry(s,{depth:1.7,bevelEnabled:true,bevelSize:.09,bevelThickness:.1,bevelSegments:3,curveSegments:14});side.translate(0,0,-.85);side.rotateY(Math.PI/2);
- const P=[part(side,red),part(box(1.5,.35,1.25),'#7c1420',[0,1.62,.35]),part(box(1.55,1,.24),'#7c1420',[0,2.1,1.12],[.16,0,0])];
- for(const x of[-.98,.98]){
-  P.push(part(tube([[x,1.9,-2.2],[x,1.85,-2.75],[x,1.15,-2.95],[x,.35,-2.45],[x,.08,-1.6],[x,.06,0],[x,.06,2.1]],.075,40),gold));
-  for(const z of[-1.1,0,1.2])P.push(part(cyl(.05,.05,.6),gold,[x,.35,z]));
-  P.push(part(tube([[x*.98,2.66,1.78],[x*.98,2.35,1.36],[x*.98,1.75,.85],[x*.98,1.5,-.2],[x*.98,1.85,-1.25],[x*.98,2.05,-1.75],[x*.98,1.68,-2.08]],.07,40),gold))}
- // sack and gifts
- P.push(part(ball(1),'#8a5c3a',[0,2.05,1.75],[0,0,0],[.85,.72,.62]),part(cyl(.2,.34,.3),'#a3714c',[0,2.8,1.75]));
- P.push(part(box(.6,.6,.6),'#2f8f6b',[-.66,2.7,1.5],[.2,.4,.1]),part(box(.63,.12,.63),'#ffe9b8',[-.66,2.7,1.5],[.2,.4,.1]),part(box(.5,.5,.5),'#3a6fd0',[.66,2.7,1.55],[0,.7,.2]),part(box(.53,.1,.53),'#fff',[.66,2.7,1.55],[0,.7,.2]));
- hull.add(new T.Mesh(merge(P),matte));
- const Z=[part(cap(.5,.5),red,[0,2.35,.35]),part(new T.TorusGeometry(.5,.09,8,24),'#fff',[0,1.95,.35],[1.57,0,0]),part(ball(.33),'#f2bd9b',[0,3.2,.28]),
-  part(ball(.36),'#fff',[0,3.02,.13],[0,0,0],[1,1.05,.8]),part(ball(.08),'#e79a7e',[0,3.2,-.06]),part(new T.TorusGeometry(.32,.09,8,24),'#fff',[0,3.38,.3],[1.45,0,0]),
-  part(new T.ConeGeometry(.33,.75,18),red,[0,3.72,.4],[.45,0,0]),part(ball(.13),'#fff',[0,4.03,.6])];
- for(const x of[-1,1])Z.push(part(cap(.15,.6),red,[x*.52,2.45,-.02],[1.15,0,x*.12]),part(ball(.17),'#fff',[x*.5,2.3,-.38]),part(ball(.15),'#2f7d50',[x*.49,2.26,-.5]));
- santa.add(new T.Mesh(merge(Z),matte));hull.add(santa)}
-const deerGeo=(()=>{const f='#a87148',d='#6d452b',h='#ead7b0',P=[part(cap(.36,1),f,[0,1.55,0],[1.57,0,0]),part(cap(.2,.6),f,[0,2.05,-.85],[-.6,0,0]),part(ball(.27),f,[0,2.48,-1.2],[0,0,0],[.9,.9,1.25]),part(ball(.17),d,[0,2.4,-1.5]),part(ball(.15),'#fff',[0,1.75,.86]),part(ball(.3),h,[0,1.4,-.35],[0,0,0],[.95,.8,1.4]),
- part(new T.TorusGeometry(.3,.06,8,20),'#d3202c',[0,1.95,-.75],[1.05,0,0]),part(new T.TorusGeometry(.41,.05,8,20),'#d3202c',[0,1.55,-.15])];
- for(const x of[-1,1])P.push(part(new T.ConeGeometry(.09,.3,8),f,[x*.27,2.68,-1.02],[0,0,-x*1.1]),part(tube([[x*.1,2.68,-1.1],[x*.35,3,-1],[x*.45,3.4,-1.05],[x*.3,3.7,-1.2]],.045,14),h),part(tube([[x*.34,3,-1],[x*.5,3.12,-1.25],[x*.5,3.3,-1.4]],.035,8),h),part(tube([[x*.45,3.35,-1.04],[x*.66,3.5,-.95],[x*.7,3.72,-.95]],.035,8),h));
- return merge(P)})();
-const legGeo=merge([part(cap(.1,.65),'#a87148',[0,-.42,0]),part(cyl(.09,.11,.2),'#4a2e1d',[0,-.94,0])]);
+hull.add(new T.Mesh(geo('sleigh'),matte));santa.add(new T.Mesh(geo('santa'),matte));hull.add(santa);
+const deerGeo=geo('deer'),legGeo=geo('leg'),shinGeo=geo('shin');
+// 一條腿：l 在髖部擺動，膝蓋在往前收腿時彎起來
+const gallop=(l,a,k=.75)=>{l.rotation.x=Math.sin(a)*k;l.children[0].rotation.x=-(.15+Math.max(0,Math.cos(a))*1.5*k)};
 const team=[[0,-10.6],[-.95,-7.6],[.95,-7.6],[-.95,-4.6],[.95,-4.6]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);g.add(new T.Mesh(deerGeo,matte));
- const legs=[[-.22,-.55],[.22,-.55],[-.22,.55],[.22,.55]].map(([a,b])=>{const m=new T.Mesh(legGeo,matte);m.position.set(a,1.3,b);g.add(m);return m});
+ const legs=[[-.22,-.55],[.22,-.55],[-.22,.55],[.22,.55]].map(([a,b])=>{const m=new T.Mesh(legGeo,matte);m.position.set(a,1.3,b);const s=new T.Mesh(shinGeo,matte);s.position.y=-.48;m.add(s);g.add(m);return m});
  hull.add(g);return{g,legs,x,z,ph:i*.9}});
 {const nose=new T.Mesh(ball(.13),new T.MeshBasicMaterial({color:0xff2a2a,toneMapped:false}));nose.position.set(0,2.44,-1.68);team[0].g.add(nose);const n=lamps([[0,2.44,-1.75,'#ff2a20',2.4]]);team[0].g.add(n)}
 const reinGeo=new T.BufferGeometry();reinGeo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(24*3),3));
@@ -158,13 +140,7 @@ const trunk=(h,r)=>part(cyl(r*.7,r,h,5),'#4a3829',[0,h/2,0]);
 const conifer=snowy=>{const G=[merge([trunk(2.4,.42)])];for(let i=0;i<6;i++){const w=2.7-i*.42,h=2.9-i*.14,y=2.4+i*1.35,g=new T.ConeGeometry(w,h,9,1,true).toNonIndexed();g.translate(0,y,0);g.rotateY(i*.7);G.push(shade(g,'#16291d',snowy&&i>0?'#c9d6dc':'#3d5f3c',y-h/2+(snowy?.7:0),y+h*.5,.34))}return fuse(G)};
 const broad=()=>{const G=[merge([trunk(3,.5)])];for(const[x,y,z,w]of[[0,5,0,2.5],[1.5,4.4,.5,1.8],[-1.3,4.5,-.7,1.9],[.3,6.5,-.3,1.7],[-.4,4.2,1.4,1.6]]){const g=new T.IcosahedronGeometry(w,1);g.translate(x,y,z);G.push(shade(g,'#1d3620','#5d8244',2.6,7.6,.16))}return fuse(G)};
 const TREES={snow:pine('#23584f','#2c6a5d','#367a69',1),pineS:conifer(1),pine:conifer(0),round:broad()};
-const gable=(w,h,d)=>{const g=new T.ExtrudeGeometry(new T.Shape([new T.Vector2(-w,0),new T.Vector2(0,h),new T.Vector2(w,0)]),{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return g};
-const HOUSES={ // wall, roof, gable height
- orange:merge([part(box(8,6,9),'#fbf4e6',[0,2,0]),part(gable(4.8,2.6,10),'#d9703a',[0,4.8,0]),part(box(1.4,2.4,.2),'#4f7a52',[0,1.2,4.55])]),
- red:merge([part(box(8,6,9),'#ffffff',[0,2,0]),part(gable(4.8,3.4,10),'#c33a35',[0,4.8,0]),part(box(1.4,2.4,.2),'#2f7a55',[0,1.2,4.55])]),
- bhutan:merge([part(box(9,8,10),'#f4ead6',[0,3,0]),part(box(9.5,2.4,10.5),'#8a4a2c',[0,5.6,0]),part(gable(7,2.1,14),'#6d7f77',[0,7.6,0])]),
- blue:merge([part(box(9,7,10),'#c9b79d',[0,2,0]),part(gable(5.4,2.4,11),'#3f78b5',[0,5.4,0]),part(box(1.4,2.4,.2),'#7c4a2c',[0,1.2,5.05])])};
-const paneGeo=merge([[-2.4,3,4.6],[2.4,3,4.6],[-2.4,3,-4.6],[2.4,3,-4.6]].map(p=>part(box(1.4,1.5,1),'#ffc965',p)).concat([[-4.1,3,0],[4.1,3,0]].map(p=>part(box(1,1.5,1.6),'#ffc965',p))));
+const paneGeo=merge([[-2.4,3,4.6],[2.4,3,4.6],[-2.4,3,-4.6],[2.4,3,-4.6]].map(p=>part(box(1.4,1.5,.24),'#ffc965',p)).concat([[-4.1,3,0],[4.1,3,0]].map(p=>part(box(.24,1.5,1.6),'#ffc965',p))));
 const paneMat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 const treeGeo=TREES.snow;
 // lit apartment windows for the two cities

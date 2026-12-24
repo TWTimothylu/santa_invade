@@ -5,6 +5,7 @@ three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒
 ## 指令
 
 - `python build.py`：組出 `index.html`（GitHub Pages）。加 `--claude` 另外產生 `dist/index.html`（claude.ai artifact 版）。
+- `D:\Blender\blender.exe -b assets/models/strike.blend -P tools/export_models.py`：改過 `.blend` 後重新匯出模型，再跑 `build.py`。
 - `python -m http.server`：本機試玩。不要用 `file://` 開，`intro.mp3` 會載入失敗。
 - `python tests/autopilot.py`：自動駕駛飛三關並截圖。改了物理、地形或關卡後要跑。
 
@@ -25,7 +26,8 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | `src/site-meta.html` | GitHub Pages 版的分享預覽標籤 |
 | `src/i18n.js` | 所有介面文字 `TXT`（[英文, 繁中, 日文]）、副語言 `lang2`、`bi()`／`pl()`／`en()`。介面文字一律加在這裡，不要寫死在其他檔案 |
 | `src/core.js` | 關卡資料 `LEVELS`、存檔 `save`、App 內建瀏覽器偵測、橫式轉向、雜訊、峽谷路線與地形高度 |
-| `src/kit.js` | 渲染器、霧、天空、地面與水的 shader、雪橇和馴鹿模型、粒子 `puff`（沿用自「聖誕雪橇降落」） |
+| `src/models.js` | 還原 Blender 模型 `geo(名稱)`、禮物換色 `dyed()`、金屬與亮漆的 shader `lacquer()` |
+| `src/kit.js` | 渲染器、霧、天空、地面與水的 shader、雪橇隊的組裝與跑步動作 `gallop()`、粒子 `puff`（沿用自「聖誕雪橇降落」） |
 | `src/world.js` | `build()` 建關卡：地形、障礙物、房子、雪人；`guide()` 安全航線；`hitObs()` 碰撞；`applyEnv()` 天空與光線 |
 | `src/audio.js` | 語音優先順序 `RANK`、F-16 蜂鳴聲 `RWR`、低速警告、配樂 |
 | `src/flight.js` | 狀態、輸入、氣動模型、自動駕駛、投放與 CCIP、飛彈、GPWS、任務流程、`step()` |
@@ -37,6 +39,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 
 ## 要知道的事
 
+- **模型**：雪橇、聖誕老人、馴鹿（`deer`、`leg`、`shin`）、禮物、飛彈、雪人、木屋、小屋都在 `assets/models/strike.blend`，每個 collection 是一個模型，原點就是遊戲裡的原點，Blender 的 +Y 是遊戲的前方 `-z`。匯出只讀材質的自訂屬性（`rgb`、`rough`、`metal`、`glow`、`tint`）和頂點色 `Col`，不讀貼圖；在 Blender 改材質時要一起改自訂屬性。`tools/make_models.py` 會從頭重建並**覆蓋** `strike.blend`，手動改過就只跑匯出。樹、橋、障礙物、開場的航艦和人物仍是程式做的。
 - **座標**：公尺，飛行方向是 `-z`，`+x` 向右。關卡裡的距離是 `d = -z`，山脊在 `d = len`，最後目標在 `len + 1050`。
 - **狀態** `st`：`home`、`intro`、`fly`、`crash`、`pause`、`end`、`replay`。物理固定 1/60 秒一步。
 - **氣動**：1 G 失速 55 m/s，最佳轉彎速度約 165 m/s（可拉到 9 G）。FBW 限制攻角約 21.5 度。輔助模式的左右是坡度，真實模式是滾轉率。

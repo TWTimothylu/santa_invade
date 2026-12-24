@@ -10,15 +10,9 @@ const aurora=new T.Group();for(const[x,y,z,r]of[[-300,900,-2300,.1],[500,1150,-2
 
 /* ---------- models ---------- */
 const bake=(x,y,z)=>new T.Matrix4().makeTranslation(x,y,z);
-const CABIN=(()=>{const P=[part(box(21,9,20),'#8a5636',[0,4,0]),part(box(21.6,1,20.6),'#5c3622',[0,.4,0]),part(gable(13,8,24),'#b5272f',[0,8.4,0]),part(gable(12.4,7.6,24.6),'#f3f7ff',[0,9.7,0])];
- for(let y=1.6;y<8;y+=1.6)P.push(part(box(21.3,.22,20.3),'#6d4329',[0,y,0]));
- P.push(part(box(3.4,5.6,.4),'#2f7a50',[0,2.8,10.2]),part(new T.TorusGeometry(1,.28,6,16),'#1f7a52',[0,4.1,10.5]));
- for(const[x,z]of[[-2.6,0],[2.6,0],[0,-2.6],[0,2.6]])P.push(part(box(x?1.2:6.4,11,z?1.2:6.4),'#a34a3a',[x,16,z]),part(box(x?1.6:6.8,1.2,z?1.6:6.8),'#f3f7ff',[x,21.6,z]));
- return merge(P)})();
+const CABIN=geo('cabin');
 const CPANE=merge([[-6.4,4.6,10.1],[6.4,4.6,10.1],[-6.4,4.6,-10.1],[6.4,4.6,-10.1]].map(p=>part(box(4,3.4,.5),'#ffc965',p)).concat([[-10.6,4.6,-4],[10.6,4.6,-4],[-10.6,4.6,4],[10.6,4.6,4]].map(p=>part(box(.5,3.4,4),'#ffc965',p)),[part(box(4.2,.4,4.2),'#ff8a30',[0,20.6,0])]));
-const SNOWMAN=merge([part(ball(4.4),'#f4f8ff',[0,3.6,0]),part(ball(3.2),'#f4f8ff',[0,9,0]),part(ball(2.3),'#f4f8ff',[0,13,0]),part(new T.ConeGeometry(.5,2.6,8),'#ff7a1f',[0,13,2.8],[1.57,0,0]),part(cyl(2.7,2.7,.4),'#1c2030',[0,14.9,0]),part(cyl(1.8,1.8,2.6),'#1c2030',[0,16.3,0]),part(box(4.7,.9,4.7),'#d8262f',[0,11,0]),part(cyl(.9,.9,8,10),'#46506a',[3.8,10,1],[.7,0,0]),part(cyl(.9,.9,8,10),'#46506a',[-3.8,10,1],[.7,0,0])]);
-const ROCKET=(()=>{const P=[];for(let i=0;i<6;i++)P.push(part(cyl(.55,.55,.9,10),i%2?'#fff':'#d8262f',[0,0,-1.8+i*.9],[1.57,0,0]));P.push(part(new T.ConeGeometry(.75,1.7,10),'#ffd35c',[0,0,-3],[-1.57,0,0]),part(box(3,.12,1),'#2f7a50',[0,0,2.2]),part(box(.12,3,1),'#2f7a50',[0,0,2.2]));return merge(P)})();
-const giftGeo=c=>merge([part(box(1.9,1.9,1.9),c),part(box(1.98,1.98,.4),'#fff3c4'),part(box(.4,1.98,1.98),'#fff3c4'),part(new T.TorusGeometry(.42,.14,6,12),'#fff3c4',[.35,1.2,0],[0,0,.5]),part(new T.TorusGeometry(.42,.14,6,12),'#fff3c4',[-.35,1.2,0],[0,0,-.5])]);
+const SNOWMAN=geo('snowman'),ROCKET=geo('rocket'),giftGeo=c=>dyed('gift',c);
 const gifts=['#d8262f','#2f8f6b','#3a6fd0','#d8262f'].map(c=>{const m=new T.Mesh(giftGeo(c),matte);m.visible=false;S.add(m);return{m,on:false,p:new T.Vector3(),v:new T.Vector3(),t:0,min:1e9,h:null}});
 const rockets=Array.from({length:4},()=>{const m=new T.Mesh(ROCKET,matte);m.visible=false;S.add(m);return{m,on:false,p:new T.Vector3(),v:new T.Vector3(),t:0,lure:null}});
 const stars3=[]; // decoy stars in the air
@@ -97,7 +91,7 @@ function build(){
   guides.push([h.z,h.a,58])}
  // the village around the last house
  {const t=houses[houses.length-1],H2=[];for(let i=0;i<34;i++){const q=i*2.4,r=78+i*7.2,x=t.x+Math.cos(q)*r,z=t.z+Math.sin(q)*r*.8;if(Math.abs(across(x,z))<30&&z>t.z)continue;H2.push([x,ground(x,z),z,rnd()*6.28,1+rnd()*.4])}
-  const hm=own(new T.InstancedMesh(HOUSES.red.clone(),matte,H2.length)),pm=own(new T.InstancedMesh(paneGeo.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),H2.length));H2.forEach((h,i)=>{M.compose(V3(h[0],h[1]-.6,h[2]),Q.setFromEuler(E.set(0,h[3],0)),V3(h[4],h[4],h[4]));hm.setMatrixAt(i,M);pm.setMatrixAt(i,M)})}
+  const hm=own(new T.InstancedMesh(geo('house').clone(),matte,H2.length)),pm=own(new T.InstancedMesh(paneGeo.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),H2.length));H2.forEach((h,i)=>{M.compose(V3(h[0],h[1]-.6,h[2]),Q.setFromEuler(E.set(0,h[3],0)),V3(h[4],h[4],h[4]));hm.setMatrixAt(i,M);pm.setMatrixAt(i,M)})}
  // trees, in stretches so that those behind you are not drawn
  const TR=[];let gd=0;while(TR.length<2100&&gd++<26000){const z=300-rnd()*(L.len+2300),w=halfW(z),near=rnd()<.62,a=(rnd()<.5?-1:1)*(near?w*.72+rnd()*w*.35:w+L.wall+rnd()*330),x=pathX(z)+a/Math.cos(pathA(z)),y=ground(x,z);if(L.sea!=null&&y<L.sea+1.5)continue;if(!near&&fbm(x/210+40,z/210+11)<.44)continue;if(Math.abs(ground(x+6,z)-y)>6)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+14))continue;TR.push([x,y,z,near?.6+rnd()*.7:1+rnd()*1])}
  TR.sort((a,b)=>b[2]-a[2]);for(let i=0;i<TR.length;i+=300){const c=TR.slice(i,i+300),m=own(new T.InstancedMesh(TREES[L.tree].clone(),flat,c.length));c.forEach((f,j)=>{m.setMatrixAt(j,M.compose(V3(f[0],f[1]-.8,f[2]),Q.setFromEuler(E.set(0,j,0)),V3(f[3],f[3]*1.15,f[3])));m.setColorAt(j,tc.setHSL(.3,.1,.72+(j%6)*.05))});m.computeBoundingSphere()}

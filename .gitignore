@@ -5,3 +5,4 @@ tools/*.onnx
 tools/*.bin
 tools/*.wav
 tools/.venv/
+*.blend1
