@@ -193,7 +193,7 @@ function camera(){const t=O.t,v=frame();if(!O.flip&&VW()<VH()&&coarse){const k=s
 // take the film sets down and give their memory back
 function strike_sets(){for(const k of O.sets){S.remove(k.G);k.G.traverse(o=>{o.geometry?.dispose?.();for(const m of[].concat(o.material||[]))if(m&&![matte,flat,waterMat,lampMat].includes(m)&&!craftHas(m)){m.map?.dispose?.();m.dispose()}});for(const c of k.G.children.slice())k.G.remove(c)}O.sets=[];warming=null;O.ready=false;deckC=null;}
 function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}catch(e){}O.src=null;$('icard').textContent=$('isub').textContent='';$('icard').dataset.v='';strike_sets();$('intro').style.background='';if(reel.fin){closeSound();save.fin=true;reel=OPENING}
- applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;save.seen=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
+ applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
 function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
 return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
