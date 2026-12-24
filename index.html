@@ -87,7 +87,8 @@ h1{font-size:clamp(34px,8vmin,52px);line-height:1.05;font-weight:900}
 #splash .go{min-width:180px}#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
 #intro{pointer-events:none;padding:0}
 #isub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11% + var(--b));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(21px,3.1vh,30px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000}
-#icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
+#icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
+#isub,#icard{text-wrap:balance}#intro:lang(ja) :is(#isub,#icard){font-family:"Saira Condensed","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;word-break:auto-phrase}
 .side #icard,.short #icard{top:14%}.side #isub,.short #isub{bottom:7%;font-size:20px}
 #iskip{position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));pointer-events:auto;font:700 16px "Saira Condensed",sans-serif;height:44px}
 /* in-app browser notice: sits outside the turned game, so it reads the way the phone is held */
@@ -1111,9 +1112,17 @@ const SHOTS=[
 
 const SUBS=[[3.7,6.4,'Santa isn’t real, kiddo. He’s a capitalist plot.'],[8.5,10.1,'So… no presents?'],[10.25,12.2,'No presents. We’re resisting.'],[12.95,16,'Please send help. P.S. We have a chimney.'],[23.75,24.9,'Capitalist?'],[24.9,27.4,'I give everything away for free.'],[35.3,36.6,'Burners!'],[39.15,41.4,'Merry Christmas. Launch me.'],[45.9,47.9,'Hold on to your stockings!'],[48.5,50.4,'Dad? What’s that noise?'],[50.9,52.8,'…That’s the free market.'],[53.5,55.4,'Santa One, you are cleared into the canyon.']];
 const CARDS=[[.5,2.9,'DECEMBER 24<br>SOMEWHERE IN THE CANYON'],[20.4,22.8,'USS NORTH POLE<br>0500 HOURS']];
-const O={on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
+// 字幕語言：照瀏覽器的語言偏好順序，取第一個有提供的；都沒有就用英文。每種語言的句數必須和 SUBS、CARDS 相同。
+const TR={
+ zh:{tag:'zh-Hant',subs:['聖誕老人是假的，孩子。那是資本主義的陰謀。','所以……沒有禮物？','沒有禮物。我們要抵抗。','請派人來救我。附註：我們家有煙囪。','資本主義？','我的東西全都免費送。','開加力！','聖誕快樂。彈射吧。','抓緊你們的聖誕襪！','爸？那是什麼聲音？','……那是自由市場的聲音。','聖誕一號，准許進入峽谷。'],
+  cards:['12 月 24 日<br>峽谷某處','北極號航空母艦<br>清晨 5 點'],turn:'請把手機轉成橫向'},
+ ja:{tag:'ja',subs:['サンタなんていないよ。あれは資本主義の陰謀だ。','じゃあ……プレゼントは？','なしだ。我々は抵抗する。','助けてください。追伸：うちには煙突があります。','資本主義？','わしは全部タダで配っとるぞ。','アフターバーナー、点火！','メリークリスマス。射出してくれ。','靴下にしっかりつかまれ！','パパ？ 今の音、なに？','……あれが自由市場だ。','サンタ・ワン、峡谷への進入を許可する。'],
+  cards:['12月24日<br>峡谷のどこか','空母ノースポール<br>午前5時'],turn:'スマホを横向きにしてください'},
+ en:{tag:'en',subs:SUBS.map(s=>s[2]),cards:CARDS.map(c=>c[2]),turn:'TURN YOUR PHONE'}};
+const pickLang=(l=navigator.languages?.length?navigator.languages:[navigator.language||''])=>l.map(x=>x.toLowerCase().split('-')[0]).find(x=>Object.hasOwn(TR,x))||'en';
+const O={lang:pickLang(),on:false,t:0,sets:[],i:-1,buf:null,src:null,live:false,flip:false,hud:false,wide:false};
 let clock=0,at0=0,mode='clock',lastAc=0,stall=0,T0s=[];{let c=0;for(const s of SHOTS){T0s.push(c);c+=s[0]}}
-const fonts=()=>Promise.race([Promise.all(['700 40px "Saira Condensed"','40px "Patrick Hand"'].map(f=>document.fonts.load(f,'AaMi25'))).catch(()=>{}),wait(2500)]);
+const fonts=()=>Promise.race([Promise.all(['700 40px "Saira Condensed"','40px "Patrick Hand"'].map(f=>document.fonts.load(f,'AaMi25')).concat(O.lang==='zh'?document.fonts.load('700 40px "Noto Sans TC"',TR.zh.subs.concat(TR.zh.cards).join('')):[])).catch(()=>{}),wait(2500)]);
 // build every set ahead of time and draw each once very small, so nothing stutters during the film
 let warming=null;
 function warm(){return warming||=(async()=>{await fonts();R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;if(lv!==0){lv=0;build()}
@@ -1136,7 +1145,7 @@ function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=
  if(O.t>=LIVE&&!O.live){O.live=true;for(const k of O.sets)k.G.visible=false;applyEnv();cam.near=.5;auto=true;place(-60+148*(END-LIVE));craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true}
  if(O.live){flyPhysics(dt);ra=P.y-surf(P.x,P.z);tHit=9;warn='';if(O.t>=FLIP&&!O.flip){O.flip=true;film_=false;turnPage();resize();O.hud=true;tgt=null}}
  if(O.t>=END)end(true)}
-function text(){const t=O.t,s=SUBS.find(s=>t>=s[0]&&t<s[1]),c=CARDS.find(s=>t>=s[0]&&t<s[1]),a=s?s[2]:'',b=c?c[2]:O.flip&&coarse&&side?'TURN YOUR PHONE':'';if($('isub').textContent!==a)$('isub').textContent=a;if($('icard').dataset.v!==b){$('icard').dataset.v=b;$('icard').innerHTML=b}$('intro').style.setProperty('--fw',frame().w+'px')}
+function text(){const t=O.t,w=TR[O.lang],on=s=>t>=s[0]&&t<s[1],a=w.subs[SUBS.findIndex(on)]||'',b=w.cards[CARDS.findIndex(on)]||(O.flip&&coarse&&side?w.turn:'');if($('intro').lang!==w.tag)$('intro').lang=w.tag;if($('isub').textContent!==a)$('isub').textContent=a;if($('icard').dataset.v!==b){$('icard').dataset.v=b;$('icard').innerHTML=b}$('intro').style.setProperty('--fw',frame().w+'px')}
 function drawFilm(){time+=0;let i=SHOTS.length-1;while(i>0&&T0s[i]>O.t)i--;if(i!==O.i){O.i=i;if(frame().w<VW())black()}shoot(i,Math.min(O.t-T0s[i],SHOTS[i][0]));text()}
 // last shot: the camera rolls with the sleigh until the upright picture lies on its side, exactly as the game shows it
 function camera(){const t=O.t,v=frame();if(!O.flip&&VW()<VH()&&coarse){const k=sm(LIVE+.5,FLIP-.05,t),full=2*Math.atan(Math.tan(28*D2)*VH()/VW())/D2;cam.fov=lerp(64,full,k);cam.rotateZ(k*Math.PI/2)}else{cam.fov=lerp(50,56,sm(LIVE,LIVE+2,t));const r=O.flip?0:Math.sin(sm(LIVE+.4,FLIP,t)*Math.PI)*-.5;cam.rotateZ(r)}cam.aspect=v.w/v.h;cam.updateProjectionMatrix()}
@@ -1146,7 +1155,7 @@ function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}cat
  applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;save.seen=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
 function menuGate(b){$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
-return Object.assign(O,{warm,play,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1},LIVE,SHOTS})})();
+return Object.assign(O,{pickLang,TR,warm,play,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1},LIVE,SHOTS})})();
 
 $('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{save.seen=true;keep();film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;

@@ -80,7 +80,8 @@ h1{font-size:clamp(34px,8vmin,52px);line-height:1.05;font-weight:900}
 #splash .go{min-width:180px}#splash .plain{background:none;text-decoration:underline;text-underline-offset:4px}
 #intro{pointer-events:none;padding:0}
 #isub{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11% + var(--b));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(21px,3.1vh,30px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 3px #000,0 0 12px #000}
-#icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
+#icard{position:absolute;left:50%;transform:translateX(-50%);top:calc(15% + var(--t));width:min(calc(var(--fw,100%) - 40px),560px);text-align:center;font:700 clamp(22px,3.3vh,32px)/1.25 "Saira Condensed","Noto Sans TC",sans-serif;text-shadow:0 1px 4px #000,0 0 14px #000}
+#isub,#icard{text-wrap:balance}#intro:lang(ja) :is(#isub,#icard){font-family:"Saira Condensed","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;word-break:auto-phrase}
 .side #icard,.short #icard{top:14%}.side #isub,.short #isub{bottom:7%;font-size:20px}
 #iskip{position:absolute;right:calc(14px + var(--r));top:calc(14px + var(--t));pointer-events:auto;font:700 16px "Saira Condensed",sans-serif;height:44px}
 /* in-app browser notice: sits outside the turned game, so it reads the way the phone is held */

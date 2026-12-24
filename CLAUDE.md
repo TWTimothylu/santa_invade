@@ -1,6 +1,6 @@
 # 聖誕老人低空突防
 
-three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒有 npm。和使用者用台灣繁體中文溝通；遊戲介面是中文，HUD、動畫對白和字幕是英文。
+three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒有 npm。和使用者用台灣繁體中文溝通；遊戲介面是中文，HUD 和動畫配音是英文。動畫字幕依瀏覽器語言顯示繁中（所有 `zh`）、日文或英文。
 
 ## 指令
 
@@ -43,7 +43,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 - **陀螺儀**：iOS 要由點擊觸發 `requestPermission()`；FB、IG、LINE 等內建瀏覽器通常拿不到，會跳提醒。
 - **警告音**：使用者要求和 F-16 一樣，只用 F-16 有的語音（Pull up、Altitude、Warning、Bingo、Chaff flare、Low、Out）和蜂鳴聲。不要加回民航 GPWS 語音，除非使用者要求。
 - **配樂**：Carol of the Bells（公版）與原創段落。不要使用 Top Gun 的音樂、台詞或素材。
-- **開場動畫**：時間軸由 `intro.mp3` 的播放時間驅動。改鏡頭長度要同時改 `SHOTS`、`SUBS` 和 `tools/mix_intro.py`，再重做 mp3。分鏡在 `storyboard/index.html`。
+- **開場動畫**：時間軸由 `intro.mp3` 的播放時間驅動。改鏡頭長度要同時改 `SHOTS`、`SUBS` 和 `tools/mix_intro.py`，再重做 mp3。字幕翻譯在 `TR`，句數和順序要和 `SUBS`、`CARDS` 相同；主控台可用 `strike.intro.lang = 'ja'` 切換測試。分鏡在 `storyboard/index.html`。
 - **除錯**：主控台有 `strike`，例如 `strike.level(2)`、`strike.start()`、`strike.bot = true`（自動駕駛）、`strike.s`（目前狀態）、`strike.intro.seek(41)`。
 
 ## 還沒驗證的
