@@ -116,7 +116,7 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
 /* ---------- screens ---------- */
 function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;bt.on=false}
 function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;menu();show('home')}
-function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief+(save.best[lv]?`　最佳 ${save.best[lv]} 分`:'');$('miss').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===lv}">${l.name}</button>`).join('');$('mode').textContent=save.assist?'輔助操控':'真實操控';$('mode').setAttribute('aria-pressed',save.assist);$('mus').setAttribute('aria-pressed',save.music);
+function menu(){const L=LEVELS[lv];$('brief').textContent=L.brief+(save.best[lv]?`　最佳 ${save.best[lv]} 分`:'');$('miss').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===lv}">${l.name}</button>`).join('');$('mode').textContent=save.assist?'輔助操控':'真實操控';$('mode').setAttribute('aria-pressed',save.assist);$('mus').setAttribute('aria-pressed',save.music);$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').textContent='傾斜操控：'+(!save.tilt?'關':gyro?'開':'按此啟用');$('tilt').setAttribute('aria-pressed',save.tilt&&gyro);$('tmsg').hidden=!tiltMsg;$('tmsg').textContent=tiltMsg;
  $('keys').textContent=(save.assist?'輔助：左右就是轉彎，放手會自動改平，禮物會微微修正。':'真實：左右控制滾轉率，放手維持坡度，禮物沒有導引。')+(coarse?' 傾斜手機或用左側搖桿操縱，往後拉就是爬升。':' 方向鍵或按住滑鼠拖曳操縱（下＝拉起），W／S 油門，空白鍵投禮物，F 誘餌，Shift 加力，B 減速板，V 視角。')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home()};
@@ -127,8 +127,8 @@ let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;au
 $('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').textContent='啟用中…';await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
 function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,'暫停',[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').textContent=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.textContent={play:'繼續',next:'下一個任務',again:'再飛一次',retry:'從檢查點再飛'}[act];$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again';$('mute').textContent=mute?'開聲音':'關聲音'}
-$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else{if(a==='next'){lv++;build()}start()}};
+function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').textContent=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.textContent={play:'繼續',next:'下一個任務',final:'看結局',again:'再飛一次',retry:'從檢查點再飛'}[act];$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').textContent=mute?'開聲音':'關聲音'}
+$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}start()}};
 $('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').textContent=mute?'開聲音':'關聲音'};
 
 /* ---------- mission replay ---------- */
@@ -193,7 +193,7 @@ function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(
 @@INTRO
 $('sgo').onclick=async()=>{if(intro.gate)return;audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
 const toMenu=()=>{save.seen=true;keep();film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
-$('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('iskip').onclick=()=>intro.end(false);
+$('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 addEventListener('resize',resize);resize();build();home();
 if(!save.seen){film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500)}
 window.strike={intro,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why,mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};

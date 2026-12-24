@@ -15,7 +15,7 @@ voice_js = "const VOICE=" + json.dumps(voice).replace('", "', '",\n"') + ";\n"
 
 # 順序很重要：全部接成同一個 <script>，後面的檔案會用到前面宣告的東西
 claude = (read("src/page.html") + read("src/core.js") + read("src/kit.js") + read("src/world.js") + voice_js
-          + read("src/audio.js") + read("src/flight.js") + read("src/screens.js").replace("@@INTRO", read("src/intro.js")))
+          + read("src/audio.js") + read("src/flight.js") + read("src/screens.js").replace("@@INTRO", read("src/intro.js").replace("@@ENDING", read("src/ending.js"))))
 
 meta = read("src/site-meta.html")
 site = re.sub(r'<meta name="claude:search".*?>\n', lambda m: meta, claude, count=1).replace(CDN, "three.min.js")
