@@ -4,13 +4,25 @@ function audio(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||web
  const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const mk=(type,f,q0)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const q=ac.createBiquadFilter();q.type=type;q.frequency.value=f;q.Q.value=q0;const g=ac.createGain();g.gain.value=0;s.connect(q);q.connect(g);g.connect(master);s.start();return[q,g]};
  [wind,windG]=mk('bandpass',500,.6);[boom,boomG]=mk('lowpass',160,1);musG=ac.createGain();musG.gain.value=save.music?.5:0;musG.connect(master);
- for(const k in VOICE){const s=atob(VOICE[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,q=>clips[k]=q,()=>{})}}catch(e){ac=null}}
+ for(const k in VOICE){const s=atob(VOICE[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,q=>clips[k]=wornTape(q),()=>{})}}catch(e){ac=null}}
 function tone(f,t=0,d=.5,v=.12,type='sine',out=master,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=Math.max(ac.currentTime,ac.currentTime+t);o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0004,n+d);o.connect(g);g.connect(out);o.start(n);o.stop(n+d+.05)}
 const thud=v=>{tone(90,0,.6,.6*v,'sine',master,30);tone(52,.03,.9,.5*v,'triangle',master,28)};
 const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
 // Cockpit voice: one channel, more urgent calls cut off less urgent ones. The radio has a channel of its own.
 const RANK={pullup:9,altitude:8,warning:7,lock:6,caution:6,out:4,low:4,bingo:5,counter:3},again={},log=[];let vNow=null,vEnd=0,vRank=0,vt=0;
-function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);s.start();return s}
+// 把語音變成品質很差的老錄音，解碼後做一次。rate：取樣率、bits：μ-law 位元數、lo／hi：頻寬、drive：過載、wow：轉速不穩。音量維持原本大小。
+const WORN={rate:11000,bits:6,lo:360,hi:3600,drive:1.7,wow:.002};
+function wornTape(b,o=WORN){const r=b.sampleRate,d=b.getChannelData(0),n=d.length,x=new Float32Array(n);let e0=0,e1=0,pk=1e-6;for(const v of d){e0+=v*v;pk=Math.max(pk,Math.abs(v))}
+ const bq=(type,f)=>{const w=2*Math.PI*f/r,c=Math.cos(w),a=Math.sin(w)/1.414,k=type==='lo'?(1-c)/2:(1+c)/2,b1=type==='lo'?1-c:-1-c,a0=1+a;let p=0,q=0,s=0,t=0;return v=>{const y=(k*v+b1*p+k*q+2*c*s-(1-a)*t)/a0;q=p;p=v;t=s;s=y;return y}};
+ const h1=bq('hi',o.lo),h2=bq('hi',o.lo*.7),l1=bq('lo',o.hi*1.25),l2=bq('lo',o.hi),l3=bq('lo',o.hi*1.3),Q=2**(o.bits-1),mu=60,L=Math.log(1+mu);let ph=1,hold=0;
+ for(let i=0;i<n;i++){const t=i/r,j=Math.max(0,Math.min(n-2,i+r*o.wow*(Math.sin(t*41)*.35+Math.sin(t*15+1)))),f=j|0;let v=(d[f]+(d[f+1]-d[f])*(j-f))/pk;v=Math.tanh(l1(h2(h1(v)))*o.drive);
+  if((ph+=o.rate/r)>=1){ph-=1;const m=Math.log(1+mu*Math.abs(v))/L;hold=Math.sign(v)*(Math.exp(Math.round(m*Q)/Q*L)-1)/mu}x[i]=l3(l2(hold))}
+ for(const v of x)e1+=v*v;const g=Math.sqrt(e0/(e1+1e-9));for(let i=0;i<n;i++)d[i]=Math.max(-1,Math.min(1,x[i]*g));return b}
+// 靜電：沙沙底噪加上零星爆裂聲，跟著每一句語音和每一聲蜂鳴一起開始、一起結束。FIZZ 是整體強度。
+const FIZZ=.05;let fizzBuf=null;
+function makeFizz(c){const r=c.sampleRate,b=c.createBuffer(1,r*3,r),d=b.getChannelData(0);let a=.8,w=0,lp=0,hp=0;for(let i=0;i<d.length;i++){if(i%600===0)a=.55+Math.random()*.6;if(Math.random()<22/r)w=(Math.random()<.5?-1:1)*(1.5+Math.random()*3);const x=(Math.random()-.5)*a+w;w*=.965;lp+=(x-lp)*.5;hp+=(lp-hp)*.09;d[i]=lp-hp}return b}
+function fizz(vol,out,dur,t=0){const s=ac.createBufferSource(),g=ac.createGain();fizzBuf||=makeFizz(ac);s.buffer=fizzBuf;s.loop=true;g.gain.value=vol*FIZZ;s.connect(g);g.connect(out);s.start(ac.currentTime+t,Math.random()*2);if(dur)s.stop(ac.currentTime+t+dur);return s}
+function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);const z=fizz(vol,master,clips[k].duration+.05);s.onended=()=>{try{z.stop()}catch(e){}};s.start();return s}
 function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
 const hush=()=>{callouts.length=0;vEnd=0;vRank=0;for(const k in again)delete again[k]};
 let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
@@ -22,10 +34,10 @@ let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('r
    caution: master caution, three 800 Hz beeps.
    Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
 let headset=null;function phones(){if(headset)return headset;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=c;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(master);return headset=sh}
-function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
+function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());fizz(1.2,master,dur+.04,t);for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
 const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
 let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
-let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
+let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;fizz(8,hornG);horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
 const mu={n:0,next:0};
 function music(){if(!ac||!save.music||st==='pause')return;const q=60/178,now=ac.currentTime;if(mu.next<now)mu.next=now+.05;const hot=P.z<-LEVELS[lv].len+900||missiles()>0;
