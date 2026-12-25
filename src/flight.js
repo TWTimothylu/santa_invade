@@ -4,8 +4,8 @@ let st='home',prev='fly',time=0,sp=150,aoa=0,beta=0,nz=1,phi=0,gam=0,gref=null,p
 let bot=false,T1=0,left=0,flares=6,cool=0,seen=0,expo=0,crashes=0,hurt=0,chk=0,dropped=false,egress=0,said={},warn='',warnT=0,tHit=9,obHit=false,ccip=null,tgt=null,shots=0,stateT=0;
 const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
-function place(z,s=150){const g=guide(z);P.set(g.x,g.y,z);const n=guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;place(-60);show('fly');if(!quiet)radio('r_go',bi('rGo'))}
+function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi('rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -77,8 +77,8 @@ const turb=(f,o)=>Math.sin(time*f+o)*.5+Math.sin(time*f*2.3+o*2)*.3+Math.sin(tim
 // wind blows along the canyon wall, spills up on the windward side and down in the lee, and gusts near the rim
 function airflow(){const L=LEVELS[lv],a=across(P.x,P.z),w=halfW(P.z),side=clamp(a/w,-1.4,1.4),h=clamp(ra/140,.25,1.2);W.set(L.wind*h+turb(1.1,1)*L.gust*1.6,side*Math.sign(L.wind)*Math.abs(L.wind)*.32*h+turb(1.7,2)*L.gust*1.2*sm(4,30,ra),turb(.8,5)*L.gust)}
 const ap={a:0,y:0};
-function autopilot(){const la=clamp(sp*1.55,150,330),g=guide(P.z-la*Math.cos(pathA(P.z)),ap);A.set(g.x-P.x,g.y-P.y,g.z-P.z);const d=A.length();X.copy(V).normalize();const al=A.dot(X);A.addScaledVector(X,-al).multiplyScalar(2*sp*sp/(d*d));A.y+=G;
- const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),ver=A.y;if(ver<4)return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
+function autopilot(){const la=clamp(sp*1.55,150,330),g=isA()?arenaAim(la,ap):guide(P.z-la*Math.cos(pathA(P.z)),ap);A.set(g.x-P.x,g.y-P.y,g.z-P.z);const d=A.length();X.copy(V).normalize();const al=A.dot(X);A.addScaledVector(X,-al).multiplyScalar(2*sp*sp/(d*d));A.y+=G;
+ const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),ver=isA()?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!isA())return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
 const dq=new T.Quaternion();
 function flyPhysics(dt){
  airflow();Va.copy(V).sub(W);sp=Va.length();axes();const u=Va.dot(F),w=Va.dot(Up),s=Va.dot(Rt);aoa=Math.atan2(-w,u);beta=Math.atan2(s,Math.max(20,u));
@@ -86,7 +86,7 @@ function flyPhysics(dt){
  const kq=(sp/VS)**2,auth=clamp(kq/4,.15,1);
  // stick to g command
  let want=1,roll=0;const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
- if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=clamp(.5+(158-sp)*.03,.1,1)}
+ if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:158)-sp)*.03,.1,1)}
  else{const c=Math.cos(phi);
   if(save.assist){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
    if(Math.abs(inp.y)<.04){if(gref==null)gref=gam}else gref=null;
@@ -118,29 +118,32 @@ const KD=G/(115*115),bp=new T.Vector3(),bv=new T.Vector3(),ctr=new T.Vector3();
 const inside=(h,x,y,z)=>{const dx=x-h.x,dz=z-h.z,c=Math.cos(h.ang),n=Math.sin(h.ang),lx=dx*c+dz*n,lf=dx*n-dz*c,s=h.s;return Math.abs(lx)<11.5*s&&Math.abs(lf)<11.5*s&&y<h.y+16*s||Math.abs(lx)<3.5*s&&Math.abs(lf)<3.5*s&&y<h.y+23*s};
 const fall=(p,v,dt)=>{const s=v.length(),k=1-KD*s*dt;v.multiplyScalar(k);v.y-=G*dt;p.addScaledVector(v,dt)};
 function predict(){bp.copy(P);bp.y-=1.5;bv.copy(V);let t=0;while(t<9){fall(bp,bv,.05);t+=.05;const h=houses.find(h=>Math.abs(bp.z-h.z)<30&&inside(h,bp.x,bp.y,bp.z));if(h)return{x:bp.x,y:bp.y,z:bp.z,t,h};if(bp.y<surf(bp.x,bp.z))return{x:bp.x,y:surf(bp.x,bp.z),z:bp.z,t,h:null}}return null}
-function drop(){if(st!=='fly'||auto||cool>0)return;const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',master,70);tone(1200,.04,.1,.08);buzz(25)}
+function drop(){if(st!=='fly'||auto||cool>0)return;const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=isA()?pickTgt():houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',master,70);tone(1200,.04,.1,.08);buzz(25)}
 const bull=m=>m<=4;
 const party=hh=>{for(let i=0;i<150;i++)puff(hh.x+(Math.random()-.5)*8,hh.y+20*hh.s,hh.z+(Math.random()-.5)*8,(Math.random()-.5)*30,16+Math.random()*34,(Math.random()-.5)*30,['#ffd35c','#ff5548','#63e0a0','#7ab4ff'][i%4],3.5,2.4+Math.random()*1.4,16)};
 function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(trail.length>600)trail.splice(0,200);for(const g of gifts){if(!g.on)continue;g.t+=dt;fall(g.p,g.v,dt);g.rec.push([time,g.p.x,g.p.y,g.p.z]);const h=g.h;
   if(h){ctr.set(h.x,h.y+12*h.s,h.z);
    if(save.assist&&g.p.distanceTo(ctr)<700){ // little rocket fins on the gift: a gentle pull towards the house in assisted mode
-    const tg=Math.max(.35,(ctr.z-g.p.z)/Math.min(-20,g.v.z)),ax=(ctr.x-g.p.x-g.v.x*tg)*2/(tg*tg),dy=ctr.y-(g.p.y+g.v.y*tg-G*tg*tg*.5);const off=Math.hypot(ctr.x-g.p.x-g.v.x*tg,dy),k=clamp((off-6*h.s)/off,0,1);if(off<48){g.v.x+=clamp(ax*k,-9,9)*dt;g.v.y+=clamp(dy*k*2/(tg*tg),-7,7)*dt}}
+    const tg=isA()?Math.max(.35,((ctr.x-g.p.x)*g.v.x+(ctr.z-g.p.z)*g.v.z)/Math.max(400,g.v.x**2+g.v.z**2)):Math.max(.35,(ctr.z-g.p.z)/Math.min(-20,g.v.z)),ax=(ctr.x-g.p.x-g.v.x*tg)*2/(tg*tg),dy=ctr.y-(g.p.y+g.v.y*tg-G*tg*tg*.5);const off=Math.hypot(ctr.x-g.p.x-g.v.x*tg,dy),k=clamp((off-6*h.s)/off,0,1);if(off<48){g.v.x+=clamp(ax*k,-9,9)*dt;g.v.y+=clamp(dy*k*2/(tg*tg),-7,7)*dt}}
    g.min=Math.min(g.min,g.p.distanceTo(ctr))}
   g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.4,.7,0);
   const hh=houses.find(h=>Math.abs(g.p.z-h.z)<40&&inside(h,g.p.x,g.p.y,g.p.z)),gy=surf(g.p.x,g.p.z);
   if(hh||g.p.y<gy){g.on=false;g.m.visible=false;
-   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
+   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};if(isA()){supply();radio('r_hit',bi('rGot',got(),houses.length))}else radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
     mark('hit',{h:hh,g:gifts.indexOf(g)});party(hh)}
    else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
 const LOCK=.5;let lastLaunch=0,painted=false,locked=0;
-function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.lure=null;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
+function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
 const ahead=()=>sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
 function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&Math.random()<.88)r.lure=stars3[stars3.length-2]}
 function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt);f.v.y-=5*dt;f.p.addScaledVector(f.v,dt);puff(f.p.x,f.p.y,f.p.z,0,0,0,Math.random()<.5?'#fff6c8':'#ffd35c',7,.5,2)}while(stars3.length&&stars3[0].t<0)stars3.shift();}
-function stepSam(dt){const L=LEVELS[lv],s=-P.z-L.len;
+// 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
+function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isA()?'rHurtA':'rHurt'));return false}
+function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
+function stepSam(dt){if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  if(expo<.35)locked=0;else if(expo>LOCK&&!locked){locked=1;rwrTone('lock')}else if(expo>LOCK+.25&&locked===1){locked=2;say('lock',1)}
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
@@ -154,8 +157,8 @@ function stepSam(dt){const L=LEVELS[lv],s=-P.z-L.len;
   X.copy(tv).sub(r.v);const vc=-X.dot(A)/d;Y3.copy(A).cross(X).divideScalar(d*d);X.copy(Y3).cross(A.normalize()).multiplyScalar(3.4*Math.max(vc,40));if(X.length()>15*G)X.setLength(15*G);if(r.t>.35)r.v.addScaledVector(X,dt);
   const v=r.v.length();r.v.multiplyScalar(1+((r.t<4.5?90:-28)*dt)/v);if(r.v.length()>290)r.v.setLength(290);r.p.addScaledVector(r.v,dt);
   r.m.position.copy(r.p);r.m.lookAt(X.copy(r.p).sub(r.v));puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*3,2,(Math.random()-.5)*3,r.t<4.5?'#ffb36a':'#8a93a8',3.4,1.1,0);
-  if(d<8&&!r.lure){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1)return crash('xSam');say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi('rHurt'))}
-  else if(r.t>9||r.p.y<ground(r.p.x,r.p.z)||r.lure&&d<10){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}}}
+  if(d<8&&!r.lure){if(rocketHit(r))return}
+  else if(r.t>9||r.p.y<ground(r.p.x,r.p.z)||r.lure&&d<10)rocketPop(r)}}
 
 /* ---------- ground proximity warning ---------- */
 // Flies the present turn forward and finds when it would meet ground or an obstacle.
@@ -175,19 +178,21 @@ let slow2=false;
 /* ---------- mission flow ---------- */
 const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+V.x*.25,Math.random()*34,(Math.random()-.5)*46+V.z*.25,['#ffffff','#ffd35c','#ff6a3c','#dfe8ff'][i%4],4,1.6+Math.random(),16)};
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160]);wreck()}
-function score(){const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
-const starsFor=(win,all)=>!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+function score(){if(isA())return arenaScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
+// 生存關卡（第 i 關是 arena）只看分數：約 4、8、12 間各一顆星
+const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
+function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
- panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===LEVELS.length-1)?'final':win&&lv<LEVELS.length-1?'next':'again')}
+ if(isA())return panel(n,bi(win?'winAll':said.why||'xSam'),arenaRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
+ panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===STORY-1)?'final':win&&lv<STORY-1?'next':'again')}
 function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
- if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;show('end');panel(-1,bi(said.why),[],'retry')}return}
+ if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;if(isA())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
- stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);
+ stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
  if(!said.pop&&s>-1500){said.pop=1;radio('r_hot',bi('rHot'))}
  if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}

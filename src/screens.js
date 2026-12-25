@@ -23,16 +23,16 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // flight path marker
  let f=dirPt(az,gam);f=clampIn(f)||[cx,cy];circ(f[0],f[1],7);ln(f[0]-20,f[1],f[0]-7,f[1],f[0]+7,f[1],f[0]+20,f[1],f[0],f[1]-15,f[0],f[1]-7);
  // steering diamond: the way through, about two and a half seconds ahead
- {const g=guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
+ if(!isA()){const g=guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
  // target box and continuously computed impact point
- tgt=houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
- if(ccOn){const p=wPt(tgt.x,tgt.y+11*tgt.s,tgt.z);if(p&&Math.abs(p[0]-cx)<pw/2-20&&p[1]>30&&p[1]<ph-20){const r=Math.max(11,2600/dist*tgt.s*3);pth(c=>c.rect(p[0]-r,p[1]-r,r*2,r*2));tx((dist/1000).toFixed(1),p[0],p[1]-r-10,12,'center')}
-  else if(bs){const e=p||[cx+Math.sign(across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
-  ccip=predict();if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
+ if(!isA())tgt=houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
+ if(ccOn||tgt&&isA()){const p=wPt(tgt.x,tgt.y+11*tgt.s,tgt.z);if(p&&Math.abs(p[0]-cx)<pw/2-20&&p[1]>30&&p[1]<ph-20){const r=Math.max(isA()?8:11,2600/dist*tgt.s*3);pth(c=>c.rect(p[0]-r,p[1]-r,r*2,r*2));tx((dist/1000).toFixed(1),p[0],p[1]-r-10,12,'center')}
+  else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
+  ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
  else ccip=null;
  // incoming rockets
  for(const r of rockets)if(r.on){const d=r.p.distanceTo(P),p=wPt(r.p.x,r.p.y,r.p.z),a=Math.atan2(r.p.x-P.x,-(r.p.z-P.z))-az;if(p&&p[0]>10&&p[0]<pw-10&&p[1]>10&&p[1]<ph-10)pth(c=>{c.moveTo(p[0],p[1]-13);c.lineTo(p[0]+12,p[1]+9);c.lineTo(p[0]-12,p[1]+9);c.closePath()});
-   const R=Math.min(hw,hh)*.62;pth(c=>{const x=cx+Math.sin(a)*R,y=cy-Math.cos(a)*R;c.moveTo(x,y);c.lineTo(x-Math.sin(a+.35)*16,y+Math.cos(a+.35)*16);c.moveTo(x,y);c.lineTo(x-Math.sin(a-.35)*16,y+Math.cos(a-.35)*16)},2.6);if(blink)tx('M '+Math.round(d),cx+Math.sin(a)*(R-30),cy-Math.cos(a)*(R-30),13,'center')}
+   const R=Math.min(hw,hh)*.62;pth(c=>{const x=cx+Math.sin(a)*R,y=cy-Math.cos(a)*R;c.moveTo(x,y);c.lineTo(x-Math.sin(a+.35)*16,y+Math.cos(a+.35)*16);c.moveTo(x,y);c.lineTo(x-Math.sin(a-.35)*16,y+Math.cos(a-.35)*16)},2.6);if(blink||isA()&&!r.hot)tx('M '+Math.round(d)+(isA()?r.hot?' BURN':' COAST':''),cx+Math.sin(a)*(R-30),cy-Math.cos(a)*(R-30),13,'center')}
  // --- scales ---
  const xl=cx-hw,xr=cx+hw,H=hh*.72;
  {const k=H/50;ln(xl,cy-H,xl,cy+H);for(let v=Math.ceil((kt-50)/10)*10;v<=kt+50;v+=10){if(v<0)continue;const y=cy-(v-kt)*k,b=v%50===0;ln(xl-(b?9:5),y,xl,y);if(b&&Math.abs(y-cy)>14)tx(two(v/10),xl-12,y,fs-1,'right')}
@@ -46,14 +46,15 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  ['M '+(sp/336).toFixed(2),'MAX '+gmax.toFixed(1),(ccOn?'CCIP':'NAV')+' ARM','PWR '+Math.round(fuel*100)].forEach((t,i)=>tx(t,xl-34,yl+i*lh,fs-1));
  // right block: radar altimeter, low-altitude setting, range and time
  const al=ra*FT<100;tx('R',xr-46,yl,fs,'right');if(!(al&&blink)){tx(ra*FT>5000?'':Math.round(ra*FT/(ra<30?1:10))*(ra<30?1:10),xr+10,yl,fs+2,'right');pth(c=>c.rect(xr-38,yl-11,52,22))}
- tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx('TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
+ tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
+ if(isA())scope();
  // bank scale
  {const r=hh*.95,y=cy+hh*.12,q=(a,d)=>[cx+Math.sin(a)*(r+d),y+Math.cos(a)*(r+d)];if(!ccOn){for(const d of[-60,-45,-30,-20,-10,0,10,20,30,45,60])ln(...q(d*D2,0),...q(d*D2,d%30?5:10));const b=clamp(-phi,-1.15,1.15),t=q(b,-2),u=q(b-.04,-12),v=q(b+.04,-12);pth(c=>{c.moveTo(...t);c.lineTo(...u);c.lineTo(...v);c.closePath()})}}
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(locked?'SAM LOCK':expo>.15?'SAM SEARCH':missiles()?'BREAK':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':missiles()?'BREAK':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
 
 /* ---------- drawing ---------- */
@@ -118,7 +119,7 @@ function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s
 function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
 const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
 function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
- $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
+ $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
@@ -127,6 +128,9 @@ function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hid
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
 function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=side?r.height:r.width,H=side?r.width:r.height,w=W||250,h=H||300,pts=[];let a=1e9,b=-1e9;
+ if(L.arena){$('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=arenaChart(L,w,h);$('pname').innerHTML=bi('m'+lv);
+  $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M7 1l6 11H1z" fill="#c01f29"/></svg>${bi('sams',sites.length)}</span>`;
+  $('facts').innerHTML=[['area','8.8 km'],['parT',clock(L.par)],['burn',BURN+' s']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('');return}
  for(let d=0;d<=end;d+=100){const x=pathX(-d);pts.push([x,d]);a=Math.min(a,x);b=Math.max(b,x)}
  const ky=(h-44)/end,kx=Math.min(ky*2.2,(w-90)/Math.max(1,b-a)),X=x=>(w/2+(x-(a+b)/2)*kx).toFixed(1),Y=d=>(h-20-d*ky).toFixed(1),line=pts.map(([x,d],i)=>(i?'L':'M')+X(x)+' '+Y(d)).join(''),p=(d,o=0)=>[+X(pathX(-d))+o,+Y(d)];
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
@@ -174,7 +178,7 @@ function stepFilm(dt){if(film.hold){return}const D=filmEnd(),was=film.at,r=film.
  if(film.at>=D){film.hold=true;film.done=true}else film.done=false}
 const clear=(x,y,z)=>{for(let i=1;i<12;i++){const k=i/12,a=lerp(x,P.x,k),b=lerp(y,P.y,k),c=lerp(z,P.z,k);if(b<surf(a,c)+1)return false}return true};
 function newShot(){const k=film.cam?CAMS[film.cam][0]:SEQ[film.n++%SEQ.length],s={k,t:0,side:film.n%4<2?1:-1,pos:new T.Vector3()};
- if(k==='road'){let ok=false;for(let d=330;d>120&&!ok;d-=35){const z=P.z-d*Math.cos(pathA(P.z)),g=pathA(z),a=s.side*Math.min(40,halfW(z)*.6);s.pos.set(pathX(z)+a*Math.cos(g),0,z+a*Math.sin(g));s.pos.y=Math.max(surf(s.pos.x,s.pos.z)+9,P.y-22);ok=!hitObs(s.pos.x,s.pos.y,s.pos.z,8)&&clear(s.pos.x,s.pos.y,s.pos.z)}if(!ok)s.k='chase'}
+ if(k==='road'){let ok=false;for(let d=330;d>120&&!ok;d-=35){if(isA()){const v=Math.hypot(V.x,V.z)||1,i=V.x/v,j=V.z/v;s.pos.set(P.x+i*d-j*40*s.side,0,P.z+j*d+i*40*s.side)}else{const z=P.z-d*Math.cos(pathA(P.z)),g=pathA(z),a=s.side*Math.min(40,halfW(z)*.6);s.pos.set(pathX(z)+a*Math.cos(g),0,z+a*Math.sin(g))}s.pos.y=Math.max(surf(s.pos.x,s.pos.z)+9,P.y-22);ok=!hitObs(s.pos.x,s.pos.y,s.pos.z,8)&&clear(s.pos.x,s.pos.y,s.pos.z)}if(!ok)s.k='chase'}
  return s}
 function filmCam(dt){let e=nearHit(),s=film.shot;const fovTo=f=>{if(Math.abs(cam.fov-f)>.02){cam.fov=f;cam.updateProjectionMatrix()}};
  if(e){if(s?.k!=='gift'){s=film.shot={k:'gift',t:0};}const h=e.v.h,c=Math.cos(h.ang),n=Math.sin(h.ang),sd=h.a>0?-1:1;cam.position.set(h.x+c*sd*40*h.s+n*28*h.s,h.y+20*h.s,h.z+n*sd*40*h.s-c*28*h.s);cam.position.y=Math.max(cam.position.y,surf(cam.position.x,cam.position.z)+6);
@@ -225,7 +229,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

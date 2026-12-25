@@ -28,14 +28,15 @@ function applyEnv(){const L=LEVELS[lv];
  S.fog.color.set(L.low).lerp(tc.set(L.mid),.4);S.fog.density=L.fog;hemi.color.set(L.mid).lerp(tc.set('#fff'),.45);hemi.groundColor.set(L.low).lerp(tc.set('#8fa0d0'),.5);sun.color.set(L.lit);snowMat.opacity=.2+L.snow*.35;}
 function build(){
  if(world){S.remove(world);world.traverse(o=>{if(o.userData.own){o.geometry.dispose();o.dispose?.();for(const m of[].concat(o.material))if(m!==lampMat&&m!==waterMat&&m!==matte&&m!==flat)m.dispose()}})}
- const L=LEVELS[lv];world=new T.Group();S.add(world);movers=[];obs=[];houses=[];sites=[];guides=[];PADS=[];HG=null;seed=101+lv*977;layTrack();
+ const L=LEVELS[lv];world=new T.Group();S.add(world);movers=[];obs=[];houses=[];sites=[];guides=[];PADS=[];HG=NET=null;seed=101+lv*977;layTrack();if(L.arena)layNet();
  const own=o=>{o.userData.own=true;world.add(o);return o},V3=(x,y,z)=>new T.Vector3(x,y,z);
  applyEnv();
  // where things stand, before the ground is shaped around them
  const at=(z,a)=>{const g=pathA(z);return[pathX(z)+a*Math.cos(g),z+a*Math.sin(g)]};
- L.houses.concat([[L.len+TGT,0]]).forEach(([d,a],i,A)=>{const[x,z]=at(-d,a),big=i===A.length-1,y=floorY(z)+(L.sea!=null&&!big?3:1.5);PADS.push({x,y,z,r:big?46:24});houses.push({x,y,z,a,d,big,s:big?1.5:1,hit:0,miss:null,tried:0,ang:pathA(z)})});
+ if(L.arena)HOMES.map(([n,u],i)=>{const[x,z]=NET.lines[n][u],l=NET.segs.reduce((b,s)=>Math.hypot(s[0]-x,s[1]-z)<Math.hypot(b[0]-x,b[1]-z)?s:b);return{x,z,y:peaks(x,z)+1,a:i%2?1:-1,d:0,big:false,s:1.2,hit:0,miss:null,tried:0,ang:Math.atan2(l[2],-l[3])}}).forEach(h=>{houses.push(h);PADS.push({x:h.x,y:h.y,z:h.z,r:34})});
+ else L.houses.concat([[L.len+TGT,0]]).forEach(([d,a],i,A)=>{const[x,z]=at(-d,a),big=i===A.length-1,y=floorY(z)+(L.sea!=null&&!big?3:1.5);PADS.push({x,y,z,r:big?46:24});houses.push({x,y,z,a,d,big,s:big?1.5:1,hit:0,miss:null,tried:0,ang:pathA(z)})});
  // terrain grid that follows the canyon
- const dz=12,u=[0];let s=7;while(u[u.length-1]<900){if(u[u.length-1]>185)s*=1.11;u.push(u[u.length-1]+s)}const U=u.slice(1).reverse().map(v=>-v).concat(u),nc=U.length,nr=Math.floor((BACK+L.len+AHEAD-20)/dz),N=nr*nc,H=new Float32Array(N),XX=new Float32Array(N),nor=new Float32Array(N*3),col=new Float32Array(N*3),mix=new Float32Array(N*4);
+ const dz=L.arena?22:12,u=[0];let s=L.arena?22:7;if(L.arena)while(u.length<=200)u.push(u.length*s);else while(u[u.length-1]<900){if(u[u.length-1]>185)s*=1.11;u.push(u[u.length-1]+s)}const U=u.slice(1).reverse().map(v=>-v).concat(u),nc=U.length,nr=Math.floor((BACK+L.len+AHEAD-20)/dz),N=nr*nc,H=new Float32Array(N),XX=new Float32Array(N),nor=new Float32Array(N*3),col=new Float32Array(N*3),mix=new Float32Array(N*4);
  for(let r=0,i=0;r<nr;r++){const z=BACK-r*dz,px=pathX(z),c=Math.cos(pathA(z));for(let k=0;k<nc;k++,i++){XX[i]=px+U[k]/c;H[i]=rawGround(U[k],XX[i],z)}}
  HG={u:U,h:H,nr,dz,max:U[nc-1]-.01};
  const lo=new T.Color(L.pal[0]),hi=new T.Color(L.pal[1]),rk=new T.Color(L.pal[2]),hl=Math.hypot(sunDir.x,sunDir.z),ux=sunDir.x/hl,uz=sunDir.z/hl,up=sunDir.y/hl;
@@ -44,11 +45,11 @@ function build(){
   let nx=ay*bz,ny=-(ax*bz),nz=ax*by-ay*bx;const l=Math.hypot(nx,ny,nz)||1;nor[i*3]=nx/l;nor[i*3+1]=ny/l;nor[i*3+2]=nz/l;const st=1-ny/l,y=H[i];
   let sh=1;for(let q=0,t=14;q<11;q++){sh=Math.min(sh,.5+(y+2+up*t-ground(x+ux*t,z+uz*t))/(t*.2));if(sh<=0)break;t*=1.5}
   tc.copy(lo).lerp(hi,clamp(fbm(x/90,z/90)*1.3-.15,0,1)).lerp(rk,sm(.1,.4,st));col[i*3]=tc.r;col[i*3+1]=tc.g;col[i*3+2]=tc.b;
-  const wd=sm(.46,.62,fbm(x/210+40,z/210+11))*sm(halfW(z)+L.wall*.8,halfW(z)+L.wall+60,Math.abs(U[k]));mix[i*4]=wd*.8;mix[i*4+3]=clamp(sh,0,1)}
- const gm=groundMat({...L,urban:0}),CH=60,idx=[];for(let r=0;r<CH;r++)for(let k=0;k<nc-1;k++){const a=r*nc+k,b=a+1,c=a+nc,d=c+1;idx.push(a,b,c,b,d,c)}
- for(let r0=0;r0<nr-1;r0+=CH){const rows=Math.min(CH+1,nr-r0),n=rows*nc,g=new T.BufferGeometry(),p=new Float32Array(n*3),o=r0*nc;for(let i=0;i<n;i++){p[i*3]=XX[o+i];p[i*3+1]=H[o+i];p[i*3+2]=BACK-(r0+Math.floor(i/nc))*dz}
-  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(nor.slice(o*3,(o+n)*3),3));g.setAttribute('color',new T.BufferAttribute(col.slice(o*3,(o+n)*3),3));g.setAttribute('aMix',new T.BufferAttribute(mix.slice(o*4,(o+n)*4),4));
-  g.setIndex(idx.slice(0,(rows-1)*(nc-1)*6));own(new T.Mesh(g,gm))}
+  const wd=sm(.46,.62,fbm(x/210+40,z/210+11))*(L.arena?sm(60,130,y)*sm(420,300,y):sm(halfW(z)+L.wall*.8,halfW(z)+L.wall+60,Math.abs(U[k])));mix[i*4]=wd*.8;mix[i*4+3]=clamp(sh,0,1)}
+ const gm=groundMat({...L,urban:0}),CH=60;
+ const CW=L.arena?60:nc-1;for(let r0=0;r0<nr-1;r0+=CH)for(let k0=0;k0<nc-1;k0+=CW){const rows=Math.min(CH+1,nr-r0),cols=Math.min(CW+1,nc-k0),n=rows*cols,g=new T.BufferGeometry(),p=new Float32Array(n*3),N2=new Float32Array(n*3),C2=new Float32Array(n*3),M2=new Float32Array(n*4),idx=[];
+  for(let r=0,i=0;r<rows;r++)for(let k=0;k<cols;k++,i++){const o=(r0+r)*nc+k0+k;p[i*3]=XX[o];p[i*3+1]=H[o];p[i*3+2]=BACK-(r0+r)*dz;for(let q=0;q<3;q++){N2[i*3+q]=nor[o*3+q];C2[i*3+q]=col[o*3+q]}for(let q=0;q<4;q++)M2[i*4+q]=mix[o*4+q];if(r<rows-1&&k<cols-1)idx.push(i,i+1,i+cols,i+1,i+cols+1,i+cols)}
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(N2,3));g.setAttribute('color',new T.BufferAttribute(C2,3));g.setAttribute('aMix',new T.BufferAttribute(M2,4));g.setIndex(idx);own(new T.Mesh(g,gm))}
  if(L.sea!=null){waterMat.uniforms.deep.value.set(L.water[0]);waterMat.uniforms.fc.value.copy(S.fog.color);waterMat.uniforms.fd.value=L.fog;const w=own(new T.Mesh(new T.PlaneGeometry(9000,26000),waterMat));w.rotation.x=-Math.PI/2;w.position.set(pathX(-L.len/2),L.sea,-L.len/2)}
  const lit=[];
  // frame of reference at a point of the track: +x to the right, -z ahead
@@ -90,20 +91,25 @@ function build(){
   h.lamp=own(lamps(Array.from({length:26},(_,i)=>{const q=i/26*6.283,c=Math.cos(q)*16*h.s,n=Math.sin(q)*16*h.s;return[h.x+c,h.y+2,h.z+n,i%2?'#ff4a3c':'#ffd35c',4]}).concat([[h.x,h.y+23*h.s,h.z,'#ff9a3c',12*h.s]])));
   guides.push([h.z,h.a,58])}
  // the village around the last house
- {const t=houses[houses.length-1],H2=[];for(let i=0;i<34;i++){const q=i*2.4,r=78+i*7.2,x=t.x+Math.cos(q)*r,z=t.z+Math.sin(q)*r*.8;if(Math.abs(across(x,z))<30&&z>t.z)continue;H2.push([x,ground(x,z),z,rnd()*6.28,1+rnd()*.4])}
+ {const t=houses[houses.length-1],H2=[];if(L.arena)for(const h of houses)for(let i=0;i<5;i++){const q=i*1.26+h.x,r=62+rnd()*34,x=h.x+Math.cos(q)*r,z=h.z+Math.sin(q)*r;if(Math.abs(ground(x+8,z)-ground(x-8,z))<7)H2.push([x,ground(x,z),z,rnd()*6.28,1+rnd()*.3])}
+  else for(let i=0;i<34;i++){const q=i*2.4,r=78+i*7.2,x=t.x+Math.cos(q)*r,z=t.z+Math.sin(q)*r*.8;if(Math.abs(across(x,z))<30&&z>t.z)continue;H2.push([x,ground(x,z),z,rnd()*6.28,1+rnd()*.4])}
   const hm=own(new T.InstancedMesh(geo('house').clone(),matte,H2.length)),pm=own(new T.InstancedMesh(paneGeo.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),H2.length));H2.forEach((h,i)=>{M.compose(V3(h[0],h[1]-.6,h[2]),Q.setFromEuler(E.set(0,h[3],0)),V3(h[4],h[4],h[4]));hm.setMatrixAt(i,M);pm.setMatrixAt(i,M)})}
  // trees, in stretches so that those behind you are not drawn
- const TR=[];let gd=0;while(TR.length<2100&&gd++<26000){const z=300-rnd()*(L.len+2300),w=halfW(z),near=rnd()<.62,a=(rnd()<.5?-1:1)*(near?w*.72+rnd()*w*.35:w+L.wall+rnd()*330),x=pathX(z)+a/Math.cos(pathA(z)),y=ground(x,z);if(L.sea!=null&&y<L.sea+1.5)continue;if(!near&&fbm(x/210+40,z/210+11)<.44)continue;if(Math.abs(ground(x+6,z)-y)>6)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+14))continue;TR.push([x,y,z,near?.6+rnd()*.7:1+rnd()*1])}
- TR.sort((a,b)=>b[2]-a[2]);for(let i=0;i<TR.length;i+=300){const c=TR.slice(i,i+300),m=own(new T.InstancedMesh(TREES[L.tree].clone(),flat,c.length));c.forEach((f,j)=>{m.setMatrixAt(j,M.compose(V3(f[0],f[1]-.8,f[2]),Q.setFromEuler(E.set(0,j,0)),V3(f[3],f[3]*1.15,f[3])));m.setColorAt(j,tc.setHSL(.3,.1,.72+(j%6)*.05))});m.computeBoundingSphere()}
+ const TR=[];let gd=0;if(L.arena)while(TR.length<4200&&gd++<16000){const s=NET.segs[Math.floor(rnd()*NET.segs.length)],t=rnd(),l=Math.sqrt(s[4]),o=(rnd()<.5?-1:1)*(75+rnd()*300),x=s[0]+s[2]*t-s[3]/l*o,z=s[1]+s[3]*t+s[2]/l*o,y=ground(x,z);if(Math.abs(ground(x+6,z)-y)>5||Math.abs(ground(x,z+6)-y)>5||netD(x,z)<60||PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+12))continue;TR.push([x,y,z,.7+rnd()*1.1])}
+ else while(TR.length<2100&&gd++<26000){const z=300-rnd()*(L.len+2300),w=halfW(z),near=rnd()<.62,a=(rnd()<.5?-1:1)*(near?w*.72+rnd()*w*.35:w+L.wall+rnd()*330),x=pathX(z)+a/Math.cos(pathA(z)),y=ground(x,z);if(L.sea!=null&&y<L.sea+1.5)continue;if(!near&&fbm(x/210+40,z/210+11)<.44)continue;if(Math.abs(ground(x+6,z)-y)>6)continue;if(PADS.some(p=>Math.hypot(p.x-x,p.z-z)<p.r+14))continue;TR.push([x,y,z,near?.6+rnd()*.7:1+rnd()*1])}
+ if(L.arena){const c=t=>Math.floor((t[0]+4400)/1100)*1e5-t[2];TR.sort((a,b)=>c(a)-c(b))}else TR.sort((a,b)=>b[2]-a[2]);for(let i=0;i<TR.length;i+=300){const c=TR.slice(i,i+300),m=own(new T.InstancedMesh(TREES[L.tree].clone(),flat,c.length));c.forEach((f,j)=>{m.setMatrixAt(j,M.compose(V3(f[0],f[1]-.8,f[2]),Q.setFromEuler(E.set(0,j,0)),V3(f[3],f[3]*1.15,f[3])));m.setColorAt(j,tc.setHSL(.3,.1,.72+(j%6)*.05))});m.computeBoundingSphere()}
  // lanterns along the floor give a sense of speed
- for(let d=-300;d<L.len+500;d+=55)for(const s of[-1,1]){const[x,z]=at(-d,s*halfW(-d)*.86),y=surf(x,z);lit.push([x,y+2.2,z,d%220?'#ffb65a':'#ff5a40',3.4])}
+ if(L.arena)NET.lines.forEach(l=>{for(let i=0;i<l.length-1;i++)for(const k of[0,.5])for(const o of[-1,1]){const dx=l[i+1][0]-l[i][0],dz=l[i+1][1]-l[i][1],e=Math.hypot(dx,dz)||1,x=l[i][0]+dx*k-dz/e*o*85,z=l[i][1]+dz*k+dx/e*o*85;lit.push([x,ground(x,z)+2.2,z,i%4?'#ffb65a':'#ff5a40',3.6])}});
+ else for(let d=-300;d<L.len+500;d+=55)for(const s of[-1,1]){const[x,z]=at(-d,s*halfW(-d)*.86),y=surf(x,z);lit.push([x,y+2.2,z,d%220?'#ffb65a':'#ff5a40',3.4])}
  // snowmen with rocket tubes stand on the rims and around the basin
- for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
- for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
+ if(L.arena)for(const[a,b]of SAMS){ // 在附近挑能看到最多山谷的高處
+  const O=[];for(const l of NET.lines)for(const[x,z]of l)if(Math.hypot(x-a,z+3500+b)<2000)O.push([x,ground(x,z)+55,z]);let m=null,top=-1;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=a+i*110,z=-3500-b+j*110,y=ground(x,z);if(y<190||netD(x,z)<170)continue;const n=O.reduce((n,q)=>n+(sight(x,y+24,z,...q)?1:0),0)+y*.004;if(n>top){top=n;m=[x,y,z]}}sites.push(m||[a,ground(a,-3500-b),-3500-b])}
+ else for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
+ if(!L.arena)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
  {const m=own(new T.InstancedMesh(SNOWMAN.clone(),matte,sites.length));sites.forEach((p,i)=>{m.setMatrixAt(i,M.compose(V3(p[0],p[1]-1,p[2]),Q.setFromEuler(E.set(0,Math.atan2(pathX(p[2])-p[0],60),0)),V3(1.5,1.5,1.5)));lit.push([p[0],p[1]+25,p[2],'#ff2a2a',8])});m.computeBoundingSphere()}
  own(lamps(lit));
  for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,50]);
- guides.sort((a,b)=>b[0]-a[0])}
+ guides.sort((a,b)=>b[0]-a[0]);if(L.arena)arenaRoute()}
 // where a safe line through the canyon runs: sideways offset and height at z
 function guide(z,o={}){const G2=guides;let i=0;while(i<G2.length-1&&G2[i+1][0]>z)i++;const a=G2[i],b=G2[Math.min(i+1,G2.length-1)],t=a===b?0:sm(a[0],b[0],z);
  const s=-z-LEVELS[lv].len;o.a=lerp(a[1],b[1],t);const f=Math.max(floorY(z),floorY(z-130),s>TGT-100?floorY(z-330):0);o.y=f+lerp(a[2],b[2],t)+(s>-500&&s<250?6:0);o.x=pathX(z)+o.a*Math.cos(pathA(z));o.z=z+o.a*Math.sin(pathA(z));return o}

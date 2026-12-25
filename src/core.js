@@ -43,12 +43,17 @@ const LEVELS=[
   turns:[[450,0],[750,36],[750,36],[750,-42],[750,4],[750,4],[800,46],[350,46],[750,46],[900,-22],[400,-22],[700,-22],[850,10],[400,0]],
   houses:[[1850,-10],[4100,10],[6000,-8],[8000,0]],
   obs:[[800,'bridge',70],[1300,'cable',72,16],[2350,'pillars',31],[2950,'arch',34,44],[3450,'mill',-30],[4500,'cable',70,16],[4850,'bridge',62],[5200,'gondola',54],[5480,'arch',32,42],[6500,'canes',24],[7000,'cable',68,16],[7450,'bridge',64],[8600,'mill',30]],
-  sun:[.66,.34,.1],top:'#31508f',mid:'#c48f8c',low:'#ffb27a',lit:'#ffc489',mist:[-10,50,.22],cloud:.3,fog:.00036,stars:0,night:0,sea:null,rock:'#a8694a',wood:'#3b4a30',pal:['#b07a55','#93664a','#7d5139',190,170],water:['#23365f','#3f5a72'],tree:'pine'}];
+  sun:[.66,.34,.1],top:'#31508f',mid:'#c48f8c',low:'#ffb27a',lit:'#ffc489',mist:[-10,50,.22],cloud:.3,fog:.00036,stars:0,night:0,sea:null,rock:'#a8694a',wood:'#3b4a30',pal:['#b07a55','#93664a','#7d5139',190,170],water:['#23365f','#3f5a72'],tree:'pine'},
+ // 生存關卡：arena 為 true，不走峽谷，地形由 layNet()、peaks() 產生，規則在 arena.js。par 是時間滿分的秒數
+ {arena:true,par:330,len:4600,w:150,rim:300,wall:200,ridge:0,far:0,ceil:9999,mt:300,sams:0,wind:4,gust:1.2,snow:1,
+  turns:[[4600,0]],houses:[],obs:[],
+  sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
 let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
-if(!Array.isArray(save.won))save.won=LEVELS.map((l,i)=>(save.best[i]||0)>72);
-const allWon=()=>LEVELS.every((l,i)=>save.won[i]);
+if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);
+const allWon=()=>LEVELS.slice(0,STORY).every((l,i)=>save.won[i]);
 const keep=()=>{try{localStorage.setItem('sleighStrike1',JSON.stringify(save))}catch(e){}};
 
 /* ---------- noise ---------- */
@@ -69,11 +74,33 @@ const tab=(A,z)=>{const u=clamp((BACK-z)/PS,0,A.length-1.001),i=Math.floor(u);re
 const pathX=z=>tab(PX,z), pathA=z=>tab(PA,z);
 const across=(x,z)=>(x-pathX(z))*Math.cos(pathA(z));          // metres right of the centre line
 // height of the canyon floor along the track: level, up to the ridge, down into the basin, then the escape wall
-const TGT=1050, floorY=z=>{const L=LEVELS[lv],s=-z-L.len;return L.ridge*sm(-1000,-30,s)*(1-sm(40,640,s))+L.far*sm(TGT+330,TGT+880,s)};
-const halfW=z=>{const L=LEVELS[lv],s=-z-L.len;return L.w*(.9+.3*noise(z/420,3))*(1-.12*sm(-500,0,s))+430*sm(60,560,s)};
+const TGT=1050, floorY=z=>{const L=LEVELS[lv],s=-z-L.len;if(L.arena)return 0;return L.ridge*sm(-1000,-30,s)*(1-sm(40,640,s))+L.far*sm(TGT+330,TGT+880,s)};
+const halfW=z=>{const L=LEVELS[lv],s=-z-L.len;if(L.arena)return 4400;return L.w*(.9+.3*noise(z/420,3))*(1-.12*sm(-500,0,s))+430*sm(60,560,s)};
 
 let HG=null,PADS=[];
-function rawGround(a,x,z){const L=LEVELS[lv],b=Math.abs(a),w=halfW(z),f=floorY(z),n=fbm(x/85,z/85);
+/* ---------- 生存關卡的地形：環狀山谷加上中間交錯的支谷，其餘是山 ---------- */
+// 座標以場地中心為原點，單位公尺，第二個數字往前（-z）為正；場地中心在 z=-3500
+const RING=[[0,-2900],[1300,-2350],[2700,-2500],[3000,-900],[2000,100],[2900,1300],[2300,2700],[800,2300],[-500,3000],[-1900,2500],[-2100,1100],[-3100,200],[-2600,-1150],[-2400,-2400],[-1200,-2350]],
+ SIDE=[[[2000,100],[700,-300],[-300,500],[-2100,1100]],[[1300,-2350],[600,-1300],[700,-300]],[[800,2300],[400,1400],[-300,500]],[[-2600,-1150],[-1200,-900],[600,-1300]]],
+ // 自動駕駛的巡迴路線：沿著山谷經過全部 12 間房子
+ TOUR=[...RING.slice(0,8),[400,1400],[-300,500],...RING.slice(10),RING[0],[1300,-2350],[600,-1300],[-1200,-900],[-2600,-1150],[-3100,200],[-2100,1100],[-1900,2500],[-500,3000],[800,2300],[400,1400],[-300,500],[700,-300],[600,-1300],[-1200,-900],[-2600,-1150],[-2400,-2400],[-1200,-2350]],
+ // 房子放在彎道之間較直的地方才瞄得準：[第幾條山谷（0 是環狀）, 線上的第幾點，每段 7 點]
+ HOMES=[[0,10],[0,17],[0,31],[0,45],[0,59],[0,73],[0,87],[0,101],[2,10],[1,17],[3,3],[4,3]],
+ SAMS=[[1900,-1300],[-1900,-300],[1300,1100],[-1300,1900],[-300,-1800],[-600,-300],[3300,300],[-3400,1500],[-2000,-3000],[1500,3200]],
+ KNOLL=[[1300,-300,90,150],[-1200,900,80,170],[1000,-1850,70,140],[2150,-2600,80,160],[2600,2000,85,180],[-2320,-1750,80,150]];
+let NET=null;const edge=(x,z)=>Math.max(Math.abs(x),Math.abs(z+3500));
+function layNet(){const cat=(a,b,c,d,t)=>[0,1].map(i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t)),w=([x,v])=>[x,-3500-v];
+ const line=(P,shut,k)=>{const o=[],n=P.length,g=i=>shut?P[(i+n)%n]:P[clamp(i,0,n-1)];for(let i=0;i<(shut?n:n-1);i++)for(let j=0;j<k;j++)o.push(w(cat(g(i-1),g(i),g(i+1),g(i+2),j/k)));if(!shut)o.push(w(P[n-1]));return o};
+ const a=line(RING,true,7),L=[[...a,a[0]],...SIDE.map(s=>line(s,false,7))],S=[];for(const l of L)for(let i=0;i<l.length-1;i++)S.push([...l[i],l[i+1][0]-l[i][0],l[i+1][1]-l[i][1]]);
+ NET={loop:line(TOUR,true,30),lines:L,segs:S.map(s=>[...s,s[2]*s[2]+s[3]*s[3]])};
+ // 岩柱往旁邊推，讓山谷中線一定有路可走
+ NET.knoll=KNOLL.map(([a,b,r,k])=>{let x=a,z=-3500-b;for(let i=0;i<40&&netD(x,z)<r*1.5+30;i++){const c=netD(x,z),u=netD(x+8,z)-c,v=netD(x,z+8)-c,l=Math.hypot(u,v)||1;x+=u/l*8;z+=v/l*8}return[x,z,r,k]})}
+function netD(x,z){let b=1e18;for(const s of NET.segs){const dx=x-s[0],dz=z-s[1],t=clamp((dx*s[2]+dz*s[3])/s[4],0,1),e=dx-s[2]*t,f=dz-s[3]*t,d=e*e+f*f;if(d<b)b=d}return Math.sqrt(b)}
+function peaks(x,z){const n=fbm(x/90,z/90),u=noise(x/340+3,z/340)-.5,v=noise(x/340,z/340+9)-.5,d=netD(x+u*130,z+v*130),w=125+75*noise(x/520,z/520+5),f=95*noise(x/1500+3,z/1500),t=clamp((d-w)/240,0,1),st=t*5+n*.8,step=(Math.floor(st)+sm(.25,.95,st-Math.floor(st))-n*.8)/5;
+ let h=f+(n-.4)*6*sm(20,90,d)+(120+ridged(x/640,z/640)*430+ridged(x/230+4,z/230)*70+n*24)*(sm(0,1,t)*.55+clamp(step,0,1)*.45)+sm(3500,4200,edge(x,z))*420;
+ for(const[a,b,r,k]of NET.knoll){const q=Math.hypot(x-a,z-b);if(q<r*2)h=Math.max(h,f+k*(1+n*.3)*sm(r*1.5,r*.4,q+n*30))}
+ for(const p of PADS){const q=Math.hypot(x-p.x,z-p.z);if(q<p.r*2)h=lerp(p.y,h,sm(p.r,p.r*2,q))}return h}
+function rawGround(a,x,z){if(NET)return peaks(x,z);const L=LEVELS[lv],b=Math.abs(a),w=halfW(z),f=floorY(z),n=fbm(x/85,z/85);
  const warp=(fbm(x/70+9,z/70)-.5)*44,t=clamp((b+warp*sm(w-30,w+20,b)-w)/L.wall,0,1),st=t*5+n*.8;
  const step=(Math.floor(st)+sm(.25,.95,st-Math.floor(st))-n*.8)/5, prof=sm(0,1,t)*.45+clamp(step,0,1)*.55;
  const rim=Math.max(f+70,L.rim*(.86+.3*noise(z/600+4,a>0?1:7)));
