@@ -136,7 +136,14 @@ function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(tra
    else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
-const LOCK=.5;let lastLaunch=0,painted=false,locked=0;
+const LOCK=.5,TRACK=.7;let lastLaunch=0,painted=false,locked=0,lockNext=0;
+// 鎖定：先一聲 lock，再說「Lock, lock」，之後只要還被鎖著就每 TRACK 秒響一次 track；發射警報和語音播放時先讓開
+function lockWatch(){if(expo<.35){locked=0;return}
+ if(!locked){if(expo>LOCK){locked=1;rwrTone('lock');lockNext=film.t+TRACK}return}
+ if(locked===1&&expo>LOCK+.25){locked=2;say('lock',1)}
+ if(film.t>=lockNext&&film.t>=toneEnd&&time>=vEnd){rwrTone('track');lockNext=film.t+TRACK}}
+// 有飛彈正在追（沒被誘餌騙走）
+const chased=()=>rockets.some(r=>r.on&&!r.lure);
 function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
 const ahead=()=>sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
@@ -147,7 +154,7 @@ function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
 function stepSam(dt){if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
- if(expo<.35)locked=0;else if(expo>LOCK&&!locked){locked=1;rwrTone('lock')}else if(expo>LOCK+.25&&locked===1){locked=2;say('lock',1)}
+ lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
  if(missiles()&&film.t-lastLaunch>15){lastLaunch=film.t;rwrTone('launch')}
  if(expo>1.7&&missiles()<2){launch(ahead());expo=.4}

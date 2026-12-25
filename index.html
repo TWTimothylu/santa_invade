@@ -807,12 +807,13 @@ let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('r
    lock and master caution are our own.
    radar:   new ground radar. 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
    lock:    1250 Hz chopped 30/30 ms for 0.24 s, just before the voice says "Lock, lock".
+   track:   the same chirp, softer, every 0.7 s for as long as the lock holds.
    launch:  1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
    caution: master caution, three 800 Hz beeps.
    Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
 let headset=null;function phones(){if(headset)return headset;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=c;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(master);return headset=sh}
 function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());fizz(1.2,master,dur+.04,t);for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
-const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
+const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},track(){chop(1250,.03,.03,.24,0,.085)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
 let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
 let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;fizz(8,hornG);horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
@@ -961,7 +962,14 @@ function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(tra
    else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
-const LOCK=.5;let lastLaunch=0,painted=false,locked=0;
+const LOCK=.5,TRACK=.7;let lastLaunch=0,painted=false,locked=0,lockNext=0;
+// 鎖定：先一聲 lock，再說「Lock, lock」，之後只要還被鎖著就每 TRACK 秒響一次 track；發射警報和語音播放時先讓開
+function lockWatch(){if(expo<.35){locked=0;return}
+ if(!locked){if(expo>LOCK){locked=1;rwrTone('lock');lockNext=film.t+TRACK}return}
+ if(locked===1&&expo>LOCK+.25){locked=2;say('lock',1)}
+ if(film.t>=lockNext&&film.t>=toneEnd&&time>=vEnd){rwrTone('track');lockNext=film.t+TRACK}}
+// 有飛彈正在追（沒被誘餌騙走）
+const chased=()=>rockets.some(r=>r.on&&!r.lure);
 function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
 const ahead=()=>sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
@@ -972,7 +980,7 @@ function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
 function stepSam(dt){if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
- if(expo<.35)locked=0;else if(expo>LOCK&&!locked){locked=1;rwrTone('lock')}else if(expo>LOCK+.25&&locked===1){locked=2;say('lock',1)}
+ lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
  if(missiles()&&film.t-lastLaunch>15){lastLaunch=film.t;rwrTone('launch')}
  if(expo>1.7&&missiles()<2){launch(ahead());expo=.4}
@@ -1115,7 +1123,7 @@ function stepSites(dt){const n=got(),aw=awakeFor(n);if(aw>AR.awake){AR.awake=aw;
  for(let i=0;i<AR.s.length;i++){const s=AR.s[i];s.cd-=dt;if(i>=aw||T1<5){s.vis=false;s.track=0;continue}if(look)s.vis=seesMe(s.p);s.track=clamp(s.track+(s.vis?dt:-dt*1.3),0,3);any||=s.vis;m=Math.max(m,s.track)}
  expo=m;if(any)seen+=dt;
  if(expo>.15){if(!painted){painted=true;rwrTone('radar')}}else if(!expo)painted=false;
- if(expo<.35)locked=0;else if(expo>LOCK&&!locked){locked=1;rwrTone('lock')}else if(expo>LOCK+.25&&locked===1){locked=2;say('lock',1)}
+ lockWatch();
  const cap=n<5?1:n<9?2:3;if(AR.gap<=0&&missiles()<cap){const s=AR.s.filter(s=>s.vis&&s.track>1.9&&s.cd<=0).sort((a,b)=>b.track-a.track)[0];if(s){launch(s.p);s.cd=15;s.track=.6;AR.gap=Math.max(4,9-n*.45)}}}
 /* ---------- 飛彈：燒 BURN 秒後熄火，之後只剩慣性，阻力和急轉都會耗掉速度 ---------- */
 function flyRocket(r,dt){r.t+=dt;const hot=r.t<BURN;if(r.lure&&r.lure.t<=0)r.lure={p:r.p.clone().addScaledVector(r.v,3),v:new T.Vector3(),t:30};
@@ -1208,7 +1216,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':missiles()?'BREAK':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
 
 /* ---------- drawing ---------- */
@@ -1692,7 +1700,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

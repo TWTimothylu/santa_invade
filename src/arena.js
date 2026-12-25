@@ -25,7 +25,7 @@ function stepSites(dt){const n=got(),aw=awakeFor(n);if(aw>AR.awake){AR.awake=aw;
  for(let i=0;i<AR.s.length;i++){const s=AR.s[i];s.cd-=dt;if(i>=aw||T1<5){s.vis=false;s.track=0;continue}if(look)s.vis=seesMe(s.p);s.track=clamp(s.track+(s.vis?dt:-dt*1.3),0,3);any||=s.vis;m=Math.max(m,s.track)}
  expo=m;if(any)seen+=dt;
  if(expo>.15){if(!painted){painted=true;rwrTone('radar')}}else if(!expo)painted=false;
- if(expo<.35)locked=0;else if(expo>LOCK&&!locked){locked=1;rwrTone('lock')}else if(expo>LOCK+.25&&locked===1){locked=2;say('lock',1)}
+ lockWatch();
  const cap=n<5?1:n<9?2:3;if(AR.gap<=0&&missiles()<cap){const s=AR.s.filter(s=>s.vis&&s.track>1.9&&s.cd<=0).sort((a,b)=>b.track-a.track)[0];if(s){launch(s.p);s.cd=15;s.track=.6;AR.gap=Math.max(4,9-n*.45)}}}
 /* ---------- 飛彈：燒 BURN 秒後熄火，之後只剩慣性，阻力和急轉都會耗掉速度 ---------- */
 function flyRocket(r,dt){r.t+=dt;const hot=r.t<BURN;if(r.lure&&r.lure.t<=0)r.lure={p:r.p.clone().addScaledVector(r.v,3),v:new T.Vector3(),t:30};

@@ -31,12 +31,13 @@ let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('r
    lock and master caution are our own.
    radar:   new ground radar. 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
    lock:    1250 Hz chopped 30/30 ms for 0.24 s, just before the voice says "Lock, lock".
+   track:   the same chirp, softer, every 0.7 s for as long as the lock holds.
    launch:  1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
    caution: master caution, three 800 Hz beeps.
    Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
 let headset=null;function phones(){if(headset)return headset;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=c;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(master);return headset=sh}
 function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());fizz(1.2,master,dur+.04,t);for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
-const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
+const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},track(){chop(1250,.03,.03,.24,0,.085)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
 let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
 let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;fizz(8,hornG);horn.connect(q);q.connect(hornG);hornG.connect(master);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
