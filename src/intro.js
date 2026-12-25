@@ -128,12 +128,14 @@ const paint=v=>{if(reel.fin&&v.w>40){black();R.setViewport(v.x,v.y,v.w,v.h);R.se
 // the picture is 9:16; on a wide screen it opens up to the full width in the last shot
 function frame(){const W=VW(),H=VH();if(reel.fin){const h=Math.round(Math.min(H,W/1.5)),w=Math.round(Math.min(W,h*2.4));return{x:Math.round((W-w)/2),y:Math.round((H-h)/2),w,h}}const k=O.live?sm(LIVE+.5,LIVE+2.2,O.t):0,w=Math.round(lerp(Math.min(W,H*.5625),W,k));return{x:Math.round((W-w)/2),w,h:H}}
 const black=()=>{R.setScissorTest(false);R.setClearColor(0x05070f,1);R.clear()};
+// 瀏覽器還不准播聲音時 resume() 不會有結果，最多等 0.4 秒，動畫照常播
+const wakeAc=()=>Promise.race([Promise.resolve(ac.resume()).catch(()=>{}),wait(400)]);
 async function ending(){if(O.on||O.gate)return;audio();O.gate=true;if(O.sets.length)strike_sets();reel=FINALE;const e=$('intro');$('home').hidden=$('panel').hidden=$('radio').hidden=$('iskip').hidden=true;e.lang=TR[O.lang].tag;e.style.background='#05070f';$('icard').textContent=TR[O.lang].load;$('icard').dataset.v='-';$('isub').textContent='';e.hidden=false;await wait(40);
  try{await warm()}catch(x){console.error(x);O.gate=false;O.on=true;$('iskip').hidden=false;return end(false)}
- O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){try{await ac.resume()}catch(x){}openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
+ O.gate=false;hush();O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=clock=0;show('intro');$('iskip').hidden=false;black();g2.clearRect(0,0,pw,ph);mode='clock';if(ac){await wakeAc();openSound();at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 async function play(){if(O.on||O.gate)return;audio();O.gate=true;menuGate(true);await warm();if(!O.buf&&ac)await sound();O.gate=false;if(lv!==0){lv=0;build()}hush();
  O.on=true;O.live=O.flip=O.hud=false;O.i=-1;O.t=0;clock=0;film_=true;show('intro');menuGate(false);turnPage();resize();black();g2.clearRect(0,0,pw,ph);$('radio').hidden=true;
- mode='clock';if(ac&&O.buf){try{await ac.resume()}catch(e){}O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
+ mode='clock';if(ac&&O.buf){await wakeAc();O.src=ac.createBufferSource();O.src.buffer=O.buf;O.src.connect(master);O.src.start(ac.currentTime+.08);at0=ac.currentTime+.08;mode='audio';lastAc=ac.currentTime;stall=0}}
 function tick(dt){clock+=dt;if(mode==='audio'){if(ac.currentTime>lastAc){lastAc=ac.currentTime;stall=0;clock=Math.max(0,lastAc-at0)}else if((stall+=dt)>1.2)mode='clock'}O.t=clock;if(reel.fin){endSound();if(O.t>=reel.end)end(false);return}
  if(O.t>=LIVE&&!O.live){O.live=true;for(const k of O.sets)k.G.visible=false;applyEnv();cam.near=.5;auto=true;place(-60+148*(END-LIVE));craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true}
  if(O.live){flyPhysics(dt);ra=P.y-surf(P.x,P.z);tHit=9;warn='';if(O.t>=FLIP&&!O.flip){O.flip=true;film_=false;turnPage();resize();O.hud=true;tgt=null}}

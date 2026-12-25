@@ -123,7 +123,7 @@ function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hid
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
- $('keys').innerHTML='<p>'+bi(save.assist?'hAssist':'hReal')+'</p>'+(coarse?'<p>'+bi('hTouch')+'</p>':'<ul>'+[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']].map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
+ $('keys').innerHTML=(PAD.on&&VH()<=480?'':'<p>'+bi(save.assist?'hAssist':'hReal')+'</p>')+(coarse&&!PAD.on?'<p>'+bi('hTouch')+'</p>':'<ul>'+(PAD.on?padKeys():[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']]).map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
  for(const b of $('ask').children){const top=(b.dataset.m==='1')===(save.picked?save.assist:true);b.className=top?'top':'';b.lastChild.innerHTML=top?bi(save.picked?'tagLast':'tagRec'):''}
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
@@ -219,7 +219,7 @@ function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);crv
 
 let t0=0,stop=false,slow=0,dpr=Math.min(devicePixelRatio||1,2);
 function pace(dt){if(st==='pause'||dt<=0||dt>.09)return;slow=slow*.985+(dt>.024?1:0)*.015;if(slow>.6&&dpr>1){dpr=Math.max(1,dpr-.25);slow=0;R.setPixelRatio(dpr);resize()}}
-function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(t-t0)/1000||0);t0=t;pace(dt);tryStick(dt);if(st==='replay')barDraw();if(st!=='pause'){let r=dt;while(r>1e-5){const s=Math.min(r,1/60);step(s);r-=s}}draw(st==='pause'?0:dt)}
+function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(t-t0)/1000||0);t0=t;pace(dt);padFrame(dt);tryStick(dt);if(st==='replay')barDraw();if(st!=='pause'){let r=dt;while(r>1e-5){const s=Math.min(r,1/60);step(s);r-=s}}draw(st==='pause'?0:dt)}
 @@INTRO
 // 開始畫面：先選輔助或真實，選了就播開場並出發
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)return;save.assist=b.dataset.m==='1';save.picked=true;keep();menu();audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
@@ -232,7 +232,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

@@ -7,7 +7,8 @@ function audio(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||web
  for(const k in VOICE){const s=atob(VOICE[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,q=>clips[k]=wornTape(q),()=>{})}}catch(e){ac=null}}
 function tone(f,t=0,d=.5,v=.12,type='sine',out=master,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=Math.max(ac.currentTime,ac.currentTime+t);o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0004,n+d);o.connect(g);g.connect(out);o.start(n);o.stop(n+d+.05)}
 const thud=v=>{tone(90,0,.6,.6*v,'sine',master,30);tone(52,.03,.9,.5*v,'triangle',master,28)};
-const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
+// p 是手機震動（毫秒），k 是手把震動 [重馬達, 輕馬達, 秒數]
+const buzz=(p,k)=>{try{navigator.vibrate?.(p)}catch(e){}if(k)padKick(...k)};
 // Cockpit voice: one channel, more urgent calls cut off less urgent ones. The radio has a channel of its own.
 const RANK={pullup:9,altitude:8,warning:7,lock:6,caution:6,out:4,low:4,bingo:5,counter:3},again={},log=[];let vNow=null,vEnd=0,vRank=0,vt=0;
 // 把語音變成品質很差的老錄音，解碼後做一次。rate：取樣率、bits：μ-law 位元數、lo／hi：頻寬、drive：過載、wow：轉速不穩。音量維持原本大小。

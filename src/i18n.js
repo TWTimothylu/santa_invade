@@ -17,7 +17,7 @@ const TXT={
  hReal:['Left and right set the roll rate. Bank holds, gifts are unguided.','左右控制滾轉率，放手維持坡度，禮物沒有導引。','左右はロール率。離しても傾きは維持、誘導なし。'],
  hTouch:['Tilt the phone or use the left stick. Pull back to climb.','傾斜手機或用左側搖桿，往後拉就是爬升。','端末を傾けるか左スティックで操縦。手前に引くと上昇。'],
  kArrows:['Arrows','方向鍵','矢印'],kSpace:['Space','空白','スペース'],
- kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],
+ kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
  plan:['Flight plan','航線圖','飛行計画'],chart:['Canyon route with houses, obstacles and the main target','峽谷航線，標出房屋、障礙和主目標','峡谷の航路図'],
  houses:[n=>`Houses ${n}`,'房屋','家'],sams:[n=>`Launchers ${n}`,'防空飛彈','対空ミサイル'],area:['Area','區域','エリア'],parT:['Par time','目標時間','目標タイム'],burn:['Motor burn','飛彈燃燒','燃焼時間'],obstacles:[n=>`Obstacles ${n}`,'障礙','障害物'],target:['Target','主目標','目標'],begin:['Start','起點','出発点'],
  dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],radar:['Radar floor','雷達高度','レーダー高度'],
