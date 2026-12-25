@@ -30,9 +30,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
   else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
   ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
  else ccip=null;
- // incoming rockets
- for(const r of rockets)if(r.on){const d=r.p.distanceTo(P),p=wPt(r.p.x,r.p.y,r.p.z),a=Math.atan2(r.p.x-P.x,-(r.p.z-P.z))-az;if(p&&p[0]>10&&p[0]<pw-10&&p[1]>10&&p[1]<ph-10)pth(c=>{c.moveTo(p[0],p[1]-13);c.lineTo(p[0]+12,p[1]+9);c.lineTo(p[0]-12,p[1]+9);c.closePath()});
-   const R=Math.min(hw,hh)*.62;pth(c=>{const x=cx+Math.sin(a)*R,y=cy-Math.cos(a)*R;c.moveTo(x,y);c.lineTo(x-Math.sin(a+.35)*16,y+Math.cos(a+.35)*16);c.moveTo(x,y);c.lineTo(x-Math.sin(a-.35)*16,y+Math.cos(a-.35)*16)},2.6);if(blink||isA()&&!r.hot)tx('M '+Math.round(d)+(isA()?r.hot?' BURN':' COAST':''),cx+Math.sin(a)*(R-30),cy-Math.cos(a)*(R-30),13,'center')}
+ foeBox();rwrDraw(az,blink);
  // --- scales ---
  const xl=cx-hw,xr=cx+hw,H=hh*.72;
  {const k=H/50;ln(xl,cy-H,xl,cy+H);for(let v=Math.ceil((kt-50)/10)*10;v<=kt+50;v+=10){if(v<0)continue;const y=cy-(v-kt)*k,b=v%50===0;ln(xl-(b?9:5),y,xl,y);if(b&&Math.abs(y-cy)>14)tx(two(v/10),xl-12,y,fs-1,'right')}
@@ -56,6 +54,30 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
  else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
+
+/* ---------- 雷達警告器（仿 F-16 的 RWR） ----------
+   自己在中心，上方＝機首方向。`6` 是照到你的 SAM，菱形＝鎖定中最優先的一座，閃爍的圓圈＝它的飛彈正在追你。
+   尖角是飛彈本身，朝飛行方向；空心＝已熄火。真機的遠近代表威脅程度，這裡代表距離（開根號，近的才分得開）。 */
+const RWRMAX=3000;
+function rwrPos(){if(pw>=1000&&ph>=560)return[pw/2-274,ph-84-pad[2],64];
+ const sm_=pw<480,r=sm_?36:ph<=480?46:62,sr=sm_?36:ph<=480?52:74;return[pw-pad[1]-12-r-(isA()?sr*2+8:0),pad[0]+(sm_?60:68)+r,r]}
+// 照到你的 SAM：生存關卡是看得到你的那幾座，前三關是準備開火的那一座；再加上飛彈還在追你的發射點
+function emitters(){const m=new Map();if(isA())for(const s of AR.s){if(s.track>.15)m.set(s.p,s.track)}else if(expo>.15)m.set(ahead(),expo);
+ for(const r of rockets)if(r.on&&!r.lure&&r.src)m.set(r.src,9);return[...m].sort((a,b)=>b[1]-a[1])}
+function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az),small=r<50,lim=r-(small?7:9);
+ const at=(x,z)=>{x-=P.x;z-=P.z;const d=Math.hypot(x,z)||1,k=Math.min(1,Math.sqrt(d/RWRMAX))*lim/d;return[(x*c+z*n)*k,(z*c-x*n)*k]};
+ g2.save();g2.translate(ox,oy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.5)';g2.fill();
+ pth(g=>{g.moveTo(r,0);g.arc(0,0,r,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?4:8;g.moveTo(Math.cos(a)*r,Math.sin(a)*r);g.lineTo(Math.cos(a)*(r-l),Math.sin(a)*(r-l))}g.moveTo(-5,0);g.lineTo(5,0);g.moveTo(0,-6);g.lineTo(0,5)},1.4);
+ g2.setLineDash([2,5]);g2.beginPath();g2.arc(0,0,r*.5,0,7);g2.strokeStyle=GN;g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
+ emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx('6',x,y+1,small?12:14,'center');
+  if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
+  if(t===9&&blink)circ(x,y,q)});
+ for(const m of rockets){if(!m.on||m.lure)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);
+  pth(g=>{g.moveTo(0,-7);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath()},1.4);if(!isA()||m.hot){g2.fillStyle=GN;g2.fill()}g2.restore()}
+ g2.restore()}
+// 飛彈進入視野時的細框與距離；生存關卡熄火後加註 COAST
+function foeBox(){for(const m of rockets){if(!m.on||m.lure)continue;const p=wPt(m.p.x,m.p.y,m.p.z);if(!p||p[0]<16||p[0]>pw-16||p[1]<16||p[1]>ph-16)continue;
+ pth(g=>g.rect(p[0]-11,p[1]-11,22,22));tx('M '+Math.round(m.p.distanceTo(P)/10)*10+(isA()&&!m.hot?' COAST':''),p[0],p[1]+22,12,'center')}}
 
 /* ---------- drawing ---------- */
 const cq=new T.Quaternion(),cp=new T.Vector3(),look=new T.Vector3(),Q2=new T.Quaternion();
