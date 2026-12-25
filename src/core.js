@@ -53,9 +53,13 @@ const LEVELS=[
   turns:[[600,0],[600,36],[700,-26],[600,30],[500,30],[700,-34],[650,24],[650,-30],[450,-30],[700,32],[650,-28],[700,34],[500,34],[750,-30],[650,26],[650,-32],[600,20],[500,20],[700,-34],[650,26],[550,0],[650,0]],
   houses:[],obs:[[4350,'arch',36,46],[8750,'arch',35,44]],
   lights:[[1200,'swing',1,.6,0],[1900,'rim',1,.5,1],[2700,'twin',1,.6,0],[3700,'swing',-1,.65,2],[5150,'rim',-1,.65,2],[6150,'twin',1,.55,1],[6800,'swing',1,.7,4],[7700,'rim',1,.6,3],[9400,'swing',-1,.7,1],[10050,'twin',1,.7,3],[10650,'rim',-1,.6,5],[11150,'swing',1,.75,5],[11850,'twin',1,.6,2],[12500,'swing',-1,.75,3],[13150,'rim',-1,.7,1]],
-  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'}];
-const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
-let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
+  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'},
+ // 教學關：school 為 true，又寬又直的山谷，課程在 school.js。放在最後面，前面各關的存檔編號才不會變
+ {school:true,par:600,len:9600,w:135,rim:130,wall:120,ridge:0,far:200,ceil:122,mt:90,sams:0,wind:1,gust:.25,snow:.5,
+  turns:[[2000,0],[800,6],[600,6],[1000,0],[5200,0]],houses:[[6300,0]],obs:[],
+  sun:[-.5,.42,.35],top:'#2f62b5',mid:'#8fb4e6',low:'#ffe2bd',lit:'#ffe6c2',mist:[-10,46,.2],cloud:.3,fog:.00026,stars:0,night:0,sea:null,rock:'#6c7488',wood:'#2a4a3c',pal:['#d3dceb','#c0cce0','#868fa2',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+const STORY=3,TRAIN=5,isA=()=>!!LEVELS[lv].arena,isT=()=>!!LEVELS[lv].school;   // 前三關是主線，結局只看這三關
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,school:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);

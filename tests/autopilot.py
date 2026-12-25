@@ -23,6 +23,23 @@ for(const r of s.rockets)if(r.on&&!r.lure&&r.d<900&&nf<=t){nf=t+1.2;s.flare()}}c
 SNEAK='''()=>{const s=strike;s.level(4);const out=[];for(let n=0;n<3;n++){s.start(true);s.bot=true;let t=0,hi=99,mr=99,dd=0;s.idle(n*1.7);while(t<220&&s.s.st==='fly'){s.step(1/60);t+=1/60;mr=Math.min(mr,s.s.ra);if(-s.P.z<13700)hi=Math.min(hi,s.headroom());
 const h=s.houses()[0],p=!dd&&s.P.z-h.z<1200&&s.predict();if(p&&(p.h===h||Math.hypot(p.x-h.x,p.z-h.z)<16)){dd=1;s.drop()}}
 for(let i=0;i<200&&s.s.st==='crash';i++)s.step(1/60);const c=s.score();out.push({t:+t.toFixed(1),st:s.s.st,why:s.s.why,z:Math.round(-s.P.z),all:c.all,hi:+hi.toFixed(1),mr:+mr.toFixed(1),msg:document.getElementById('msg').innerText})}return out}'''
+# 教學關：用搖桿和按鍵實際操作每一課。bad 填課名就故意做錯，用來確認會重來而不是過關或卡住
+SCHOOL='''(bad)=>{const s=strike,SC=s.SC,out=[],D=Math.PI/180;s.halt();s.level(5);s.start(true);let last=-1,n=0,guard=0;
+while(guard++<60*600){const q=s.s;if(q.st==='end'){out.push('end');break}
+ if(q.st==='brief'){const k=s.LESSONS[SC.n].k;out.push(k+(SC.bad?':'+SC.bad+(SC.arg.length?'='+SC.arg:''):''));if(k===bad&&SC.bad)break;for(const i in s.key)s.key[i]=false;s.PAD.x=s.PAD.y=0;n=0;
+  if(k==='mode'){document.querySelector('#lcmp button').click();continue}s.goLesson()}
+ const k=s.LESSONS[SC.n].k,P=s.P,V=s.V,no=k===bad;n+=1/60;let y=0,b=0;const alt=t=>{const vy=Math.max(-22,Math.min(22,(t-P.y)*.5));return Math.max(-1,Math.min(1,(vy-V.y)*.03))},hdg=Math.atan2(V.x,-V.z);
+ const bank=t=>s.PAD.x=Math.max(-1,Math.min(1,SC.force===false?(t-q.phi)*1.2:t/1.2)),line=x=>bank(Math.max(-.9,Math.min(.9,(Math.atan2(x-P.x,420)-hdg)*3)));
+ const g=s.guide(P.z-400),r=SC.rings[SC.next];
+ if(k==='steer'||k==='gates'){if(no)line(g.x);else if(r){const d=Math.max(60,P.z-r.position.z);bank(Math.max(-.9,Math.min(.9,(Math.atan2(r.position.x-P.x,d)-hdg)*5)));y=alt(r.position.y+(d>200?0:0))}else line(g.x)}
+ else if(k==='level'){s.PAD.x=no?0:SC.p?0:.8}
+ else if(k==='roll'){if(no)s.PAD.x=0;else SC.p===0?s.PAD.x=.7:SC.p===1?s.PAD.x=0:bank(0)}
+ else if(k==='power'){line(g.x);y=alt(120);s.key.Shift=!no&&!SC.p;s.key.b=!!SC.p}
+ else if(k==='low'){line(g.x);y=alt(no?190:SC.p?42:90)}
+ else if(k==='bomb'){const h=s.houses()[0],p=s.predict();line(h.x);y=alt(h.y+95);if(!no&&p&&p.h===h&&!h.dd){h.dd=1;s.drop()}if(no&&P.z-h.z<1300&&!h.dd){h.dd=1;s.drop()}if(q.ra>1&&P.z<h.z-100)h.dd=0}
+ else{line(g.x);y=alt(110);const m=s.rockets.find(m=>m.on);if(k==='flare'&&!no&&m&&!m.lure&&m.p.distanceTo(P)<900)s.flare();if(k==='run')s.key.Shift=!no}
+ s.PAD.y=y>=0?Math.sqrt(y):-Math.sqrt(-y);s.step(1/60);if(SC.ok&&last!==SC.n){last=SC.n;out.push(' ok '+n.toFixed(1)+'s')}}
+for(const i in s.key)s.key[i]=false;s.PAD.x=s.PAD.y=0;return out.join(' ')+(guard>=36000?' 卡住':'')}'''
 SHOT="(lv)=>{const S=strike;S.level(lv);S.start();S.bot=true;S.place(-1500);for(let i=0;i<60;i++)S.step(1/60);for(let i=0;i<4;i++)S.draw(1/60)}"
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -33,4 +50,5 @@ with sync_playwright() as p:
         pg.evaluate(SHOT,lv);pg.screenshot(path=str(OUT/f'mission{lv+1}.jpg'),type='jpeg')
     for r in pg.evaluate(ARENA):print('生存關',r)
     for r in pg.evaluate(SNEAK):print('潛行關',r)
+    for k in ['',*'steer level roll gates power low bomb flare run'.split()]:print('教學關',k or '全部做對',pg.evaluate(SCHOOL,k))
     b.close()

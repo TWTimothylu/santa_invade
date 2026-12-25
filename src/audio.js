@@ -26,7 +26,7 @@ function fizz(vol,out,dur,t=0){const s=ac.createBufferSource(),g=ac.createGain()
 function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);const z=fizz(vol,master,clips[k].duration+.05);s.onended=()=>{try{z.stop()}catch(e){}};s.start();return s}
 function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
 const hush=()=>{callouts.length=0;vEnd=0;vRank=0;for(const k in again)delete again[k]};
-let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
+let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);if(isT())return;const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
 /* F-16 style tones, synthesised here (no recordings). Search and launch keep the published pitch and timing;
    lock and master caution are our own.
    radar:   new ground radar. 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.

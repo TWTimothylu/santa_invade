@@ -56,7 +56,7 @@ h1{font-size:88px;font-style:normal}h1 x-b{transform:skewX(-8deg);transform-orig
 #miss button[aria-pressed=true]{background:#fff;color:#1a2440}
 #miss span{font-size:20px;line-height:1.1;white-space:nowrap}#miss x-s{font-size:12px}
 #miss em{font-style:normal;justify-self:end;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-#miss em.no{font-size:15px;font-weight:500;opacity:.8;text-align:right}
+#miss em.no{font-size:15px;line-height:1.1;font-weight:500;opacity:.8;text-align:right;white-space:nowrap}#miss i:empty{display:none}#miss i:empty+em{grid-column:2/4}
 .pips{display:flex;gap:2px}.pips svg{width:17px;height:17px;stroke:none;fill:rgba(255,255,255,.22)}.pips .on{fill:#ffd35c}
 #miss [aria-pressed=true] .pips svg{fill:#d5dae6}#miss [aria-pressed=true] .pips .on{fill:#e09a00}
 #brief{line-height:1.4;font-size:15px}#brief x-s{font-size:13px;margin-top:3px}
@@ -82,15 +82,15 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #facts dd{font-size:17px;font-weight:700;color:#1a2440;font-variant-numeric:tabular-nums}
 #legend{display:flex;gap:14px;margin-top:6px;font-size:15px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
 .thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .tools{right:20px}
-@media(max-height:760px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
-@media(max-height:760px){#home #miss button{height:44px}#home #menu{gap:9px}}
-@media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
+@media(max-height:920px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
+@media(max-height:920px){#home #miss button{height:42px}#home #miss span{font-size:19px;line-height:1}#home #miss x-s{font-size:11.5px;line-height:1.25;margin-top:1px}#home #miss{gap:3px}#home #menu{gap:9px}#keys p{display:none}}
+@media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:38px}#home #miss span{font-size:18px;line-height:1}#home #miss x-s{font-size:11px}#home #go,#home #mode{height:54px}}
 .short #home{grid-template-columns:minmax(0,450px) auto;gap:16px;padding:calc(12px + var(--t)) calc(20px + var(--r)) calc(8px + var(--b)) calc(20px + var(--l))}
-.short #home #menu{gap:7px}
+.short #home #menu{gap:5px}
 .short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .tools{position:static;gap:5px}.short #home .lang{padding:2px}.short #home .full{width:40px;min-width:40px;height:40px}.short.narrow #home .lang button{padding:0 6px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
 .short #miss{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:0 6px;height:36px;padding:0 10px}
-.short #miss span{grid-row:1/3;font-size:16px;line-height:1.05}.short #miss x-s{font-size:11px;line-height:1.2}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
+.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:0 6px;height:37px;padding:0 10px}
+.short #home #miss span{grid-row:1/3;font-size:16px;line-height:1}.short #home #miss x-s{font-size:11px;line-height:1.2;margin-top:0}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short #miss i:empty+em{grid-column:2;grid-row:1/3}.short .pips svg{width:14px;height:14px}
 .short #home #brief{font-size:13px;line-height:1.3}.short #home #brief x-s{font-size:11.5px;margin-top:1px}
 .short #home #go,.short #home #mode{height:52px}.short #go{padding:0 34px;font-size:24px}.short #go x-s{font-size:12px}.short #mode span{padding:0 11px;font-size:16px}
 .short #opts button{font-size:15px;padding:0 9px;height:44px}.short #opts x-s{font-size:11px}.short #opts{margin:-4px 0 -4px -10px;flex-wrap:nowrap;white-space:nowrap}
@@ -125,6 +125,26 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #sub{width:min(440px,86vw);font-size:19px;border-collapse:collapse;font-variant-numeric:tabular-nums}
 #sub td{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.16);text-align:left}#sub td:last-child{text-align:right;font-weight:700}#sub td:nth-child(2){text-align:right;opacity:.8;padding-right:16px}
 .short #panel{gap:9px}.short #stars svg{width:34px;height:34px}.short #panel h2{font-size:28px}.short #panel h2 x-s{font-size:13px;margin-top:2px}.short #sub td{padding:1px 0;font-size:16px}.short #pads button{height:52px}.short #drop{height:58px!important}.short #thr{height:172px}.short #joy{width:116px;height:116px}.short #radio{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));right:auto;transform:none;max-width:230px;text-align:left;font-size:16px;padding:6px 12px}.short #radio x-s{font-size:12px}
+/* 教學關：飛行中的任務提示（位置同無線電字幕）和每一課的說明卡 */
+#task{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--b));width:max-content;max-width:min(460px,calc(100vw - 32px));padding:9px 18px 10px 60px;border-radius:10px;background:rgba(8,14,30,.78);font:700 20px/1.2 "Saira Condensed","Noto Sans TC",sans-serif}#task x-s{font-size:14px;opacity:.95}
+#task b{position:absolute;left:14px;top:11px;color:#ffd35c;font-size:17px}#task.good{background:#1f7a4a}#task.good b{color:#fff}#task.now{background:#fff;color:#1a2440}#task.now b{color:#a35f00}
+.narrow #task,.short #task{bottom:auto;top:calc(8px + var(--t));left:calc(12px + var(--l));transform:none;max-width:236px;font-size:15px;padding:6px 10px 7px 42px}:is(.narrow,.short) #task x-s{font-size:12px}:is(.narrow,.short) #task b{left:9px;top:7px;font-size:13px}
+#lesson{display:grid;place-items:center;background:rgba(8,12,26,.6)}
+#lbox{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px 26px;width:min(720px,100%);padding:26px 28px;border-radius:14px;background:rgba(12,18,36,.95);border:1px solid rgba(255,255,255,.16)}
+#lart{align-self:start;border-radius:8px;background:#06180f}#lart svg{display:block;width:100%;height:auto;stroke:none}#lart text{font-family:"B612 Mono",monospace;font-weight:700}
+#lmain{min-width:0}#lart[hidden]+#lmain{grid-column:1/-1}#lnum{color:#ffd35c;font:700 16px "Saira Condensed","Noto Sans TC",sans-serif}#lnum x-s{display:inline;margin-left:.3em}
+#lttl{font-size:34px;line-height:1.02;margin:2px 0 10px}#lttl x-s{font-size:17px;margin-top:3px}
+#ltxt{font-size:16px;line-height:1.4}#ltxt x-s{font-size:14px;line-height:1.45;margin-top:5px;opacity:.9}
+#lbad{margin-bottom:10px;padding:7px 12px;border-radius:7px;background:#ffd35c;color:#1a2440;font:700 17px/1.2 "Saira Condensed","Noto Sans TC",sans-serif}#lbad x-s{font-size:13px;opacity:1}
+#lkeys{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font:700 18px/1.2 "Saira Condensed","Noto Sans TC",sans-serif}#lkeys kbd{font-size:14px;line-height:26px;padding:0 9px;margin-right:8px}#lkeys x-s{display:inline;font-size:13px;margin-left:.2em}
+#lrow{grid-column:1/-1;justify-content:flex-end;flex-direction:row-reverse;justify-content:flex-start}#lrow button{height:52px;min-width:130px}
+#lcmp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}#lcmp button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:auto;padding:16px;text-align:left;border-radius:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.28)}#lcmp button:hover{border-color:#ffd35c}
+#lcmp b{font-size:25px;line-height:1}#lcmp b x-s{font-size:14px;margin-top:3px}#lcmp span{flex:1;font:500 15px/1.4 "Noto Sans TC",sans-serif}#lcmp span x-s{font-size:13px;margin-top:4px}#lcmp i{font-style:normal;padding:7px 12px;border-radius:6px;background:var(--red);font-size:16px}#lcmp i x-s{display:inline;margin-left:.3em}
+.short #lbox,.narrow #lbox{grid-template-columns:128px minmax(0,1fr);gap:8px 16px;padding:12px 16px}.short #lttl,.narrow #lttl{font-size:23px;margin:0 0 4px}.short #lttl x-s{display:inline-block;font-size:14px;margin:0 0 0 .4em}.short #lttl x-b{display:block}.short #lnum{font-size:13px}
+.short #ltxt{font-size:13.5px;line-height:1.3}.short #ltxt x-s{font-size:12px;line-height:1.35;margin-top:3px}.short #lbad{margin-bottom:5px;padding:3px 9px;font-size:14px}.short #lbad x-s{display:inline;font-size:12px;margin-left:.4em}
+.short #lkeys{gap:3px 14px;margin-top:6px;font-size:14.5px}.short #lkeys kbd{font-size:12px;line-height:19px;padding:0 6px;margin-right:5px}.short #lkeys x-s{font-size:11.5px}.short #lrow button{height:44px}
+.short #lcmp button{padding:9px 12px;gap:4px}.short #lcmp b{font-size:20px}.short #lcmp b x-s{display:inline;margin-left:.3em;font-size:13px}.short #lcmp span{font-size:13px;line-height:1.3}.short #lcmp span x-s{font-size:11.5px}.short #lcmp i{padding:4px 10px;font-size:14px}
+.thin #lbox{grid-template-columns:minmax(0,1fr)}.thin #lart{width:150px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #set{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,12,26,.86)}
 #set h2{font-size:30px;line-height:1;text-align:center}#set h2 x-s{font-size:15px}
@@ -205,6 +225,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
     <button id="pause" data-a="pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   </div>
   <div id="radio" role="status" hidden></div>
+  <div id="task" role="status" hidden></div>
   <div id="rep" hidden><span></span></div>
   <div id="joy" role="img" data-a="stick"><i></i></div>
   <div id="pads">
@@ -225,6 +246,16 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
     <div id="keys"></div>
   </div>
   <section id="plan" data-a="plan" hidden><h2 id="pname"></h2><div id="legend"></div><svg id="chart" role="img" data-a="chart"></svg><dl id="facts"></dl></section>
+</div>
+
+<div id="lesson" class="layer" hidden>
+  <button class="full" hidden></button>
+  <div id="lbox">
+    <div id="lart"></div>
+    <div id="lmain"><p id="lnum"></p><h2 id="lttl"></h2><p id="lbad" role="status" hidden></p><p id="ltxt"></p><ul id="lkeys"></ul></div>
+    <div id="lcmp" hidden></div>
+    <div class="row" id="lrow"><button id="lgo" class="go"></button><button id="lskip"></button></div>
+  </div>
 </div>
 
 <div id="splash" class="layer" hidden>
@@ -275,7 +306,8 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
    HTML 裡用 data-t="key" 填內容、data-a="key" 填 aria-label，由 paintText() 套用。 */
 const TXT={
  title:['SANTA STRIKE','聖誕老人低空突防','サンタ低空突破'],
- m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],m3:['Frostfang Survival','霜牙生存戰','霜牙サバイバル'],m4:['Silent Night Run','靜夜潛行','サイレント潜行'],
+ m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],m3:['Frostfang Survival','霜牙生存戰','霜牙サバイバル'],m5:['Flight School','飛行教學','飛行訓練'],b5:['Ten short lessons: steering, both control modes, throttle, aiming gifts, and beating missiles.','十堂短課：操縱、兩種操控方式、油門、瞄準投放、反制飛彈。','短いレッスン10回：操縦、2つのモード、出力、投下、ミサイル回避。'],
+ m4:['Silent Night Run','靜夜潛行','サイレント潜行'],
  b0:['First sortie. Wide floor, gentle turns. Learn to fly low and drop with the CCIP sight.','第一次出擊。谷底寬、彎道緩，先練貼地飛行和 CCIP 投放。','初出撃。谷は広くカーブも緩やか。低空飛行と CCIP 投下を練習しよう。'],
  b1:['Night run over a frozen fjord. No landmarks to judge height, so watch the radar altimeter.','夜間飛越冰封峽灣。沒有地標判斷高度，請盯緊雷達高度表。','凍った峡湾の夜間飛行。目印がないので電波高度計から目を離すな。'],
  b2:['Tightest turns, most snowmen. Past the ridge you get only seconds to aim.','最窄最急，防空雪人最多。翻過山脊只有幾秒能瞄準。','最も狭く急で、対空雪だるまも最多。尾根を越えたら狙えるのは数秒。'],
@@ -290,6 +322,23 @@ const TXT={
  hTouch:['Tilt the phone or use the left stick. Pull back to climb.','傾斜手機或用左側搖桿，往後拉就是爬升。','端末を傾けるか左スティックで操縦。手前に引くと上昇。'],
  kArrows:['Arrows','方向鍵','矢印'],kSpace:['Space','空白','スペース'],
  kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
+ // 教學關：s_ 標題、d_ 說明、o_ 飛行中的任務提示（後面的數字是第幾步）、f 開頭是重來的原因
+ tFirst:['Start here','從這裡開始','最初はここ'],tDone:['Passed','已完成','修了'],tLess:['Lessons','課程','レッスン'],tTime:['About','約','目安'],tNum:[(n,m)=>`Lesson ${n} of ${m}`,(n,m)=>`第 ${n} 課，共 ${m} 課`,(n,m)=>`レッスン ${n}/${m}`],
+ tGo:['Start','開始','始める'],tSkip:['Skip lesson','跳過這一課','スキップ'],tGood:['Well done!','做得好！','よくできました！'],tPass:['Flight School complete','飛行教學完成','飛行訓練修了'],grad:['Fly the first mission','飛第一關','最初の任務へ'],tAgain:['Train again','重新上課','もう一度訓練'],
+ cStick:['Left stick','左搖桿','左スティック'],cTilt:['Tilt phone','傾斜手機','端末を傾ける'],cLever:['THR lever','油門桿','スロットル'],cTurn:['Turn','左右轉','旋回'],cClimb:['Climb (pull back)','爬升（往後拉）','上昇（手前に引く）'],cDive:['Descend','下降','降下'],
+ cAbK:['Hold for A/B','按住開後燃器','長押しで A/B'],cAbT:['Push past the gate for A/B','用力推過卡點進後燃器','ゲートを越えて A/B'],cBrK:['Hold to brake','按住減速','長押しでブレーキ'],cBrT:['Pull to the bottom to brake','拉到底減速','一番下でブレーキ'],
+ s_steer:['Steering','操縱雪橇','操縦の基本'],d_steer:['The small winged circle on the HUD shows where you are really heading. Put it on the yellow ring and fly through. Pass 3 of 4 rings.','HUD 上有翅膀的小圓圈，就是你真正飛去的方向。把它對準黃色光圈穿過去，4 個圈過 3 個就行。','HUD の翼付きの丸が実際の進行方向。黄色いリングに重ねて通過しよう。4つ中3つで合格。'],o_steer0:[(n,m)=>`Fly through the rings ${n}/${m}`,'穿過光圈','リングを通過'],
+ s_level:['Assisted: it levels itself','輔助：放手就改平','アシスト：自動で水平'],d_level:['In Assisted mode, left and right set the bank angle. Bank past 30°, then let go and watch the sleigh level itself.','輔助模式的左右是「傾斜角度」。先傾斜超過 30 度，再完全放手，雪橇會自己改平。','アシストの左右は「傾きの角度」。30度以上傾けてから手を離すと、自動で水平に戻る。'],o_level0:['Bank past 30°','傾斜超過 30 度','30度以上傾ける'],o_level1:['Now let go','現在放手','手を離す'],
+ s_roll:['Realistic: the bank stays','真實：坡度會留住','リアル：傾きは残る'],d_roll:['Same controls, Realistic mode. Left and right now set how fast you roll. Let go and the bank stays. Steer the other way to level off.','同樣的操作，換成真實模式。左右變成「滾轉的速度」，放手後坡度不會回正，要自己反方向打回來。','同じ操作でリアルモード。左右は「ロールの速さ」になり、離しても傾いたまま。逆に切って水平に戻す。'],o_roll0:['Bank past 25°','傾斜超過 25 度','25度以上傾ける'],o_roll1:['Let go. The bank stays','放手，坡度會留住','離しても傾いたまま'],o_roll2:['Steer back to level','反方向打回水平','逆に切って水平に'],
+ s_gates:['Realistic: fly the rings','真實：再穿一次光圈','リアルでリング通過'],d_gates:['The same rings, in Realistic mode. Use short taps to bank, pull back to tighten the turn, then roll level. Pass 3 of 4 rings.','同一組光圈，換用真實模式。輕點左右建立坡度，往後拉讓轉彎更急，再打回水平。過 3 個就行。','同じリングをリアルで。軽く傾け、手前に引いて旋回を強め、水平に戻す。3つで合格。'],o_gates0:[(n,m)=>`Fly through the rings ${n}/${m}`,'穿過光圈','リングを通過'],
+ s_mode:['Which one felt better?','哪一種比較順手？','どちらが合っていた？'],d_mode:['You have flown both. Pick one for the rest of the training and your missions. You can switch any time on the mission screen.','兩種都飛過了，選一種繼續上課和出任務。之後在首頁隨時可以換。','両方を体験したので、この先使う方を選ぼう。ミッション画面でいつでも変更できる。'],
+ mA:['Let go and it levels itself. Gifts steer slightly towards the house. Easier to aim, less freedom.','放手自動改平，禮物會微微飛向房子。好瞄準，但動作比較受限。','離せば水平に戻り、贈り物も家へ少し誘導。狙いやすいが自由度は低め。'],mR:['You hold and remove the bank yourself. Gifts are unguided. Harder, but you can roll all the way round.','坡度要自己維持、自己打回，禮物沒有導引。比較難，但可以整圈翻滾。','傾きは自分で保ち、自分で戻す。誘導なし。難しいが、一回転もできる。'],mUse:['Use this','用這個','これを使う'],
+ s_power:['Throttle, A/B and brake','油門、後燃器與減速','スロットル、A/B、ブレーキ'],d_power:['MIL is full normal power. A/B gives far more thrust but burns fuel. Slow down before tight turns and when aiming.','MIL 是一般推力的上限。後燃器推力大很多，但很耗燃料。急彎和瞄準前要先減速。','MIL は通常の最大推力。A/B は強力だが燃料を消費する。急旋回や照準の前は減速しよう。'],o_power0:['Light the A/B','點燃後燃器','A/B に点火'],o_power1:['Now brake below 260 kt','減速到 260 節以下','260 ノット以下まで減速'],
+ s_low:['Stay under the radar','飛在雷達之下','レーダーの下を飛ぶ'],d_low:['Fly high and launchers find you: first SAM SEARCH, then SAM LOCK. Dive to break the lock. The boxed R number is your height in feet. If you see PULL UP, pull back at once.','飛太高會被發現，先出現 SAM SEARCH，再變成 SAM LOCK。往下鑽就能解除。方框裡的 R 是離地高度（呎）；看到 PULL UP 要立刻拉起。','高く飛ぶと SAM SEARCH、次に SAM LOCK。降下すれば外れる。枠内の R が対地高度（フィート）。PULL UP が出たらすぐ引く。'],o_low0:['Locked! Dive below 400 ft','被鎖定了！降到 400 呎以下','ロックされた！400 フィート以下へ'],o_low1:[s=>`Stay below R 200 for ${s} s`,s=>`保持在 200 呎以下 ${s} 秒`,s=>`200 フィート以下を ${s} 秒維持`],
+ s_bomb:['Aim and drop a gift','瞄準並投下禮物','狙って投下'],d_bomb:['The circle with a dot shows where a gift would land right now. Fly straight at the house and let the dot slide up to the square. Drop when REL flashes.','中間有點的圓圈，是「現在投下去」的落點。對準房子直直飛，讓圓點慢慢移到方框上，REL 閃爍時立刻投放。','点入りの丸は「今投下した場合」の着弾点。家へまっすぐ飛び、点が四角に重なって REL が点滅したら投下。'],o_bomb0:['Dot on the square, REL flashes: drop!','圓點進方框、REL 閃爍就投','点が四角に入り REL 点滅で投下'],
+ s_flare:['Missile: use flares','飛彈來襲：放誘餌','ミサイル：フレア'],d_flare:['On the round dial you are the centre and up is ahead. 6 is a launcher, a diamond means locked, the small arrow is the missile. Wait until it is within 1 km, then release a flare.','圓盤的中心是你，上方是前面。6 是防空飛彈陣地，菱形代表鎖定，小尖角就是飛彈。等它接近到 1 公里內再放誘餌。','円盤の中心が自分、上が前方。6 は発射機、ひし形はロック、小さな矢じりがミサイル。1 km 以内まで待ってフレアを放つ。'],o_flare0:['Watch the round dial','注意看圓形警告器','円形の警報器を見る'],o_flare1:[d=>`Missile ${d} m. Wait…`,d=>`飛彈 ${d} 公尺，再等一下`,d=>`ミサイル ${d} m、まだ待て`],o_flare2:[d=>`Missile ${d} m. FLARE!`,d=>`飛彈 ${d} 公尺，快放誘餌！`,d=>`ミサイル ${d} m、フレア！`],o_flare3:['It took the bait','飛彈被騙走了','おとりに引っかかった'],
+ s_run:['Missile: outrun it','飛彈來襲：甩掉它','ミサイル：振り切る'],d_run:['No flares this time. In Frostfang Survival a missile’s motor burns for only 3.5 s; after that it coasts and slows down. Light the A/B early, fly straight and stay fast until it gives up.','這次沒有誘餌。在「霜牙生存戰」裡，飛彈引擎只燒 3.5 秒，之後靠慣性，越飛越慢。提早開後燃器，直直飛、保持高速，直到它追不上。','今回はフレアなし。「霜牙サバイバル」のミサイルは3.5秒で燃え尽き、あとは減速する。早めに A/B、まっすぐ高速で逃げ切ろう。'],o_run0:['Light the A/B and hold it','點燃後燃器，不要放','A/B に点火して維持'],o_run1:[(d,c)=>`Missile ${d} m. ${c?'Burnt out, keep going!':'Keep the speed up!'}`,(d,c)=>`飛彈 ${d} 公尺，${c?'它熄火了，撐住！':'保持高速！'}`,(d,c)=>`ミサイル ${d} m、${c?'燃え尽きた、もう少し！':'速度を保て！'}`],
+ fRing:[n=>`Only ${n} rings. Aim the winged circle earlier`,n=>`只過了 ${n} 個圈。早一點把小圓圈對準光圈`,n=>`通過は ${n} 個。早めに丸をリングへ`],fMiss:[m=>`Missed by ${m} m. Wait for REL`,m=>`偏了 ${m} 公尺。等 REL 閃爍再投`,m=>`${m} m 外れ。REL の点滅を待とう`],fNone:['You passed the house without dropping','飛過房子了，還沒投放','投下せずに通過した'],fHit:['The missile hit you','被飛彈打中了','ミサイルに被弾'],fAgain:['The missile missed by itself. Try the flare','飛彈自己落空了，再試一次放誘餌','ミサイルが自滅。もう一度フレアを試そう'],fEnd:['End of the range. Try once more','飛到底了，再試一次','訓練空域の端。もう一度'],fOut:['You left the training range','飛出訓練區了','訓練空域を離れた'],
  plan:['Flight plan','航線圖','飛行計画'],chart:['Canyon route with houses, obstacles and the main target','峽谷航線，標出房屋、障礙和主目標','峡谷の航路図'],
  houses:[n=>`Houses ${n}`,'房屋','家'],sams:[n=>`Launchers ${n}`,'防空飛彈','対空ミサイル'],area:['Area','區域','エリア'],parT:['Par time','目標時間','目標タイム'],burn:['Motor burn','飛彈燃燒','燃焼時間'],obstacles:[n=>`Obstacles ${n}`,'障礙','障害物'],target:['Target','主目標','目標'],begin:['Start','起點','出発点'],
  dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],ceil:['Height limit','高度上限','上限高度'],lights:[n=>`Lights ${n}`,'探照燈','サーチライト'],radar:['Radar floor','雷達高度','レーダー高度'],
@@ -406,9 +455,13 @@ const LEVELS=[
   turns:[[600,0],[600,36],[700,-26],[600,30],[500,30],[700,-34],[650,24],[650,-30],[450,-30],[700,32],[650,-28],[700,34],[500,34],[750,-30],[650,26],[650,-32],[600,20],[500,20],[700,-34],[650,26],[550,0],[650,0]],
   houses:[],obs:[[4350,'arch',36,46],[8750,'arch',35,44]],
   lights:[[1200,'swing',1,.6,0],[1900,'rim',1,.5,1],[2700,'twin',1,.6,0],[3700,'swing',-1,.65,2],[5150,'rim',-1,.65,2],[6150,'twin',1,.55,1],[6800,'swing',1,.7,4],[7700,'rim',1,.6,3],[9400,'swing',-1,.7,1],[10050,'twin',1,.7,3],[10650,'rim',-1,.6,5],[11150,'swing',1,.75,5],[11850,'twin',1,.6,2],[12500,'swing',-1,.75,3],[13150,'rim',-1,.7,1]],
-  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'}];
-const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
-let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
+  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'},
+ // 教學關：school 為 true，又寬又直的山谷，課程在 school.js。放在最後面，前面各關的存檔編號才不會變
+ {school:true,par:600,len:9600,w:135,rim:130,wall:120,ridge:0,far:200,ceil:122,mt:90,sams:0,wind:1,gust:.25,snow:.5,
+  turns:[[2000,0],[800,6],[600,6],[1000,0],[5200,0]],houses:[[6300,0]],obs:[],
+  sun:[-.5,.42,.35],top:'#2f62b5',mid:'#8fb4e6',low:'#ffe2bd',lit:'#ffe6c2',mist:[-10,46,.2],cloud:.3,fog:.00026,stars:0,night:0,sea:null,rock:'#6c7488',wood:'#2a4a3c',pal:['#d3dceb','#c0cce0','#868fa2',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+const STORY=3,TRAIN=5,isA=()=>!!LEVELS[lv].arena,isT=()=>!!LEVELS[lv].school;   // 前三關是主線，結局只看這三關
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,school:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);
@@ -738,7 +791,7 @@ function build(){
    const ro=new T.Group();ro.position.set(a,h,3);const rm=new T.Mesh(merge(P),matte);rm.userData.own=true;ro.add(rm,lamps(tips));g.add(ro);const w0=.75;movers.push(t=>ro.rotation.z=t*w0);
    add(z,8,-Math.sign(a)*(w*.42),46,(x,y,f,m,t)=>{const X=x-a,Y=y-h;if(Math.abs(X)<7.5+m&&y<h+8&&f>-2)return true;const r=Math.hypot(X,Y);if(r>R0+m||Math.abs(f+3)>4+m)return false;const q=((Math.atan2(-X,Y)-t*w0)%(Math.PI/2)+Math.PI*2.25)%(Math.PI/2)-Math.PI/4;return Math.abs(Math.sin(q))*r<3+m},'obstacle')}
   if(ll.length){const o=lamps(ll);o.userData.own=true;g.add(o)}}
- if(L.dark)layLights(L,stand);else LIT.length=0;
+ if(L.dark)layLights(L,stand);else LIT.length=0;if(L.school)layRings(own);
  // target houses: a wide open chimney, lit windows and a beam to find them by
  for(const h of houses){const m=own(new T.Mesh(CABIN.clone(),matte)),p=own(new T.Mesh(CPANE.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));for(const o of[m,p]){o.position.set(h.x,h.y-.4,h.z);o.rotation.y=-h.ang;o.scale.setScalar(h.s)}
   h.beam=own(new T.Mesh(new T.CylinderGeometry(9*h.s,4*h.s,260,20,1,true).translate(0,130,0),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:.3},c:{value:new T.Color(h.big?'#ff5a3c':'#ffc24a')}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=position.y/260.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float y;varying vec3 n,v;uniform float k;uniform vec3 c;void main(){gl_FragColor=vec4(c*k*(1.-y)*(1.-y)*abs(dot(normalize(n),normalize(v))),1.);}'})));h.beam.position.set(h.x,h.y+12,h.z);
@@ -815,7 +868,7 @@ function fizz(vol,out,dur,t=0){const s=ac.createBufferSource(),g=ac.createGain()
 function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(master);const z=fizz(vol,master,clips[k].duration+.05);s.onended=()=>{try{z.stop()}catch(e){}};s.start();return s}
 function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
 const hush=()=>{callouts.length=0;vEnd=0;vRank=0;for(const k in again)delete again[k]};
-let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
+let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);if(isT())return;const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
 /* F-16 style tones, synthesised here (no recordings). Search and launch keep the published pitch and timing;
    lock and master caution are our own.
    radar:   new ground radar. 500 Hz chopped 25 ms on / 25 ms off for 0.4 s, 0.4 s quiet, twice.
@@ -845,7 +898,7 @@ const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
 function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(isT())return schoolStart();if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -930,7 +983,7 @@ function flyPhysics(dt){
  let want=1,roll=0;
  if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:isS()?132:158)-sp)*.03,.1,1)}
  else{const c=Math.cos(phi);
-  if(save.assist){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
+  if(asst()){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
    if(Math.abs(inp.y)<.04){if(gref==null)gref=gam}else gref=null;
    want=clamp(Math.cos(gam)/Math.max(.2,c),0,5)+(gref!=null?clamp((gref-gam)*9,-1.2,1.2):0)}
   else{roll=inp.x*(.45+.55*Math.abs(inp.x))*4;want=c>.25?Math.cos(gam)/Math.max(c,.45):lerp(1,Math.cos(gam)*4*Math.max(c,0),sm(-.2,.25,c))}
@@ -965,7 +1018,7 @@ const bull=m=>m<=4;
 const party=hh=>{for(let i=0;i<150;i++)puff(hh.x+(Math.random()-.5)*8,hh.y+20*hh.s,hh.z+(Math.random()-.5)*8,(Math.random()-.5)*30,16+Math.random()*34,(Math.random()-.5)*30,['#ffd35c','#ff5548','#63e0a0','#7ab4ff'][i%4],3.5,2.4+Math.random()*1.4,16)};
 function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(trail.length>600)trail.splice(0,200);for(const g of gifts){if(!g.on)continue;g.t+=dt;fall(g.p,g.v,dt);g.rec.push([time,g.p.x,g.p.y,g.p.z]);const h=g.h;
   if(h){ctr.set(h.x,h.y+12*h.s,h.z);
-   if(save.assist&&g.p.distanceTo(ctr)<700){ // little rocket fins on the gift: a gentle pull towards the house in assisted mode
+   if(asst()&&g.p.distanceTo(ctr)<700){ // little rocket fins on the gift: a gentle pull towards the house in assisted mode
     const tg=isA()?Math.max(.35,((ctr.x-g.p.x)*g.v.x+(ctr.z-g.p.z)*g.v.z)/Math.max(400,g.v.x**2+g.v.z**2)):Math.max(.35,(ctr.z-g.p.z)/Math.min(-20,g.v.z)),ax=(ctr.x-g.p.x-g.v.x*tg)*2/(tg*tg),dy=ctr.y-(g.p.y+g.v.y*tg-G*tg*tg*.5);const off=Math.hypot(ctr.x-g.p.x-g.v.x*tg,dy),k=clamp((off-6*h.s)/off,0,1);if(off<48){g.v.x+=clamp(ax*k,-9,9)*dt;g.v.y+=clamp(dy*k*2/(tg*tg),-7,7)*dt}}
    g.min=Math.min(g.min,g.p.distanceTo(ctr))}
   g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.4,.7,0);
@@ -985,14 +1038,14 @@ function lockWatch(){if(expo<.35){locked=0;return}
 // 有飛彈正在追（沒被誘餌騙走）
 const chased=()=>rockets.some(r=>r.on&&!r.lure);
 function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.src=s;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
-const ahead=()=>sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
+const ahead=()=>isT()&&SC.src||sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
-function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&Math.random()<.88)r.lure=stars3[stars3.length-2]}
+function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&(isT()||Math.random()<.88))r.lure=stars3[stars3.length-2]}
 function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt);f.v.y-=5*dt;f.p.addScaledVector(f.v,dt);puff(f.p.x,f.p.y,f.p.z,0,0,0,Math.random()<.5?'#fff6c8':'#ffd35c',7,.5,2)}while(stars3.length&&stars3[0].t<0)stars3.shift();}
 // 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
 function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isA()?'rHurtA':'rHurt'));return false}
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
-function stepSam(dt){if(isS()){stepStars(dt);return stepSneak()}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
+function stepSam(dt){if(isT()){stepStars(dt);return schoolSam(dt)}if(isS()){stepStars(dt);return stepSneak()}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
@@ -1035,14 +1088,14 @@ function finish(){const q=score(),win=q.T2.hit>0&&!(isS()&&said.why),n=starsFor(
  if(isS())return panel(n,bi(said.why||(win?(q.T2.hit===2?'winBull':'winHit'):'lose')),sneakRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  if(isA())return panel(n,bi(win?'winAll':said.why||'xSam'),arenaRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===STORY-1)?'final':win&&lv<STORY-1?'next':'again')}
-function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
+function step(dt){if(st==='brief'){time+=dt;T0=time;return}if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
  if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-(said.spot?1.6:3)*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+(said.spot?6:1));if(!said.spot)spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>(said.spot?2.4:1.5)&&!said.ask){said.ask=1;if(isA()||isS())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-(said.spot?1.6:3)*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+(said.spot?6:1));if(!said.spot)spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>(said.spot?2.4:1.5)&&!said.ask){said.ask=1;if(isT())return SC.ok?nextLesson():openLesson(said.why);if(isA()||isS())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
- stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);
+ stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);if(isT())return stepSchool(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
  if(!said.pop&&s>-1500&&!isS()){said.pop=1;radio('r_hot',bi('rHot'))}
  if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}
@@ -1063,9 +1116,9 @@ function padShow(on,g){PAD.on=on;if(g)PAD.ps=/playstation|dualsense|dualshock|05
 const padName=(x,p)=>PAD.ps?p:x;
 const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕'),'kDrop'],[padName('B','○'),'kFlare'],[padName('RT','R2'),'kBoost'],[padName('LT','L2'),'kBrake'],[padName('Y','△'),'kView'],[padName('☰','Options'),'kPause']];
 // 目前在最上層的畫面，以及裡面看得到、可以選的東西
-function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),replay:$('mrep'),intro:$('intro')}[st]||null}
+function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),brief:$('lesson'),replay:$('mrep'),intro:$('intro')}[st]||null}
 const padItems=e=>[...e.querySelectorAll('button,.sl')].filter(b=>!b.disabled&&b.getClientRects().length);
-const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='splash'?'#ask .top':e.id==='set'?'.sl':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
+const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='lesson'?'.go,#lcmp button':e.id==='splash'?'#ask .top':e.id==='set'?'.sl':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
 // 外框用 .pf 標示，不靠 :focus，視窗沒有取得焦點時也看得到
 const padFocus=b=>{b?.focus({preventScroll:true});padRing()};
 function padRing(){const a=PAD.on?document.activeElement:null;for(const b of document.querySelectorAll('.pf'))if(b!==a)b.classList.remove('pf');if(a?.matches('button,.sl')&&!a.classList.contains('pf'))a.classList.add('pf')}
@@ -1106,7 +1159,7 @@ function padFrame(dt){const g=padPick();
   if(e.id==='intro'){if(hit(0)||hit(1)||hit(9))$('iskip').click()}
   else if(hit(0))padHit(e);
   else if(hit(1)){const b={wb:'wbx',set:'sdone',mrep:'rclose'}[e.id]||(st==='pause'?'main':'');if(b)$(b).click()}
-  else if(hit(9)){const b={set:'sdone',home:'go',panel:'main'}[e.id];if(b)$(b).click()}}
+  else if(hit(9)){const b={set:'sdone',home:'go',panel:'main',lesson:'lgo'}[e.id];if(b&&$(b).getClientRects().length)$(b).click()}}
  if(PAD.on)padRing();padRumble(g,dt);PAD.was=g.buttons.map((b,i)=>B(i))}
 addEventListener('gamepadconnected',()=>{PAD.seen={}});
 for(const n of['pointerdown','keydown'])addEventListener(n,e=>{if(e.isTrusted&&PAD.on)padShow(false)},true);
@@ -1221,6 +1274,97 @@ function stepSneak(){if(!inDark()){if(!said.clear){said.clear=1;radio('r_hot',bi
 /* ---------- 計分：走完峽谷 60、投進目標 25、時間 15 ---------- */
 function sneakScore(){const T2=houses[houses.length-1],go=clamp(-P.z/LEVELS[lv].len,0,1),out=go>=1&&!said.why,a=out?(T2.hit===2?25:T2.hit?20:0):0,b=Math.floor(60*go),c=out?Math.round(15*clamp(1-Math.max(0,-left)/30,0,1)):0;return{a,b,c,go,n:0,m:0,T2,all:a+b+c}}
 const sneakRows=q=>[[bi('sCanyon'),Math.floor(q.go*100)+'%',q.b+' / 60'],[bi('sTarget'),q.a?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 15']];
+/* ================= 教學關（LEVELS 裡 school:true 的那一關） =================
+   一課一張說明卡（狀態 brief，遊戲停住），按開始後實際操作，做到了就換下一課；撞毀、錯過都只是重來這一課。
+   LESSONS：k 是名稱（文字是 i18n.js 的 s_k、d_k、o_k0、o_k1…），at／h／sp 是起點距離、離地高度、速度，end 是飛過頭的距離，
+   force 是這一課強制的操控方式（true 輔助、false 真實），keys 是說明卡上列的操作。過關條件寫在 DO。
+   飛彈用生存關卡的 flyRocket()，會熄火；無線電字幕在這一關不顯示，避免和任務提示疊在一起。 */
+const LESSONS=[
+ {k:'steer',at:200,h:70,sp:140,end:3850,force:true,need:3,keys:['turn','climb','dive']},
+ {k:'level',at:600,h:200,sp:150,end:6500,force:true,keys:['turn']},
+ {k:'roll',at:600,h:200,sp:150,end:6500,force:false,keys:['turn']},
+ {k:'gates',at:200,h:70,sp:140,end:3850,force:false,need:3,keys:['turn','climb']},
+ {k:'mode'},
+ {k:'power',at:600,h:150,sp:140,end:7500,keys:['up','ab','brake']},
+ {k:'low',at:600,h:190,sp:150,end:6500,keys:['dive','climb']},
+ {k:'bomb',at:4700,h:115,sp:135,end:6900,keys:['drop','turn']},
+ {k:'flare',at:1900,h:110,sp:150,end:8600,keys:['flare']},
+ {k:'run',at:1900,h:110,sp:160,end:8800,keys:['ab','up']}];
+const RINGS=[[1050,0,72],[1850,34,84],[2650,-30,60],[3450,16,95]],RINGR=31;
+const SC={n:0,p:0,t:0,hold:0,ok:0,hit:0,bad:'',arg:[],force:null,src:null,shot:0,burn:0,rings:[],next:0,got:0,picked:''};
+const lesson=()=>LESSONS[SC.n];
+// 這一刻用哪一種操控：教學中的某幾課會強制，其他時候看玩家的設定
+const asst=()=>isT()&&SC.force!=null?SC.force:save.assist;
+const newbie=()=>!save.school&&!save.best.some(Boolean);
+// 沒玩過的人看完或略過開場後，先帶到教學關
+function firstStop(){if(newbie()&&lv!==TRAIN){lv=TRAIN;build()}}
+function layRings(own){SC.rings=RINGS.map(([d,a,h])=>{const z=-d,g=pathA(z),m=own(new T.Mesh(new T.TorusGeometry(RINGR,1.5,8,48),new T.MeshBasicMaterial({color:'#ffd35c',toneMapped:false,fog:false})));m.position.set(pathX(z)+a*Math.cos(g),floorY(z)+h,z+a*Math.sin(g));m.rotation.y=-g;return m})}
+function paintRings(){const on=lesson().need&&st!=='home';SC.rings.forEach((m,i)=>{m.visible=!!on&&i>=SC.next;m.material.color.set(i===SC.next?'#ffd35c':'#8a7a4a')})}
+/* ---------- 流程 ---------- */
+function schoolStart(){SC.n=0;SC.picked='';$('radio').hidden=true;openLesson()}
+function openLesson(bad='',...arg){const L=lesson(),h=houses[0];Object.assign(SC,{p:0,t:0,hold:0,ok:0,hit:0,bad,arg,src:null,shot:0,burn:0,next:0,got:0,force:L.force??null});
+ const at=L.at??600;place(-at,L.sp||150);P.y=floorY(-at)+(L.h||150);V.y=0;V.setLength(L.sp||150);q0.setFromEuler(E.set(0,-Math.atan2(V.x,-V.z),0));axes();
+ fuel=1;flares=L.k==='run'?0:6;said={};painted=false;lastLaunch=0;toneEnd=0;chk=0;dropped=false;gmax=1;h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true;paintRings();show('brief');paintCard()}
+function goLesson(){if(st!=='brief')return;audio();for(const k in key)key[k]=false;ky.x=ky.y=0;zero=null;show('fly')}
+function nextLesson(){if(++SC.n>=LESSONS.length)return graduate();openLesson()}
+function graduate(){SC.n=LESSONS.length-1;SC.force=null;save.school=true;keep();show('end');hush();play('r_home',.8);panel(-1,bi('tPass'),[[bi('tLess'),`${LESSONS.length} / ${LESSONS.length}`],[bi('control'),bi(save.assist?'assist':'real')]],'grad')}
+const passed=(wait=1.7)=>{SC.ok=wait;[0,4,7,12].forEach((n,i)=>tone(659*Math.pow(2,n/12),i*.07,.5,.14))};
+/* ---------- 每一課的過關條件，回傳 true 就過關 ---------- */
+const flyRings=()=>{const r=SC.rings[SC.next];if(r&&P.z<=r.position.z){const d=Math.hypot(P.x-r.position.x,P.y-r.position.y);if(d<RINGR+2){SC.got++;tone(988,0,.3,.16);tone(1319,.08,.4,.14)}else tone(220,0,.3,.14,'triangle');SC.next++;paintRings()}
+ if(SC.next<RINGS.length)return false;if(SC.got>=lesson().need)return true;openLesson('fRing',SC.got)};
+const held=(c,dt,s)=>(SC.hold=c?SC.hold+dt:0)>=s, step2=()=>{SC.p++;SC.hold=0;tone(988,0,.25,.13)};
+const DO={steer:flyRings,gates:flyRings,
+ level(dt){const b=Math.abs(phi)/D2,free=Math.abs(inp.x)<.15;if(!SC.p){if(b>30)step2()}else return held(free&&b<5,dt,.6)},
+ roll(dt){const b=Math.abs(phi)/D2,free=Math.abs(inp.x)<.15;if(!SC.p){if(b>25)step2()}else if(SC.p===1){if(held(free&&b>20,dt,1.5))step2()}else return held(b<8,dt,.8)},
+ power(dt){if(!SC.p){if(boosting)SC.hold+=dt;if(SC.hold>1.8)step2()}else return sp*KT<260&&brake>.3},
+ low(dt){if(!SC.p){if(SC.t>1&&!expo)step2()}else return held(ra<61,dt,4)},
+ bomb(){const h=houses[0];if(h.hit){SC.ok=0;passed(3.6);return false}if(P.z<h.z-160&&!gifts.some(g=>g.on&&g.h))openLesson(h.miss!=null?'fMiss':'fNone',Math.round(h.miss||0))},
+ flare(){const r=rockets.find(r=>r.on);if(!SC.p){if(r)step2()}else if(!r&&!hurt){if(SC.shot>1)return true;openLesson('fAgain')}if(r?.lure)SC.shot=2},
+ run(dt){const r=rockets.find(r=>r.on);if(boosting)SC.burn+=dt;if(!SC.p){if(SC.shot)step2()}else if(!r&&!hurt)return true}};
+/* ---------- 雷達與飛彈：低空課照高度，飛彈課從後方的 SAM 發射：放誘餌課約 1.1 公里（不放就會被打中），甩飛彈課約 1.5 公里（不加速會被打中） ---------- */
+function schoolSam(dt){const k=lesson().k,live=chased();if(SC.ok){expo=Math.max(0,expo-dt*2);locked=0;return stepRockets(dt)}
+ if(k==='low'){if(P.y>floorY(P.z)+LEVELS[lv].ceil)expo=Math.min(1.2,expo+dt);else expo=Math.max(0,expo-dt*1.5)}
+ else if(k==='flare'||k==='run'){const far=k==='flare'?1130:1450,s=sites.reduce((a,b)=>Math.abs(b[2]-P.z-far)<Math.abs(a[2]-P.z-far)?b:a),d=s[2]-P.z;
+  if(!SC.shot){SC.src=s;if(k==='flare'?SC.t>1.5:SC.burn>2.5||SC.t>9)expo=Math.min(1.3,expo+dt);if(expo>1.2&&Math.abs(d-far)<170){launch(s);SC.shot=1}}else expo=live?1:Math.max(0,expo-dt*2);if(k==='flare')flares=Math.max(flares,1)}
+ else expo=0;
+ if(expo>.15){if(!painted){painted=true;rwrTone('radar')}}else if(!expo)painted=false;
+ lockWatch();stepRockets(dt)}
+function stepSchool(dt){const L=lesson();SC.t+=dt;
+ if(ra<1.2)return crash('xGround');const o=hitObs(P.x,P.y,P.z,1.3);if(o)return crash('xHouse');
+ if(SC.ok){if((SC.ok-=dt)<=0){SC.ok=0;return nextLesson()}return paintTask()}
+ if(hurt){if((SC.hit+=dt)>1.2)return openLesson('fHit');return paintTask()}
+ if(DO[L.k](dt))passed();if(st!=='fly')return;
+ if(!SC.ok){if(-P.z>L.end)return openLesson('fEnd');if(Math.abs(across(P.x,P.z))>520||P.y>760||P.z>-L.at+250)return openLesson('fOut')}
+ paintTask()}
+/* ---------- 畫面：任務提示與說明卡 ---------- */
+// 任務提示裡的數字：圈數、剩餘秒數、飛彈距離
+function taskArg(){const k=lesson().k;if(lesson().need)return[SC.got,lesson().need];if(k==='low'&&SC.p)return[Math.max(0,4-SC.hold).toFixed(0)];if(k==='flare'||k==='run'){const r=rockets.find(r=>r.on);return[r?Math.round(r.p.distanceTo(P)/50)*50:0,r&&!r.hot]}return[]}
+function paintTask(){const k=lesson().k;let id=`o_${k}${lesson().need?0:SC.p}`;if(k==='flare'&&SC.p){const r=rockets.find(r=>r.on);id=!r||r.lure?'o_flare3':r.p.distanceTo(P)<1000?'o_flare2':id}
+ const s=`<b>${SC.n+1}/${LESSONS.length}</b>`+(SC.ok?bi('tGood'):hurt?bi('fHit'):bi(id,...taskArg())),e=$('task');if(e.dataset.s!==s){e.dataset.s=s;e.innerHTML=s;e.className=SC.ok?'good':id==='o_flare2'?'now':''}}
+// 目前用哪一種裝置，決定說明卡上的按鍵寫法
+const device=()=>PAD.on?'pad':coarse?gyro?'tilt':'touch':'keys';
+function howTo(c){const d=device(),up=save.inv?'↓':'↑',dn=save.inv?'↑':'↓',st2=en(d==='tilt'?'cTilt':'cStick'),lev=en('cLever');
+ return{turn:{keys:'← →',pad:'L stick ← →',x:st2+' ← →'},climb:{keys:dn,pad:'L stick '+dn,x:st2+' '+dn},dive:{keys:up,pad:'L stick '+up,x:st2+' '+up},up:{keys:'W',pad:'R stick ↑',x:lev+' ↑'},
+  ab:{keys:'Shift',pad:padName('RT','R2'),x:lev+' ↑↑'},brake:{keys:'B',pad:padName('LT','L2'),x:lev+' ↓↓'},drop:{keys:en('kSpace'),pad:padName('A','✕'),x:en('drop')},flare:{keys:'F',pad:padName('B','○'),x:en('flare')}}[c][d]??{turn:st2+' ← →',climb:st2+' '+dn,dive:st2+' '+up,up:lev+' ↑',ab:lev+' ↑↑',brake:lev+' ↓↓',drop:en('drop'),flare:en('flare')}[c]}
+function paintCard(){const L=lesson(),m=L.k==='mode',t=device()==='touch'||device()==='tilt';$('lnum').innerHTML=bi('tNum',SC.n+1,LESSONS.length);$('lttl').innerHTML=bi('s_'+L.k);$('ltxt').innerHTML=bi('d_'+L.k);$('lart').innerHTML=lessonArt(L.k);$('lart').hidden=m;
+ $('lbad').hidden=!SC.bad;$('lbad').innerHTML=SC.bad?bi(SC.bad,...SC.arg):'';
+ $('lkeys').innerHTML=(L.keys||[]).map(c=>`<li><kbd>${howTo(c)}</kbd>${bi({turn:'cTurn',climb:'cClimb',dive:'cDive',up:'kThr',ab:t?'cAbT':'cAbK',brake:t?'cBrT':'cBrK',drop:'kDrop',flare:'kFlare'}[c])}</li>`).join('');
+ $('lcmp').hidden=!m;$('lrow').hidden=m;$('lgo').innerHTML=bi('tGo');$('lskip').innerHTML=bi('tSkip');if(m)$('lcmp').innerHTML=[['1','assist','mA'],['0','real','mR']].map(([v,n,d])=>`<button data-m="${v}"><b>${bi(n)}</b><span>${bi(d)}</span><i>${bi('mUse')}</i></button>`).join('');
+ // 晚一點才給焦點，免得還按著投放鍵就把說明卡跳過
+ setTimeout(()=>{if(st==='brief'&&!PAD.on&&!coarse)(m?$('lcmp').firstElementChild:$('lgo')).focus({preventScroll:true})},450)}
+$('lgo').onclick=goLesson;$('lskip').onclick=nextLesson;
+$('lcmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.assist=b.dataset.m==='1';save.picked=true;keep();nextLesson()};
+// 說明卡的小圖，160×110，用 HUD 的綠色線條
+function lessonArt(k){const g='#4dff7c',y='#ffd35c',w='#fff',l=(d,c=g,q='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ${q}/>`,c=(x,y,r,s=g,q='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${s}" stroke-width="2.2" ${q}/>`,t=(x,y,s,f=g,z=11,a='middle')=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" text-anchor="${a}">${s}</text>`,fpm=(x,y)=>c(x,y,5)+l(`M${x-15} ${y}h10M${x+5} ${y}h10M${x} ${y-5}v-6`),ship=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${l('M-20 0H-6M6 0H20',w)}${c(0,0,6,w)}${l('M0 -6v-8',w)}</g>`,gd='M4 100h152',mis=(x,y,a,f)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 -8l5 13-5-3-5 3z" fill="${f?g:'none'}" stroke="${g}" stroke-width="1.8"/></g>`,ar=(x,y)=>l(`M${x} ${y}h18m-6 -5l6 5-6 5`,y===0?g:'#9fb0d0');
+ const rings=c(92,48,27,y)+c(38,68,12,'#8a7a4a')+fpm(92,48)+l('M44 96Q60 60 84 50',g,'stroke-dasharray="4 5"');
+ return`<svg viewBox="0 0 160 110" aria-hidden="true">`+({steer:rings,gates:rings,
+  level:ship(38,52,32)+ar(70,52)+ship(120,52,0)+t(38,96,'35°')+t(120,96,'0°'),
+  roll:ship(38,52,32)+ar(70,52)+ship(120,52,32)+t(38,96,'35°')+t(120,96,'35°'),
+  power:l('M80 12V98','#9fb0d0')+l('M62 44H98',y)+t(106,34,'A/B',y,13,'start')+t(106,62,'MIL',g,13,'start')+t(106,98,'BRAKE',w,11,'start')+`<rect x="66" y="50" width="28" height="13" rx="3" fill="#fff"/>`+l('M48 66V22m-6 8l6-8 6 8',y),
+  low:l('M4 96L34 88L60 98L96 92L156 98',w)+l('M4 46H156',g,'stroke-dasharray="6 5"')+t(152,40,'RADAR',g,10,'end')+l('M20 24Q56 26 74 60T132 76m-9 -5l9 5-9 4',y),
+  bomb:`<rect x="62" y="56" width="36" height="36" fill="none" stroke="${g}" stroke-width="2.2"/>`+fpm(80,20)+l('M80 26V62')+c(80,74,11)+`<circle cx="80" cy="74" r="2.600" fill="${g}"/>`+t(122,78,'REL',g,15),
+  flare:c(56,55,42)+l('M56 13v7M56 90v7M14 55h7M91 55h7M51 55h10M56 49v12')+t(34,82,'6',g,14)+l('M34 66l11 11-11 11-11-11z')+mis(47,65,45,1)+[[112,34],[128,52],[116,74]].map(([x,q])=>`<path d="M${x} ${q-9}l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="${y}"/>`).join(''),
+  run:mis(24,80,60,1)+`<path d="M4 92l14 -8" stroke="#ff8a2b" stroke-width="5" stroke-linecap="round"/>`+mis(74,56,72,0)+t(74,82,'COAST',g,10)+l('M88 50L112 38',g,'stroke-dasharray="3 5"')+ship(134,28,0)+t(134,54,'A/B',y,12)}[k]||'')+'</svg>'}
 /* ---------- F-16 head-up display ---------- */
 const hc=$('hc'),g2=hc.getContext('2d');let pw=0,ph=0,pad=[0,0,0,0];
 function sizePfd(){const d=Math.min(devicePixelRatio||1,2);pw=VW();ph=VH();hc.width=pw*d;hc.height=ph*d;g2.setTransform(d,0,0,d,0,0);const q=document.createElement('div');q.style.cssText='position:fixed;padding:var(--t) var(--r) var(--b) var(--l)';$('root').append(q);const c=getComputedStyle(q);pad=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(parseFloat);q.remove()}
@@ -1246,9 +1390,9 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // flight path marker
  let f=dirPt(az,gam);f=clampIn(f)||[cx,cy];circ(f[0],f[1],7);ln(f[0]-20,f[1],f[0]-7,f[1],f[0]+7,f[1],f[0]+20,f[1],f[0],f[1]-15,f[0],f[1]-7);
  // steering diamond: the way through, about two and a half seconds ahead
- if(!isA()){const g=guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
+ if(!isA()&&(!isT()||lesson().need)){const g=isT()?(SC.rings[SC.next]||SC.rings[3]).position:guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
  // target box and continuously computed impact point
- if(!isA())tgt=houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
+ if(!isA())tgt=isT()&&lesson().k!=='bomb'?null:houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
  if(ccOn||tgt&&isA()){const p=wPt(tgt.x,tgt.y+11*tgt.s,tgt.z);if(p&&Math.abs(p[0]-cx)<pw/2-20&&p[1]>30&&p[1]<ph-20){const r=Math.max(isA()?8:11,2600/dist*tgt.s*3);pth(c=>c.rect(p[0]-r,p[1]-r,r*2,r*2));tx((dist/1000).toFixed(1),p[0],p[1]-r-10,12,'center')}
   else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
   ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
@@ -1269,7 +1413,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  ['M '+(sp/336).toFixed(2),'MAX '+gmax.toFixed(1),(ccOn?'CCIP':'NAV')+' ARM','PWR '+Math.round(fuel*100)].forEach((t,i)=>tx(t,xl-34,yl+i*lh,fs-1));
  // right block: radar altimeter, low-altitude setting, range and time
  const al=ra*FT<100;tx('R',xr-46,yl,fs,'right');if(!(al&&blink)){tx(ra*FT>5000?'':Math.round(ra*FT/(ra<30?1:10))*(ra<30?1:10),xr+10,yl,fs+2,'right');pth(c=>c.rect(xr-38,yl-11,52,22))}
- tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
+ tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):isT()?'TRAIN':'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:isT()?`${SC.n+1}/${LESSONS.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
  if(isA())scope();
  // bank scale
@@ -1298,11 +1442,11 @@ function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az)
   if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
   if(t===9&&blink)circ(x,y,q)});
  for(const m of rockets){if(!m.on||m.lure)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);
-  pth(g=>{g.moveTo(0,-7);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath()},1.4);if(!isA()||m.hot){g2.fillStyle=GN;g2.fill()}g2.restore()}
+  pth(g=>{g.moveTo(0,-7);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath()},1.4);if(m.hot){g2.fillStyle=GN;g2.fill()}g2.restore()}
  g2.restore()}
 // 飛彈進入視野時的細框與距離；生存關卡熄火後加註 COAST
 function foeBox(){for(const m of rockets){if(!m.on||m.lure)continue;const p=wPt(m.p.x,m.p.y,m.p.z);if(!p||p[0]<16||p[0]>pw-16||p[1]<16||p[1]>ph-16)continue;
- pth(g=>g.rect(p[0]-11,p[1]-11,22,22));tx('M '+Math.round(m.p.distanceTo(P)/10)*10+(isA()&&!m.hot?' COAST':''),p[0],p[1]+22,12,'center')}}
+ pth(g=>g.rect(p[0]-11,p[1]-11,22,22));tx('M '+Math.round(m.p.distanceTo(P)/10)*10+(m.hot?'':' COAST'),p[0],p[1]+22,12,'center')}}
 
 /* ---------- drawing ---------- */
 const cq=new T.Quaternion(),cp=new T.Vector3(),look=new T.Vector3(),Q2=new T.Quaternion();
@@ -1362,11 +1506,11 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
  lampMat.uniforms.k.value=k;sky.scale.setScalar(1);for(const[o,w]of keepV)o.visible=w}
 
 /* ---------- screens ---------- */
-function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;lever.on=null;gate=0}
-function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
+function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';$('lesson').hidden=s!=='brief';$('task').hidden=!isT();drag=null;lever.on=null;gate=0}
+function home(){auto=true;SC.force=null;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
 const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
 function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
- $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
+ $('miss').innerHTML=[TRAIN,...LEVELS.keys()].slice(0,LEVELS.length).map(i=>{if(i===TRAIN)return`<button data-i="${i}" aria-pressed="${i===lv}"><span>${bi('m'+i)}</span><i></i><em class="no">${bi(save.school?'tDone':'tFirst')}</em></button>`;const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
@@ -1378,6 +1522,8 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  if(L.arena){$('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=arenaChart(L,w,h);$('pname').innerHTML=bi('m'+lv);
   $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M7 1l6 11H1z" fill="#c01f29"/></svg>${bi('sams',sites.length)}</span>`;
   $('facts').innerHTML=[['area','8.8 km'],['parT',clock(L.par)],['burn',BURN+' s']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('');return}
+ if(L.school){const n=LESSONS.length,q=h/n,two=q>27&&lang2!=='off';$('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=LESSONS.map((l,i)=>`<text x="12" y="${(q*(i+(two?.45:.68))).toFixed(1)}" style="font-size:${Math.min(15,q*.8).toFixed(1)}px">${i+1}. ${en('s_'+l.k)}${two?`<tspan class="s" lang="${LANGS[lang2][2]}" x="26" dy="12">${sub2('s_'+l.k)}</tspan>`:''}</text>`).join('');$('pname').innerHTML=bi('m'+lv);$('legend').innerHTML='';
+  $('facts').innerHTML=[['tLess',n],['tTime','5 min']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('');return}
  for(let d=0;d<=end;d+=100){const x=pathX(-d);pts.push([x,d]);a=Math.min(a,x);b=Math.max(b,x)}
  const ky=(h-44)/end,kx=Math.min(ky*2.2,(w-90)/Math.max(1,b-a)),X=x=>(w/2+(x-(a+b)/2)*kx).toFixed(1),Y=d=>(h-20-d*ky).toFixed(1),line=pts.map(([x,d],i)=>(i?'L':'M')+X(x)+' '+Y(d)).join(''),p=(d,o=0)=>[+X(pathX(-d))+o,+Y(d)];
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
@@ -1389,7 +1535,7 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
  $('legend').innerHTML=(L.lights?`<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.5"/></svg>${bi('lights',L.lights.length)}</span>`:`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span>`)+`<span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
  $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],L.dark?['ceil',Math.round(pts.reduce((m,[,d])=>d<L.len?Math.min(m,ceilY(-d)):m,1e9))+'+ m']:['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
-$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
+$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').querySelector(`[data-i="${lv}"]`).focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 let noWide=false;function goWide(){if(!coarse||noWide)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
@@ -1402,9 +1548,9 @@ let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;au
 $('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
 function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,bi('paused'),[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
-$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}start()}};
-$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
+function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('again').innerHTML=bi(!isT()?'refly':act==='play'?'tSkip':'tAgain');$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
+$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}if(a==='grad'){lv=0;build()}start()}};
+$('again').onclick=()=>isT()&&st==='pause'?nextLesson():start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
 
 /* ---------- mission replay ---------- */
 const CAMS=[['auto','cAuto'],['chase','cChase'],['road','cRoad'],['cock','cCock']],SEQ=['road','chase','road','front','orbit'];
@@ -1770,14 +1916,14 @@ function camera(){const t=O.t,v=frame();if(!O.flip&&VW()<VH()&&coarse){const k=s
 // take the film sets down and give their memory back
 function strike_sets(){for(const k of O.sets){S.remove(k.G);k.G.traverse(o=>{o.geometry?.dispose?.();for(const m of[].concat(o.material||[]))if(m&&![matte,flat,waterMat,lampMat].includes(m)&&!craftHas(m)){m.map?.dispose?.();m.dispose()}});for(const c of k.G.children.slice())k.G.remove(c)}O.sets=[];warming=null;O.ready=false;deckC=null;}
 function end(play1){if(!O.on)return;O.on=false;film_=false;try{O.src?.stop()}catch(e){}O.src=null;$('icard').textContent=$('isub').textContent='';$('icard').dataset.v='';strike_sets();$('intro').style.background='';if(reel.fin){closeSound();save.fin=true;reel=OPENING}
- applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;keep();turnPage();resize();cam.updateProjectionMatrix();if(play1){const z=P.z;start(true);camSnap=false}else home()}
+ applyEnv();cam.near=.5;craft.visible=blob.visible=snow.visible=parts.visible=world.visible=true;houses[0].beam.visible=true;keep();turnPage();resize();cam.updateProjectionMatrix();firstStop();if(play1){const z=P.z;start(true);camSnap=false}else home()}
 const craftHas=m=>{let y=false;craft.traverse(o=>{if([].concat(o.material||[]).includes(m))y=true});return y};
 function menuGate(b){$('splash').classList.toggle('busy',b);$('splash').hidden=!b;$('home').hidden=b||st!=='home'}
 return Object.assign(O,{TR,warm,play,ending,FINALE,tick,drawFilm,camera,paint,frame,text,end,seek(t){mode='clock';clock=t;O.i=-1;evI=0},LIVE,SHOTS})})();
 
 // 開始畫面：先選輔助或真實，選了就播開場並出發
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)return;save.assist=b.dataset.m==='1';save.picked=true;keep();menu();audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
-const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
+const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();firstStop();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
 const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu()};
@@ -1786,7 +1932,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

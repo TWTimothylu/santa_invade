@@ -23,9 +23,9 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // flight path marker
  let f=dirPt(az,gam);f=clampIn(f)||[cx,cy];circ(f[0],f[1],7);ln(f[0]-20,f[1],f[0]-7,f[1],f[0]+7,f[1],f[0]+20,f[1],f[0],f[1]-15,f[0],f[1]-7);
  // steering diamond: the way through, about two and a half seconds ahead
- if(!isA()){const g=guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
+ if(!isA()&&(!isT()||lesson().need)){const g=isT()?(SC.rings[SC.next]||SC.rings[3]).position:guide(P.z-clamp(sp*2.4,220,460)*Math.cos(pathA(P.z))),p=clampIn(wPt(g.x,g.y,g.z));if(p)pth(c=>{c.moveTo(p[0],p[1]-9);c.lineTo(p[0]+9,p[1]);c.lineTo(p[0],p[1]+9);c.lineTo(p[0]-9,p[1]);c.closePath()})}
  // target box and continuously computed impact point
- if(!isA())tgt=houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
+ if(!isA())tgt=isT()&&lesson().k!=='bomb'?null:houses.find(h=>!h.hit&&h.z<P.z+10)||null;const dist=tgt?Math.hypot(tgt.x-P.x,tgt.z-P.z):0,ccOn=tgt&&dist<(tgt.big?2300:1500);
  if(ccOn||tgt&&isA()){const p=wPt(tgt.x,tgt.y+11*tgt.s,tgt.z);if(p&&Math.abs(p[0]-cx)<pw/2-20&&p[1]>30&&p[1]<ph-20){const r=Math.max(isA()?8:11,2600/dist*tgt.s*3);pth(c=>c.rect(p[0]-r,p[1]-r,r*2,r*2));tx((dist/1000).toFixed(1),p[0],p[1]-r-10,12,'center')}
   else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
   ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
@@ -46,7 +46,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  ['M '+(sp/336).toFixed(2),'MAX '+gmax.toFixed(1),(ccOn?'CCIP':'NAV')+' ARM','PWR '+Math.round(fuel*100)].forEach((t,i)=>tx(t,xl-34,yl+i*lh,fs-1));
  // right block: radar altimeter, low-altitude setting, range and time
  const al=ra*FT<100;tx('R',xr-46,yl,fs,'right');if(!(al&&blink)){tx(ra*FT>5000?'':Math.round(ra*FT/(ra<30?1:10))*(ra<30?1:10),xr+10,yl,fs+2,'right');pth(c=>c.rect(xr-38,yl-11,52,22))}
- tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
+ tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):isT()?'TRAIN':'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:isT()?`${SC.n+1}/${LESSONS.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
  if(isA())scope();
  // bank scale
@@ -75,11 +75,11 @@ function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az)
   if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
   if(t===9&&blink)circ(x,y,q)});
  for(const m of rockets){if(!m.on||m.lure)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);
-  pth(g=>{g.moveTo(0,-7);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath()},1.4);if(!isA()||m.hot){g2.fillStyle=GN;g2.fill()}g2.restore()}
+  pth(g=>{g.moveTo(0,-7);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath()},1.4);if(m.hot){g2.fillStyle=GN;g2.fill()}g2.restore()}
  g2.restore()}
 // 飛彈進入視野時的細框與距離；生存關卡熄火後加註 COAST
 function foeBox(){for(const m of rockets){if(!m.on||m.lure)continue;const p=wPt(m.p.x,m.p.y,m.p.z);if(!p||p[0]<16||p[0]>pw-16||p[1]<16||p[1]>ph-16)continue;
- pth(g=>g.rect(p[0]-11,p[1]-11,22,22));tx('M '+Math.round(m.p.distanceTo(P)/10)*10+(isA()&&!m.hot?' COAST':''),p[0],p[1]+22,12,'center')}}
+ pth(g=>g.rect(p[0]-11,p[1]-11,22,22));tx('M '+Math.round(m.p.distanceTo(P)/10)*10+(m.hot?'':' COAST'),p[0],p[1]+22,12,'center')}}
 
 /* ---------- drawing ---------- */
 const cq=new T.Quaternion(),cp=new T.Vector3(),look=new T.Vector3(),Q2=new T.Quaternion();
@@ -139,11 +139,11 @@ function drawReplay(dt){const r=replay,e=$('rep');if(!r||st!=='fly'){if(!e.hidde
  lampMat.uniforms.k.value=k;sky.scale.setScalar(1);for(const[o,w]of keepV)o.visible=w}
 
 /* ---------- screens ---------- */
-function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';drag=null;lever.on=null;gate=0}
-function home(){auto=true;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
+function show(s){st=s;$('home').hidden=s!=='home';$('hud').hidden=!(s==='fly'||s==='crash');$('panel').hidden=!(s==='pause'||s==='end');$('mrep').hidden=s!=='replay';$('intro').hidden=s!=='intro';$('lesson').hidden=s!=='brief';$('task').hidden=!isT();drag=null;lever.on=null;gate=0}
+function home(){auto=true;SC.force=null;$('radio').hidden=true;place(-60);thr=.5;show('home');menu()}
 const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L1.8 9.4l7.2-.8z"/>';
 function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
- $('miss').innerHTML=LEVELS.map((l,i)=>{const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
+ $('miss').innerHTML=[TRAIN,...LEVELS.keys()].slice(0,LEVELS.length).map(i=>{if(i===TRAIN)return`<button data-i="${i}" aria-pressed="${i===lv}"><span>${bi('m'+i)}</span><i></i><em class="no">${bi(save.school?'tDone':'tFirst')}</em></button>`;const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
  $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
  $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
@@ -155,6 +155,8 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  if(L.arena){$('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=arenaChart(L,w,h);$('pname').innerHTML=bi('m'+lv);
   $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M7 1l6 11H1z" fill="#c01f29"/></svg>${bi('sams',sites.length)}</span>`;
   $('facts').innerHTML=[['area','8.8 km'],['parT',clock(L.par)],['burn',BURN+' s']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('');return}
+ if(L.school){const n=LESSONS.length,q=h/n,two=q>27&&lang2!=='off';$('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=LESSONS.map((l,i)=>`<text x="12" y="${(q*(i+(two?.45:.68))).toFixed(1)}" style="font-size:${Math.min(15,q*.8).toFixed(1)}px">${i+1}. ${en('s_'+l.k)}${two?`<tspan class="s" lang="${LANGS[lang2][2]}" x="26" dy="12">${sub2('s_'+l.k)}</tspan>`:''}</text>`).join('');$('pname').innerHTML=bi('m'+lv);$('legend').innerHTML='';
+  $('facts').innerHTML=[['tLess',n],['tTime','5 min']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('');return}
  for(let d=0;d<=end;d+=100){const x=pathX(-d);pts.push([x,d]);a=Math.min(a,x);b=Math.max(b,x)}
  const ky=(h-44)/end,kx=Math.min(ky*2.2,(w-90)/Math.max(1,b-a)),X=x=>(w/2+(x-(a+b)/2)*kx).toFixed(1),Y=d=>(h-20-d*ky).toFixed(1),line=pts.map(([x,d],i)=>(i?'L':'M')+X(x)+' '+Y(d)).join(''),p=(d,o=0)=>[+X(pathX(-d))+o,+Y(d)];
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
@@ -166,7 +168,7 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
  $('legend').innerHTML=(L.lights?`<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.5"/></svg>${bi('lights',L.lights.length)}</span>`:`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span>`)+`<span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
  $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],L.dark?['ceil',Math.round(pts.reduce((m,[,d])=>d<L.len?Math.min(m,ceilY(-d)):m,1e9))+'+ m']:['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
-$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
+$('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').querySelector(`[data-i="${lv}"]`).focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 let noWide=false;function goWide(){if(!coarse||noWide)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
@@ -179,9 +181,9 @@ let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;au
 $('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
 $('view').onclick=()=>{fp=!fp;camSnap=true};
 function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,bi('paused'),[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
-$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}start()}};
-$('again').onclick=()=>start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
+function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('again').innerHTML=bi(!isT()?'refly':act==='play'?'tSkip':'tAgain');$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
+$('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}if(a==='grad'){lv=0;build()}start()}};
+$('again').onclick=()=>isT()&&st==='pause'?nextLesson():start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
 
 /* ---------- mission replay ---------- */
 const CAMS=[['auto','cAuto'],['chase','cChase'],['road','cRoad'],['cock','cCock']],SEQ=['road','chase','road','front','orbit'];
@@ -248,7 +250,7 @@ function loop(t){if(stop)return;requestAnimationFrame(loop);let dt=Math.min(.1,(
 @@INTRO
 // 開始畫面：先選輔助或真實，選了就播開場並出發
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)return;save.assist=b.dataset.m==='1';save.picked=true;keep();menu();audio();if(coarse&&save.tilt&&!inApp())await enableTilt();intro.play()};
-const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();home()};$('sno').onclick=toMenu;
+const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();firstStop();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
 const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu()};
@@ -257,7 +259,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

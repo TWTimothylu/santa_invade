@@ -85,7 +85,7 @@ function build(){
    const ro=new T.Group();ro.position.set(a,h,3);const rm=new T.Mesh(merge(P),matte);rm.userData.own=true;ro.add(rm,lamps(tips));g.add(ro);const w0=.75;movers.push(t=>ro.rotation.z=t*w0);
    add(z,8,-Math.sign(a)*(w*.42),46,(x,y,f,m,t)=>{const X=x-a,Y=y-h;if(Math.abs(X)<7.5+m&&y<h+8&&f>-2)return true;const r=Math.hypot(X,Y);if(r>R0+m||Math.abs(f+3)>4+m)return false;const q=((Math.atan2(-X,Y)-t*w0)%(Math.PI/2)+Math.PI*2.25)%(Math.PI/2)-Math.PI/4;return Math.abs(Math.sin(q))*r<3+m},'obstacle')}
   if(ll.length){const o=lamps(ll);o.userData.own=true;g.add(o)}}
- if(L.dark)layLights(L,stand);else LIT.length=0;
+ if(L.dark)layLights(L,stand);else LIT.length=0;if(L.school)layRings(own);
  // target houses: a wide open chimney, lit windows and a beam to find them by
  for(const h of houses){const m=own(new T.Mesh(CABIN.clone(),matte)),p=own(new T.Mesh(CPANE.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));for(const o of[m,p]){o.position.set(h.x,h.y-.4,h.z);o.rotation.y=-h.ang;o.scale.setScalar(h.s)}
   h.beam=own(new T.Mesh(new T.CylinderGeometry(9*h.s,4*h.s,260,20,1,true).translate(0,130,0),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:.3},c:{value:new T.Color(h.big?'#ff5a3c':'#ffc24a')}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=position.y/260.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float y;varying vec3 n,v;uniform float k;uniform vec3 c;void main(){gl_FragColor=vec4(c*k*(1.-y)*(1.-y)*abs(dot(normalize(n),normalize(v))),1.);}'})));h.beam.position.set(h.x,h.y+12,h.z);

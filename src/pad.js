@@ -11,9 +11,9 @@ function padShow(on,g){PAD.on=on;if(g)PAD.ps=/playstation|dualsense|dualshock|05
 const padName=(x,p)=>PAD.ps?p:x;
 const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕'),'kDrop'],[padName('B','○'),'kFlare'],[padName('RT','R2'),'kBoost'],[padName('LT','L2'),'kBrake'],[padName('Y','△'),'kView'],[padName('☰','Options'),'kPause']];
 // 目前在最上層的畫面，以及裡面看得到、可以選的東西
-function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),replay:$('mrep'),intro:$('intro')}[st]||null}
+function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),brief:$('lesson'),replay:$('mrep'),intro:$('intro')}[st]||null}
 const padItems=e=>[...e.querySelectorAll('button,.sl')].filter(b=>!b.disabled&&b.getClientRects().length);
-const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='splash'?'#ask .top':e.id==='set'?'.sl':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
+const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='lesson'?'.go,#lcmp button':e.id==='splash'?'#ask .top':e.id==='set'?'.sl':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
 // 外框用 .pf 標示，不靠 :focus，視窗沒有取得焦點時也看得到
 const padFocus=b=>{b?.focus({preventScroll:true});padRing()};
 function padRing(){const a=PAD.on?document.activeElement:null;for(const b of document.querySelectorAll('.pf'))if(b!==a)b.classList.remove('pf');if(a?.matches('button,.sl')&&!a.classList.contains('pf'))a.classList.add('pf')}
@@ -54,7 +54,7 @@ function padFrame(dt){const g=padPick();
   if(e.id==='intro'){if(hit(0)||hit(1)||hit(9))$('iskip').click()}
   else if(hit(0))padHit(e);
   else if(hit(1)){const b={wb:'wbx',set:'sdone',mrep:'rclose'}[e.id]||(st==='pause'?'main':'');if(b)$(b).click()}
-  else if(hit(9)){const b={set:'sdone',home:'go',panel:'main'}[e.id];if(b)$(b).click()}}
+  else if(hit(9)){const b={set:'sdone',home:'go',panel:'main',lesson:'lgo'}[e.id];if(b&&$(b).getClientRects().length)$(b).click()}}
  if(PAD.on)padRing();padRumble(g,dt);PAD.was=g.buttons.map((b,i)=>B(i))}
 addEventListener('gamepadconnected',()=>{PAD.seen={}});
 for(const n of['pointerdown','keydown'])addEventListener(n,e=>{if(e.isTrusted&&PAD.on)padShow(false)},true);
