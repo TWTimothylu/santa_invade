@@ -5,8 +5,8 @@ let bot=false,T1=0,left=0,flares=6,cool=0,seen=0,expo=0,crashes=0,hurt=0,chk=0,d
 const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
-function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(isT())return schoolStart();if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
+function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null;if(isW())weaselPlace()}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isW())weaselStart();else if(isA())arenaStart();place(-60);show('fly');if(isT())return schoolStart();if(!quiet)isW()?radio('w_go',bi('rWeasel')):isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -81,7 +81,8 @@ const turb=(f,o)=>Math.sin(time*f+o)*.5+Math.sin(time*f*2.3+o*2)*.3+Math.sin(tim
 function airflow(){const L=LEVELS[lv],a=across(P.x,P.z),w=halfW(P.z),side=clamp(a/w,-1.4,1.4),h=clamp(ra/140,.25,1.2);W.set(L.wind*h+turb(1.1,1)*L.gust*1.6,side*Math.sign(L.wind)*Math.abs(L.wind)*.32*h+turb(1.7,2)*L.gust*1.2*sm(4,30,ra),turb(.8,5)*L.gust)}
 const ap={a:0,y:0};
 function autopilot(){const la=clamp(sp*1.55,150,330),g=isA()?arenaAim(la,ap):guide(P.z-la*Math.cos(pathA(P.z)),ap);A.set(g.x-P.x,g.y-P.y,g.z-P.z);const d=A.length();X.copy(V).normalize();const al=A.dot(X);A.addScaledVector(X,-al).multiplyScalar(2*sp*sp/(d*d));A.y+=G;
- const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),free=isA()||isS(),ver=free?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!free)return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
+ let lat=A.dot(Y3.set(-X.z,0,X.x).normalize());const free=isA()||isS(),ver=free?Math.max(A.y,isW()&&ra<420?G*(gam<.03?2.2:1.1):Math.abs(lat)>12?4:.5):A.y;if(isW()){const m=Math.sqrt(Math.max(0,(7*G)**2-ver*ver));lat=clamp(lat,-m,m)}   // 升力不夠時先顧高度再轉彎
+ if(ver<4&&!free)return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
 const dq=new T.Quaternion();
 function flyPhysics(dt){
  airflow();Va.copy(V).sub(W);sp=Va.length();axes();const u=Va.dot(F),w=Va.dot(Up),s=Va.dot(Rt);aoa=Math.atan2(-w,u);beta=Math.atan2(s,Math.max(20,u));
@@ -89,7 +90,7 @@ function flyPhysics(dt){
  const kq=(sp/VS)**2,auth=clamp(kq/4,.15,1);
  // stick to g command
  let want=1,roll=0;
- if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:isS()?132:158)-sp)*.03,.1,1)}
+ if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isW()&&bot?185:isA()?136:isS()?132:158)-sp)*.03,.1,1)}
  else{const c=Math.cos(phi);
   if(asst()){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
    if(Math.abs(inp.y)<.04){if(gref==null)gref=gam}else gref=null;
@@ -103,7 +104,7 @@ function flyPhysics(dt){
  // 後燃器要等轉速上來才點火，大小跟著桿子在 A/B 段的位置
  const ab=thr>1&&!auto&&canAB(),want2=ab?.35+.65*(thr-1)/(THR_TOP-1):0;abT=ab&&n1>.85?abT+dt:0;const lit=abT>.25;if(lit&&!boosting){thud(.35);padKick(.6,.3,.25);shake=Math.max(shake,.4)}boosting=lit;abk+=((lit?want2:0)-abk)*ease(lit?5:9,dt);if(lit)fuel=clamp(fuel-dt/15*want2,0,1);
  n1+=(Math.min(thr,1)-n1)*ease(ab?3:1.6,dt);brake+=((inp.b&&!auto?1:0)-brake)*ease(5,dt);
- const thrust=(n1*MIL+abk*(AB-MIL))*(1-.12*sm(200,300,sp));
+ const thrust=(n1*MIL+abk*(AB-MIL))*(1-.12*sm(200,300,sp))*(isW()?1.18:1);   // F/A-18 推力大一點
  // sum of forces, in g, then integrate
  X.copy(Rt).cross(Va).normalize();A.copy(X).multiplyScalar(lift).addScaledVector(Va,-drag2/Math.max(sp,1)).addScaledVector(Rt,side).addScaledVector(F,thrust);A.y-=1;
  V.addScaledVector(A,G*dt);P.addScaledVector(V,dt);
@@ -112,16 +113,18 @@ function flyPhysics(dt){
  dq.set(pit*dt/2,-yaw*dt/2,-(p0+turb(2.3,7)*LEVELS[lv].gust*.03)*dt/2,1).normalize();q0.multiply(dq).normalize();axes()}
 
 /* ---------- mission recorder: 20 poses a second plus what happened when ---------- */
+// 重播要記錄的物件
+const FL=()=>[gifts,rockets,harms];
 const film={f:[],ev:[],t:0,next:0};
 const mark=(k,v)=>{if(st==='fly'||st==='crash')film.ev.push({t:film.t,k,v})};
-function record(dt){film.t+=dt;if(film.t<film.next||film.f.length>14000)return;film.next=film.t+.05;const a=[film.t,time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w,sp,nz,n1,boosting?1:0,hurt,spin];for(const l of[gifts,rockets])for(const o of l)a.push(o.on?1:0,o.p.x,o.p.y,o.p.z);film.f.push(a)}
+function record(dt){film.t+=dt;if(film.t<film.next||film.f.length>14000)return;film.next=film.t+.05;const a=[film.t,time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w,sp,nz,n1,boosting?1:0,hurt,spin];for(const l of FL())for(const o of l)a.push(o.on?1:0,o.p.x,o.p.y,o.p.z);if(isW())a.push(SA.p.x,SA.p.y,SA.p.z,...SA.q.toArray());film.f.push(a)}
 /* ---------- gifts ---------- */
 let replay=null;const trail=[]; // recent sleigh poses, for the replay window
 const KD=G/(115*115),bp=new T.Vector3(),bv=new T.Vector3(),ctr=new T.Vector3();
 const inside=(h,x,y,z)=>{const dx=x-h.x,dz=z-h.z,c=Math.cos(h.ang),n=Math.sin(h.ang),lx=dx*c+dz*n,lf=dx*n-dz*c,s=h.s;return Math.abs(lx)<11.5*s&&Math.abs(lf)<11.5*s&&y<h.y+16*s||Math.abs(lx)<3.5*s&&Math.abs(lf)<3.5*s&&y<h.y+23*s};
 const fall=(p,v,dt)=>{const s=v.length(),k=1-KD*s*dt;v.multiplyScalar(k);v.y-=G*dt;p.addScaledVector(v,dt)};
 function predict(){bp.copy(P);bp.y-=1.5;bv.copy(V);let t=0;while(t<9){fall(bp,bv,.05);t+=.05;const h=houses.find(h=>Math.abs(bp.z-h.z)<30&&inside(h,bp.x,bp.y,bp.z));if(h)return{x:bp.x,y:bp.y,z:bp.z,t,h};if(bp.y<surf(bp.x,bp.z))return{x:bp.x,y:surf(bp.x,bp.z),z:bp.z,t,h:null}}return null}
-function drop(){if(st!=='fly'||auto||cool>0)return;const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=isA()?pickTgt():houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',BUS.fx,70);tone(1200,.04,.1,.08);buzz(25,[.35,.2,.1])}
+function drop(){if(st!=='fly'||auto||cool>0)return;if(isW())return magnum();const g=gifts.find(g=>!g.on);if(!g)return;cool=.45;shots++;g.on=true;g.t=0;g.rec=[];g.min=1e9;g.p.copy(P);g.p.y-=1.5;g.v.copy(V);g.m.visible=true;g.h=isA()?pickTgt():houses.filter(h=>!h.hit&&h.z<P.z+20).sort((a,b)=>b.z-a.z)[0]||null;if(g.h){g.h.tried++;if(g.h.big&&P.z-g.h.z<1500){dropped=true}else if(g.h.big)g.h=null}tone(180,0,.12,.3,'square',BUS.fx,70);tone(1200,.04,.1,.08);buzz(25,[.35,.2,.1])}
 const bull=m=>m<=4;
 const party=hh=>{for(let i=0;i<150;i++)puff(hh.x+(Math.random()-.5)*8,hh.y+20*hh.s,hh.z+(Math.random()-.5)*8,(Math.random()-.5)*30,16+Math.random()*34,(Math.random()-.5)*30,['#ffd35c','#ff5548','#63e0a0','#7ab4ff'][i%4],3.5,2.4+Math.random()*1.4,16)};
 function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(trail.length>600)trail.splice(0,200);for(const g of gifts){if(!g.on)continue;g.t+=dt;fall(g.p,g.v,dt);g.rec.push([time,g.p.x,g.p.y,g.p.z]);const h=g.h;
@@ -143,17 +146,18 @@ function lockWatch(){if(expo<.35){locked=0;return}
  if(!locked){if(expo>LOCK){locked=1;rwrTone('lock');lockNext=film.t+TRACK}return}
  if(locked===1&&expo>LOCK+.25){locked=2;say('lock',1)}
  if(film.t>=lockNext&&film.t>=toneEnd&&time>=vEnd){rwrTone('track');lockNext=film.t+TRACK}}
-// 有飛彈正在追（沒被誘餌騙走）
-const chased=()=>rockets.some(r=>r.on&&!r.lure);
-function launch(s){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.src=s;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;rwrTone('launch');lastLaunch=film.t}
+// 有飛彈正在追玩家（沒被誘餌騙走，也不是打聖誕老人的）
+const chased=()=>rockets.some(r=>r.on&&!r.lure&&!r.at);
+// at 是目標 {p,v}，不給就是玩家
+function launch(s,at=null){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.at=at;r.site=null;r.src=s;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(at?at.p:P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;if(!at){rwrTone('launch');lastLaunch=film.t}return r}
 const ahead=()=>isT()&&SC.src||sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
-function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&(isT()||Math.random()<.88))r.lure=stars3[stars3.length-2]}
+function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&!r.at&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&(isT()||Math.random()<.88))r.lure=stars3[stars3.length-2]}
 function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt);f.v.y-=5*dt;f.p.addScaledVector(f.v,dt);puff(f.p.x,f.p.y,f.p.z,0,0,0,Math.random()<.5?'#fff6c8':'#ffd35c',7,.5,2)}while(stars3.length&&stars3[0].t<0)stars3.shift();}
 // 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
-function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isA()?'rHurtA':'rHurt'));return false}
+function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isW()?'rHurtW':isA()?'rHurtA':'rHurt'));return false}
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',BUS.fx,40)}
-function stepSam(dt){if(isT()){stepStars(dt);return schoolSam(dt)}if(isS()){stepStars(dt);return stepSneak()}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
+function stepSam(dt){if(isT()){stepStars(dt);return schoolSam(dt)}if(isS()){stepStars(dt);return stepSneak()}if(isW()){stepStars(dt);return stepRadars(dt)}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
@@ -188,22 +192,23 @@ let slow2=false;
 /* ---------- mission flow ---------- */
 const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+V.x*.25,Math.random()*34,(Math.random()-.5)*46+V.z*.25,['#ffffff','#ffd35c','#ff6a3c','#dfe8ff'][i%4],4,1.6+Math.random(),16)};
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160],[1,1,.8]);wreck()}
-function score(){if(isA())return arenaScore();if(isS())return sneakScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
+function score(){if(isW())return weaselScore();if(isA())return arenaScore();if(isS())return sneakScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
 // 生存關卡（第 i 關是 arena）只看分數：約 4、8、12 間各一顆星
-const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):LEVELS[i].dark?(!win?0:all>=95?3:all>=85?2:1):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0&&!(isS()&&said.why),n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA()&&!isS())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+const starsFor=(win,all,i=lv)=>LEVELS[i].sead?(!win?0:all>=88?3:all>=74?2:1):LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):LEVELS[i].dark?(!win?0:all>=95?3:all>=85?2:1):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
+function finish(){const q=score(),win=q.T2.hit>0&&!(isS()&&said.why),n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;isW()?radio('w_home',bi('rHomeW')):radio('r_home',bi('rHome'));if(!isA()&&!isS())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
  if(isS())return panel(()=>[n,bi(said.why||(win?(q.T2.hit===2?'winBull':'winHit'):'lose')),sneakRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again']);
+ if(isW())return panel(()=>[n,bi(win?'winW':said.why||'xSam'),weaselRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again']);
  if(isA())return panel(()=>[n,bi(win?'winAll':said.why||'xSam'),arenaRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again']);
  panel(()=>[n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===STORY-1)?'final':win&&lv<STORY-1?'next':'again'])}
 function step(dt){if(st==='brief'){time+=dt;T0=time;return}if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
- if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
+ if(st==='home'){flyPhysics(dt);if(isW())escort(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
  if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-(said.spot?1.6:3)*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+(said.spot?6:1));if(!said.spot)spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>(said.spot?2.4:1.5)&&!said.ask){said.ask=1;if(isT())return SC.ok?nextLesson():openLesson(said.why);if(isA()||isS())return finish();show('end');panel(()=>[-1,bi(said.why),[],'retry'])}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
- stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);if(isT())return stepSchool(dt);
+ if(!isW())stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isW())return stepWeasel(dt);if(isA())return stepArena(dt);if(isT())return stepSchool(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
  if(!said.pop&&s>-1500&&!isS()){said.pop=1;radio('r_hot',bi('rHot'))}
  if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}

@@ -27,7 +27,11 @@ COCKPIT = {"pullup": ("/pʰˌʊl ˈʌp!", "af_nova", 1.35, 1.2, 2, 8000), "altit
 RADIO = {"r_go": ("Santa One, you are cleared into the canyon. Stay low, stay fast.", 1.12), "r_hot": ("Target in sight. Cleared hot.", 1.15),
          "r_away": ("Gift away!", 1.1), "r_hit": ("Direct hit! Straight through the roof!", 1.15), "r_miss": ("No joy. Gift is outside the house.", 1.15),
          "r_climb": ("Climb, climb! Get out of there!", 1.2), "r_surv": ("Twelve houses, any order. Stay behind the ridges and keep moving.", 1.15), "r_outrun": ("Missile is out of energy. You outran it!", 1.15),
-         "r_home": ("Mission complete. Merry Christmas, Santa One.", 1.1)}
+         "r_home": ("Mission complete. Merry Christmas, Santa One.", 1.1),
+         # 壓制防空關卡
+         "w_go": ("Hornet One, radars are hot ahead. Keep them off Santa.", 1.15), "w_spike": ("Santa is spiked! Put a harm on that radar.", 1.2), "w_sam": ("Missile launch on Santa! Shut that radar down!", 1.25),
+         "w_mag": ("Magnum!", 1.1), "w_quiet": ("Radar is off the air.", 1.15), "w_kill": ("Good kill! Radar destroyed.", 1.15), "w_hit": ("Santa is hit! Santa is hit!", 1.2), "w_lost": ("Santa is down! Santa is down!", 1.15),
+         "w_home": ("Santa is clear. Merry Christmas, Hornet One.", 1.1)}
 
 
 TEMPO = 1.3   # 座艙警告全部加速的倍率，音高不變；塔台不套用

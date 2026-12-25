@@ -57,8 +57,12 @@ const LEVELS=[
  // 教學關：school 為 true，又寬又直的山谷，課程在 school.js。放在最後面，前面各關的存檔編號才不會變
  {school:true,par:600,len:9600,w:135,rim:130,wall:120,ridge:0,far:200,ceil:122,mt:90,sams:0,wind:1,gust:.25,snow:.5,
   turns:[[2000,0],[800,6],[600,6],[1000,0],[5200,0]],houses:[[6300,0]],obs:[],
-  sun:[-.5,.42,.35],top:'#2f62b5',mid:'#8fb4e6',low:'#ffe2bd',lit:'#ffe6c2',mist:[-10,46,.2],cloud:.3,fog:.00026,stars:0,night:0,sea:null,rock:'#6c7488',wood:'#2a4a3c',pal:['#d3dceb','#c0cce0','#868fa2',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
-const STORY=3,TRAIN=5,isA=()=>!!LEVELS[lv].arena,isT=()=>!!LEVELS[lv].school;   // 前三關是主線，結局只看這三關
+  sun:[-.5,.42,.35],top:'#2f62b5',mid:'#8fb4e6',low:'#ffe2bd',lit:'#ffe6c2',mist:[-10,46,.2],cloud:.3,fog:.00026,stars:0,night:0,sea:null,rock:'#6c7488',wood:'#2a4a3c',pal:['#d3dceb','#c0cce0','#868fa2',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'},
+ // 壓制防空關卡：arena 加上 sead，玩家開 F/A-18 護航，規則在 weasel.js，山谷路網是下面的 HORNET
+ {arena:true,sead:true,par:220,len:4600,w:150,rim:300,wall:200,ridge:0,far:0,ceil:9999,mt:300,sams:0,wind:3,gust:.8,snow:.4,
+  turns:[[4600,0]],houses:[],obs:[],
+  sun:[-.6,.3,-.42],top:'#16305e',mid:'#5f86b8',low:'#ffc890',lit:'#ffdcb0',mist:[-10,70,.2],cloud:.34,fog:.0002,stars:0,night:0,sea:null,rock:'#5b6473',wood:'#2a4a3c',pal:['#ccd6e6','#b2bfd4','#737d8e',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+const STORY=3,TRAIN=5,isA=()=>!!LEVELS[lv].arena,isT=()=>!!LEVELS[lv].school,isW=()=>!!LEVELS[lv].sead;   // 前三關是主線，結局只看這三關
 let lv=0,save={best:[],open:0,assist:true,picked:false,mute:false,vol:{all:1,voice:1,warn:1,music:1,fx:1,amb:1},tilt:true,inv:false,fp:false,won:null,fin:false,school:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best)){save={...save,...s,sens:{...save.sens,...s.sens},vol:{...save.vol,...s.vol}};if(s.music===false&&!s.vol)save.vol.music=0;delete save.music}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
@@ -98,8 +102,13 @@ const RING=[[0,-2900],[1300,-2350],[2700,-2500],[3000,-900],[2000,100],[2900,130
  HOMES=[[0,10],[0,17],[0,31],[0,45],[0,59],[0,73],[0,87],[0,101],[2,10],[1,17],[3,3],[4,3]],
  SAMS=[[1900,-1300],[-1900,-300],[1300,1100],[-1300,1900],[-300,-1800],[-600,-300],[3300,300],[-3400,1500],[-2000,-3000],[1500,3200]],
  KNOLL=[[1300,-300,90,150],[-1200,900,80,170],[1000,-1850,70,140],[2150,-2600,80,160],[2600,2000,85,180],[-2320,-1750,80,150]];
+// 壓制防空關卡的路網，格式相同。RING 就是聖誕老人的航線，HOMES 要照航線順序排
+const FROST={RING,SIDE,TOUR,HOMES,SAMS,KNOLL},LOOP2=[[0,-3000],[1500,-2500],[2650,-1500],[2300,-200],[900,400],[350,1450],[1300,2400],[0,3000],[-1500,2700],[-2600,1750],[-2000,500],[-800,-250],[-1100,-1350],[-2400,-1700],[-1500,-2800]],
+ HORNET={RING:LOOP2,TOUR:LOOP2,SIDE:[[[900,400],[0,300],[-800,-250]],[[2650,-1500],[1300,-1100],[-1100,-1350]]],HOMES:[[0,12],[0,24],[0,38],[0,53],[0,67],[0,81]],
+  SAMS:[[1700,-1700],[3400,-700],[1300,-600],[2300,1100],[-400,900],[2300,2700],[200,2100],[-1000,1700],[-2900,2900],[-3300,700],[-1900,-500],[-300,-2100]],KNOLL:[[1500,1500,80,150],[-1200,900,80,160]]};
+const mapOf=()=>LEVELS[lv].sead?HORNET:FROST;
 let NET=null;const edge=(x,z)=>Math.max(Math.abs(x),Math.abs(z+3500));
-function layNet(){const cat=(a,b,c,d,t)=>[0,1].map(i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t)),w=([x,v])=>[x,-3500-v];
+function layNet(){const{RING,SIDE,TOUR,KNOLL}=mapOf(),cat=(a,b,c,d,t)=>[0,1].map(i=>.5*(2*b[i]+(c[i]-a[i])*t+(2*a[i]-5*b[i]+4*c[i]-d[i])*t*t+(3*b[i]-a[i]-3*c[i]+d[i])*t*t*t)),w=([x,v])=>[x,-3500-v];
  const line=(P,shut,k)=>{const o=[],n=P.length,g=i=>shut?P[(i+n)%n]:P[clamp(i,0,n-1)];for(let i=0;i<(shut?n:n-1);i++)for(let j=0;j<k;j++)o.push(w(cat(g(i-1),g(i),g(i+1),g(i+2),j/k)));if(!shut)o.push(w(P[n-1]));return o};
  const a=line(RING,true,7),L=[[...a,a[0]],...SIDE.map(s=>line(s,false,7))],S=[];for(const l of L)for(let i=0;i<l.length-1;i++)S.push([...l[i],l[i+1][0]-l[i][0],l[i+1][1]-l[i][1]]);
  NET={loop:line(TOUR,true,30),lines:L,segs:S.map(s=>[...s,s[2]*s[2]+s[3]*s[3]])};

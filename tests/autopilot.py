@@ -2,8 +2,10 @@
 pip install playwright && playwright install chromium，然後在專案根目錄執行 python tests/autopilot.py
 正常結果：第 1、2 關不墜毀，總分約 92；第 3 關常在脫離時被飛彈打中一次，總分約 87。
 生存關卡的自動駕駛不會躲，通常送到 7–10 間才被打下來；一開始就撞山才是有問題。
+護航關卡的自動駕駛大約一半能過關，偶爾被飛彈打下來或護航失敗；「沒人護航」那一行一定要是聖誕老人被擊落。
+只跑一部分：python tests/autopilot.py weasel arena（可用 story、arena、sneak、weasel、school），想快一點可以分開同時跑。
 """
-import functools,http.server,pathlib,threading
+import functools,http.server,pathlib,sys,threading
 from playwright.sync_api import sync_playwright
 ROOT=pathlib.Path(__file__).resolve().parent.parent;OUT=ROOT/'tests/out';OUT.mkdir(exist_ok=True)
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -40,15 +42,27 @@ while(guard++<60*600){const q=s.s;if(q.st==='end'){out.push('end');break}
  else{line(g.x);y=alt(110);const m=s.rockets.find(m=>m.on);if(k==='flare'&&!no&&m&&!m.lure&&m.p.distanceTo(P)<900)s.flare();if(k==='run')s.key.Shift=!no}
  s.PAD.y=y>=0?Math.sqrt(y):-Math.sqrt(-y);s.step(1/60);if(SC.ok&&last!==SC.n){last=SC.n;out.push(' ok '+n.toFixed(1)+'s')}}
 for(const i in s.key)s.key[i]=false;s.PAD.x=s.PAD.y=0;return out.join(' ')+(guard>=36000?' 卡住':'')}'''
+# 護航關卡：對正在照射的雷達發射反輻射飛彈。alone 是玩家不在場，聖誕老人應該會被擊落
+WEASEL='''([runs,alone])=>{const s=strike;s.level(6);const out=[];for(let n=0;n<runs;n++){s.start(true);s.bot=true;let t=0,nf=0,nh=0;while(t<330&&s.s.st==='fly'){if(alone){s.P.set(4100,2500,0);s.V.set(0,0,-150)}s.step(1/60);t+=1/60;const q=s.SW;
+if(!alone&&q.tg&&t>nh&&q.ammo&&!s.harms.some(h=>h.on&&h.site===q.tg)){const d=Math.hypot(q.tg.p[0]-s.P.x,q.tg.p[2]-s.P.z);if(d<1400||q.tg.at==='S'&&q.tg.track>2){nh=t+1;s.drop()}}
+for(const r of s.rockets)if(!alone&&r.on&&!r.lure&&!r.at&&r.d<900&&nf<=t){nf=t+1.2;s.flare()}}
+for(let i=0;i<200&&s.s.st==='crash';i++)s.step(1/60);const c=s.score();out.push({t:Math.round(t),why:s.s.why,n:c.n,all:c.all,santa:s.SA.hp,fired:s.SW.fired,off:s.SW.quiets,kills:s.SW.kills,hits:s.AR.hits})}return out}'''
 SHOT="(lv)=>{const S=strike;S.level(lv);S.start();S.bot=true;S.place(-1500);for(let i=0;i<60;i++)S.step(1/60);for(let i=0;i<4;i++)S.draw(1/60)}"
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    try:b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    except Exception:b=p.chromium.launch(channel='chrome',args=['--ignore-gpu-blocklist'])   # 沒裝 playwright 的 chromium 就用電腦上的 Chrome
+    only=sys.argv[1:];on=lambda k:not only or k in only
     pg=b.new_page(viewport={'width':1100,'height':640});pg.on('pageerror',lambda e:print('錯誤',e.message))
     pg.goto(f'http://127.0.0.1:{srv.server_port}/');pg.evaluate('strike.halt()');pg.click('#sno')
-    for lv in range(3):
+    for lv in range(3) if on('story') else ():
         r=pg.evaluate(RUN,lv)[0];print(f"第 {lv+1} 關  {r['t']} 秒  墜毀 {r['cr']}  分數 {r['sc']['all']}")
         pg.evaluate(SHOT,lv);pg.screenshot(path=str(OUT/f'mission{lv+1}.jpg'),type='jpeg')
-    for r in pg.evaluate(ARENA):print('生存關',r)
-    for r in pg.evaluate(SNEAK):print('潛行關',r)
-    for k in ['',*'steer level roll gates power low bomb flare run'.split()]:print('教學關',k or '全部做對',pg.evaluate(SCHOOL,k))
+    if on('arena'):
+        for r in pg.evaluate(ARENA):print('生存關',r)
+    if on('sneak'):
+        for r in pg.evaluate(SNEAK):print('潛行關',r)
+    if on('weasel'):
+        for r in pg.evaluate(WEASEL,[10,False]):print('護航關',r)
+        print('沒人護航',pg.evaluate(WEASEL,[1,True])[0])
+    for k in ['',*'steer level roll gates power low bomb flare run'.split()] if on('school') else ():print('教學關',k or '全部做對',pg.evaluate(SCHOOL,k))
     b.close()

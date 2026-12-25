@@ -9,7 +9,7 @@ function padPick(){let l=[];try{l=[...(navigator.getGamepads?.()||[])].filter(g=
  return l.find(g=>g.index===PAD.i)||l.find(g=>g.mapping==='standard')||l[0]||null}
 function padShow(on,g){PAD.on=on;if(g)PAD.ps=/playstation|dualsense|dualshock|054c/i.test(g.id);if(!on)padRing();if(st==='home')menu()}
 const padName=(x,p)=>PAD.ps?p:x;
-const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕'),'kDrop'],[padName('B','○'),'kFlare'],[padName('RT','R2'),'kBoost'],[padName('LT','L2'),'kBrake'],[padName('Y','△'),'kView'],[padName('☰','Options'),'kPause']];
+const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕'),isW()?'kHarm':'kDrop'],[padName('B','○'),'kFlare'],[padName('RT','R2'),'kBoost'],[padName('LT','L2'),'kBrake'],[padName('Y','△'),'kView'],[padName('☰','Options'),'kPause']];
 // 目前在最上層的畫面，以及裡面看得到、可以選的東西
 function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),brief:$('lesson'),replay:$('mrep'),intro:$('intro')}[st]||null}
 const padItems=e=>[...e.querySelectorAll('button,.sl')].filter(b=>!b.disabled&&b.getClientRects().length);

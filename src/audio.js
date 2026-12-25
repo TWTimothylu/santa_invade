@@ -47,7 +47,7 @@ let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;tone
 let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;fizz(8,hornG);horn.connect(q);q.connect(hornG);hornG.connect(BUS.warn);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
 const mu={n:0,next:0};
-function music(){if(!ac||!save.vol.music||st==='pause'&&ac.currentTime>mixEnd)return;const q=60/178,now=ac.currentTime;if(mu.next<now)mu.next=now+.05;const hot=(isA()?got()>7:P.z<-LEVELS[lv].len+900)||missiles()>0;
+function music(){if(!ac||!save.vol.music||st==='pause'&&ac.currentTime>mixEnd)return;const q=60/178,now=ac.currentTime;if(mu.next<now)mu.next=now+.05;const hot=(isA()?got()>(isW()?3:7):P.z<-LEVELS[lv].len+900)||missiles()>0;
  while(mu.next<now+.25){const at=mu.next-now,bar=mu.n%32,bass=[43,43,41,41,39,39,38,38][(bar>>1)%8],hz=m=>440*Math.pow(2,(m-69)/12),t2=(n,b,d,v,y)=>tone(hz(n),at+b*q,d,v,y,musG);
   if(bar%4===0||1)[[70,0],[69,1],[70,1.5],[67,2]].forEach(([n,b])=>{t2(n,b,.22,.1,'triangle');if(bar>7)t2(n+12,b,.16,.05,'square');if(bar>15)t2(n+[-3,-2,-3,-4][b*2%4|0],b,.2,.05,'triangle')});
   for(let i=0;i<6;i++)t2(bass-(i%2?0:12),i/2,.15,hot?.13:.085,'sawtooth');

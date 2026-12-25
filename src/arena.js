@@ -13,8 +13,9 @@ function arenaAt(d,o){const L=NET.loop,n=L.length;let i=AR.i,b=1e18;for(let k=-3
  while(d>0){const a=L[i],c=L[(i+1)%n],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(d<l){const t=d/l,j=(i+1)%n;o.x=lerp(a[0],c[0],t);o.z=lerp(a[1],c[1],t);o.y=lerp(NET.y[i],NET.y[j],t);return o}d-=l;i=(i+1)%n}
  o.x=L[i][0];o.z=L[i][1];o.y=NET.y[i];return o}
 // 測試用的自動駕駛：前方看得到目標就直直飛過去，其餘時間沿著環狀航線
-function arenaAim(la,o){arenaHead(la,o);let u=-9;for(let t=.4;t<2.7;t+=.4){const x=P.x+V.x*t,z=P.z+V.z*t;u=Math.max(u,(ground(x,z)+30-P.y)/(sp*t))}o.y=Math.max(o.y,P.y+Math.min(u,.9)*Math.hypot(o.x-P.x,o.z-P.z));return o}
-function arenaHead(la,o){arenaAt(la,o);if(!bot)return o;const L=NET.loop,w=houses.find(h=>{if(h.hit)return false;for(let k=2;k<26;k++){const q=L[(AR.i+k)%L.length];if(Math.hypot(q[0]-h.x,q[1]-h.z)<120)return true}});if(!w)return o;const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz);if(d>1100||d<300||(dx*V.x+dz*V.z)/(d*Math.hypot(V.x,V.z))<.6||!sight(P.x,P.y-25,P.z,w.x,w.y+45,w.z))return o;const k=Math.min(1,la/d);o.x=P.x+dx*k;o.z=P.z+dz*k;o.y=Math.max(ground(o.x,o.z)+45,lerp(P.y,w.y+52,Math.min(1,k*1.6)));return o}
+function arenaAim(la,o){arenaHead(la,o);let u=-9;const far=isW()?5.2:2.7,up=isW()?90:30;for(let t=.4;t<far;t+=.4){const x=P.x+V.x*t,z=P.z+V.z*t;u=Math.max(u,(ground(x,z)+up-P.y)/(sp*t))}if(isW()&&bot&&u>.5){const k=la/(Math.hypot(V.x,V.z)||1);o.x=P.x+V.x*k;o.z=P.z+V.z*k}   // 前方有山就先直直拉高，不轉彎
+ o.y=Math.max(o.y,P.y+Math.min(u,.9)*Math.hypot(o.x-P.x,o.z-P.z));return o}
+function arenaHead(la,o){arenaAt(la,o);if(!bot)return o;if(isW())return weaselHead(la,o);const L=NET.loop,w=houses.find(h=>{if(h.hit)return false;for(let k=2;k<26;k++){const q=L[(AR.i+k)%L.length];if(Math.hypot(q[0]-h.x,q[1]-h.z)<120)return true}});if(!w)return o;const dx=w.x-P.x,dz=w.z-P.z,d=Math.hypot(dx,dz);if(d>1100||d<300||(dx*V.x+dz*V.z)/(d*Math.hypot(V.x,V.z))<.6||!sight(P.x,P.y-25,P.z,w.x,w.y+45,w.z))return o;const k=Math.min(1,la/d);o.x=P.x+dx*k;o.z=P.z+dz*k;o.y=Math.max(ground(o.x,o.z)+45,lerp(P.y,w.y+52,Math.min(1,k*1.6)));return o}
 /* ---------- 目標：離得近又在前方的優先，選定後不會一直跳 ---------- */
 function pickTgt(){let best=null,b=1e18;const vx=V.x,vz=V.z,v=Math.hypot(vx,vz)||1;for(const h of houses){if(h.hit)continue;const dx=h.x-P.x,dz=h.z-P.z,d=Math.hypot(dx,dz)||1,q=(d+150)*(1.7-(dx*vx+dz*vz)/(d*v))*(h===tgt?.75:1);if(q<b){b=q;best=h}}return best}
 /* ---------- SAM：有視線、在射程內、不是貼地飛，才追得到 ---------- */
@@ -29,15 +30,15 @@ function stepSites(dt){const n=got(),aw=awakeFor(n);if(aw>AR.awake){AR.awake=aw;
  const cap=n<5?1:n<9?2:3;if(AR.gap<=0&&missiles()<cap){const s=AR.s.filter(s=>s.vis&&s.track>1.9&&s.cd<=0).sort((a,b)=>b.track-a.track)[0];if(s){launch(s.p);s.cd=15;s.track=.6;AR.gap=Math.max(4,9-n*.45)}}}
 /* ---------- 飛彈：燒 BURN 秒後熄火，之後只剩慣性，阻力和急轉都會耗掉速度 ---------- */
 function flyRocket(r,dt){r.t+=dt;const hot=r.t<BURN;if(r.lure&&r.lure.t<=0)r.lure={p:r.p.clone().addScaledVector(r.v,3),v:new T.Vector3(),t:30};
- const tp=r.lure?r.lure.p:P,tv=r.lure?r.lure.v:V;A.copy(tp).sub(r.p);const d=A.length();X.copy(tv).sub(r.v);const vc=-X.dot(A)/Math.max(d,1);let g=0;
+ const at=r.lure||r.at,tp=at?at.p:P,tv=at?at.v:V;A.copy(tp).sub(r.p);const d=A.length();X.copy(tv).sub(r.v);const vc=-X.dot(A)/Math.max(d,1);let g=0;
  if(r.t>.35){Y3.copy(A).cross(X).divideScalar(d*d);X.copy(Y3).cross(A.normalize()).multiplyScalar(3.6*Math.max(vc,60));X.y+=G;const q=Math.min(1,(r.v.length()/300)**2)*22*G;if(X.length()>q)X.setLength(q);g=X.length();r.v.addScaledVector(X,dt)}
  r.v.y-=G*dt;const v=r.v.length(),dv=(hot?BOOST:0)-DRAGK*v*v-TURNK*g*g*Math.min(4,(300/Math.max(v,60))**2);r.v.multiplyScalar(Math.max(.05,1+dv*dt/v));r.p.addScaledVector(r.v,dt);
  r.d=d;r.hot=hot;r.out=!hot&&vc<0?(r.out||0)+dt:0;return d}
 function stepRockets(dt){for(const r of rockets){if(!r.on)continue;const d=flyRocket(r,dt);
   r.m.position.copy(r.p);r.m.lookAt(X.copy(r.p).sub(r.v));if(r.hot){for(let i=0;i<2;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*4,2,(Math.random()-.5)*4,i?'#fff0c0':'#ff8a3c',4.4,1.3,0)}else if(Math.random()<.35)puff(r.p.x,r.p.y,r.p.z,0,1,0,'#8a93a8',1.6,.7,0);
-  if(d<8&&!r.lure){AR.hits++;if(rocketHit(r))return;continue}
+  if(d<8&&!r.lure){if(r.at){santaHit(r);continue}AR.hits++;if(rocketHit(r))return;continue}
   const ran=!r.hot&&(r.out>.9||r.v.length()<130),wall=r.p.y<ground(r.p.x,r.p.z);
-  if(ran||wall||r.t>30||r.lure&&d<10){const near=r.p.distanceTo(P)<2500;rocketPop(r);AR.dodge++;if(ran&&!r.lure){AR.out++;if(near)radio('r_outrun',bi('rOut'))}}}}
+  if(ran||wall||r.t>30||r.lure&&d<10){const near=r.p.distanceTo(P)<2500;rocketPop(r);if(r.at)continue;AR.dodge++;if(ran&&!r.lure){AR.out++;if(near)radio('r_outrun',bi('rOut'))}}}}
 /* ---------- 送達：補燃料、補熱焰彈、修好雪橇 ---------- */
 function supply(){fuel=Math.min(1,fuel+.4);flares=Math.min(8,flares+2);hurt=0}
 function stepArena(dt){if(!boosting)fuel=Math.min(1,fuel+dt*.012);if(fuel>.3)said.bingo=0;
@@ -50,11 +51,12 @@ const arenaRows=q=>[[bi('sGifts'),`${q.n} / ${q.m}`,q.a+' / 72'],[bi('sBull'),q.
 /* ---------- 小地圖：機首朝上，山谷、未送的房子、醒著的 SAM、飛彈 ---------- */
 function scope(){const small=pw<480,r=small?36:ph<=480?52:74,cx=pw-pad[1]-12-r,cy=pad[0]+(small?60:68)+r,h=Math.atan2(V.x,-V.z),c=Math.cos(h),n=Math.sin(h),k=r/3000,at=(x,z)=>{x-=P.x;z-=P.z;return[(x*c+z*n)*k,(z*c-x*n)*k]};
  g2.save();g2.translate(cx,cy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.62)';g2.fill();g2.save();g2.clip();
- g2.beginPath();for(const l of NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
- AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
+ g2.beginPath();for(const l of isW()?NET.lines.slice(0,1):NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
+ if(isW())markRadars(at);else AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
  g2.restore();
  for(const b of houses)if(!b.hit){let[x,y]=at(b.x,b.z);const l=Math.hypot(x,y),q=l>r-3?(r-3)/l:1;x*=q;y*=q;g2.fillStyle='#ffd35c';g2.fillRect(x-3,y-3,6,6);if(b===tgt){g2.strokeStyle='#fff';g2.lineWidth=1.5;g2.strokeRect(x-5.5,y-5.5,11,11)}}
  for(const m of rockets)if(m.on){const[x,y]=at(m.p.x,m.p.z);g2.beginPath();g2.arc(x,y,3.4,0,7);g2.fillStyle=m.hot?'#ff9a3c':'#cfd6e6';g2.fill()}
+ if(isW())markSanta(at,r);
  g2.beginPath();g2.moveTo(0,-6);g2.lineTo(4,5);g2.lineTo(-4,5);g2.closePath();g2.fillStyle=GN;g2.fill();g2.beginPath();g2.arc(0,0,r,0,7);g2.strokeStyle=GN;g2.lineWidth=1.5;g2.stroke();g2.restore()}
 /* ---------- 首頁的地圖 ---------- */
 function arenaChart(L,w,h){const k=Math.min(w-16,h-16)/8000,p=(x,z)=>[(w/2+x*k).toFixed(1),(h/2+(z+3500)*k).toFixed(1)],d=NET.lines.map(l=>l.map((q,i)=>(i?'L':'M')+p(...q).join(' ')).join('')).join('');

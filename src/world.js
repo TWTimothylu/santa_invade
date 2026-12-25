@@ -33,7 +33,7 @@ function build(){
  applyEnv();
  // where things stand, before the ground is shaped around them
  const at=(z,a)=>{const g=pathA(z);return[pathX(z)+a*Math.cos(g),z+a*Math.sin(g)]};
- if(L.arena)HOMES.map(([n,u],i)=>{const[x,z]=NET.lines[n][u],l=NET.segs.reduce((b,s)=>Math.hypot(s[0]-x,s[1]-z)<Math.hypot(b[0]-x,b[1]-z)?s:b);return{x,z,y:peaks(x,z)+1,a:i%2?1:-1,d:0,big:false,s:1.2,hit:0,miss:null,tried:0,ang:Math.atan2(l[2],-l[3])}}).forEach(h=>{houses.push(h);PADS.push({x:h.x,y:h.y,z:h.z,r:34})});
+ if(L.arena)mapOf().HOMES.map(([n,u],i)=>{const[x,z]=NET.lines[n][u],l=NET.segs.reduce((b,s)=>Math.hypot(s[0]-x,s[1]-z)<Math.hypot(b[0]-x,b[1]-z)?s:b);return{x,z,y:peaks(x,z)+1,a:i%2?1:-1,d:0,big:false,s:1.2,hit:0,miss:null,tried:0,ang:Math.atan2(l[2],-l[3])}}).forEach(h=>{houses.push(h);PADS.push({x:h.x,y:h.y,z:h.z,r:34})});
  else L.houses.concat([[L.len+TGT,0]]).forEach(([d,a],i,A)=>{const[x,z]=at(-d,a),big=i===A.length-1,y=floorY(z)+(L.sea!=null&&!big?3:1.5);PADS.push({x,y,z,r:big?46:24});houses.push({x,y,z,a,d,big,s:big?1.5:1,hit:0,miss:null,tried:0,ang:pathA(z)})});
  // terrain grid that follows the canyon
  const dz=L.arena?22:12,u=[0];let s=L.arena?22:7;if(L.arena)while(u.length<=200)u.push(u.length*s);else while(u[u.length-1]<900){if(u[u.length-1]>185)s*=1.11;u.push(u[u.length-1]+s)}const U=u.slice(1).reverse().map(v=>-v).concat(u),nc=U.length,nr=Math.floor((BACK+L.len+AHEAD-20)/dz),N=nr*nc,H=new Float32Array(N),XX=new Float32Array(N),nor=new Float32Array(N*3),col=new Float32Array(N*3),mix=new Float32Array(N*4);
@@ -103,14 +103,14 @@ function build(){
  if(L.arena)NET.lines.forEach(l=>{for(let i=0;i<l.length-1;i++)for(const k of[0,.5])for(const o of[-1,1]){const dx=l[i+1][0]-l[i][0],dz=l[i+1][1]-l[i][1],e=Math.hypot(dx,dz)||1,x=l[i][0]+dx*k-dz/e*o*85,z=l[i][1]+dz*k+dx/e*o*85;lit.push([x,ground(x,z)+2.2,z,i%4?'#ffb65a':'#ff5a40',3.6])}});
  else for(let d=-300;d<L.len+500;d+=55)for(const s of[-1,1]){const[x,z]=at(-d,s*halfW(-d)*.86),y=surf(x,z);lit.push([x,y+2.2,z,d%220?'#ffb65a':'#ff5a40',3.4])}
  // snowmen with rocket tubes stand on the rims and around the basin
- if(L.arena)for(const[a,b]of SAMS){ // 在附近挑能看到最多山谷的高處
+ if(L.arena)for(const[a,b]of mapOf().SAMS){ // 在附近挑能看到最多山谷的高處
   const O=[];for(const l of NET.lines)for(const[x,z]of l)if(Math.hypot(x-a,z+3500+b)<2000)O.push([x,ground(x,z)+55,z]);let m=null,top=-1;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=a+i*110,z=-3500-b+j*110,y=ground(x,z);if(y<190||netD(x,z)<170)continue;const n=O.reduce((n,q)=>n+(sight(x,y+24,z,...q)?1:0),0)+y*.004;if(n>top){top=n;m=[x,y,z]}}sites.push(m||[a,ground(a,-3500-b),-3500-b])}
  else if(!L.dark)for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
  if(!L.arena&&!L.dark)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
- {const m=own(new T.InstancedMesh(SNOWMAN.clone(),matte,sites.length));sites.forEach((p,i)=>{m.setMatrixAt(i,M.compose(V3(p[0],p[1]-1,p[2]),Q.setFromEuler(E.set(0,Math.atan2(pathX(p[2])-p[0],60),0)),V3(1.5,1.5,1.5)));lit.push([p[0],p[1]+25,p[2],'#ff2a2a',8])});m.computeBoundingSphere()}
+ if(L.sead)layRadars(own);else{const m=own(new T.InstancedMesh(SNOWMAN.clone(),matte,sites.length));sites.forEach((p,i)=>{m.setMatrixAt(i,M.compose(V3(p[0],p[1]-1,p[2]),Q.setFromEuler(E.set(0,Math.atan2(pathX(p[2])-p[0],60),0)),V3(1.5,1.5,1.5)));lit.push([p[0],p[1]+25,p[2],'#ff2a2a',8])});m.computeBoundingSphere()}
  own(lamps(lit));
  for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,L.dark?85:50]);
- guides.sort((a,b)=>b[0]-a[0]);if(L.arena)arenaRoute()}
+ guides.sort((a,b)=>b[0]-a[0]);if(L.arena)arenaRoute();if(L.sead)santaRoute()}
 // where a safe line through the canyon runs: sideways offset and height at z
 function guide(z,o={}){const G2=guides;let i=0;while(i<G2.length-1&&G2[i+1][0]>z)i++;const a=G2[i],b=G2[Math.min(i+1,G2.length-1)],t=a===b?0:sm(a[0],b[0],z);
  const s=-z-LEVELS[lv].len;o.a=lerp(a[1],b[1],t);const f=Math.max(floorY(z),floorY(z-130),s>TGT-100?floorY(z-330):0);o.y=f+lerp(a[2],b[2],t)+(s>-500&&s<250?6:0);o.x=pathX(z)+o.a*Math.cos(pathA(z));o.z=z+o.a*Math.sin(pathA(z));return o}
