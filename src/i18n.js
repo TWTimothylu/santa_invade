@@ -2,6 +2,8 @@
    每一條是 [英文, 繁中, 日文]，要帶數字的寫成函式。新增文字時三種都要寫。
    bi(key)：雙語 HTML。pl(key)：雙語純文字。en(key)：只有英文（給 aria-label 用）。
    HTML 裡用 data-t="key" 填內容、data-a="key" 填 aria-label，由 paintText() 套用。 */
+// 相對機首的八方位，從正前方順時針
+const DIR8=[['ahead','front right','right','behind right','behind','behind left','left','front left'],['正前方','右前方','右側','右後方','正後方','左後方','左側','左前方'],['正面','右前方','右側','右後方','後方','左後方','左側','左前方']];
 const TXT={
  title:['SANTA STRIKE','聖誕老人低空突防','サンタ低空突破'],
  m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],m3:['Frostfang Survival','霜牙生存戰','霜牙サバイバル'],m5:['Flight School','飛行教學','飛行訓練'],b5:['Ten short lessons: steering, both control modes, throttle, aiming gifts, and beating missiles.','十堂短課：操縱、兩種操控方式、油門、瞄準投放、反制飛彈。','短いレッスン10回：操縦、2つのモード、出力、投下、ミサイル回避。'],
@@ -82,11 +84,11 @@ const TXT={
  rClimb:['Climb, climb! Get out of there!','塔台：快拉起來，離開那裡！','管制：上昇しろ、離脱だ！'],rLate:['Drop point passed. Climb, climb!','塔台：錯過投放點了，拉起脫離！','管制：投下点を通過。上昇して離脱！'],
  rSurv:['Twelve houses, any order. Stay behind the ridges and keep moving.','塔台：十二間房子，順序不限。躲在山稜後面，別停下來。','管制：家は十二軒、順番は自由。尾根に隠れ、動き続けろ。'],
  rWeasel:['Hornet One, radars are hot ahead. Keep them off Santa.','塔台：大黃蜂一號，前方雷達已開機，別讓他們碰到聖誕老人。','管制：ホーネット・ワン、前方のレーダーが作動中。サンタを守れ。'],
- rSpike:['Santa is spiked! Put a HARM on that radar.','塔台：聖誕老人被雷達鎖定！快對那座雷達發射 HARM。','管制：サンタがロックされた！あのレーダーに HARM を撃て。'],
- rSantaSam:['Missile launch on Santa! Shut that radar down!','塔台：飛彈射向聖誕老人！快逼那座雷達關機！','管制：サンタにミサイル発射！レーダーを止めろ！'],
- rMagnum:['Magnum!','Magnum！反輻射飛彈發射','マグナム！HARM 発射'],
- rQuiet:[s=>`Radar is off the air for ${s} s.`,s=>`塔台：雷達關機了，壓制 ${s} 秒。`,s=>`管制：レーダー停波、${s} 秒間沈黙。`],
- rKill:[(n,m)=>`Good kill! Radar destroyed. ${n}/${m}`,(n,m)=>`塔台：命中，雷達已摧毀！${n}/${m}`,(n,m)=>`管制：命中、レーダー破壊！${n}/${m}`],
+ rSpike:[(n,d)=>`Santa is spiked! Radar ${n}, ${DIR8[0][d]}.`,(n,d)=>`塔台：${n} 號雷達鎖定聖誕老人，${DIR8[1][d]}！`,(n,d)=>`管制：レーダー${n}がサンタをロック、${DIR8[2][d]}！`],
+ rSantaSam:[(n,d)=>`Missile launch on Santa! Radar ${n}, ${DIR8[0][d]}!`,(n,d)=>`塔台：${n} 號飛彈射向聖誕老人，${DIR8[1][d]}！快逼它關機！`,(n,d)=>`管制：${n}番がサンタに発射、${DIR8[2][d]}！停波させろ！`],
+ rMagnum:['You: Magnum!','你：Magnum！反輻射飛彈發射','あなた：マグナム！HARM 発射'],
+ rQuiet:[(n,s)=>`Radar ${n} is off the air for ${s} s.`,(n,s)=>`塔台：${n} 號雷達關機了，壓制 ${s} 秒。`,(n,s)=>`管制：レーダー${n}停波、${s} 秒間沈黙。`],
+ rKill:[(i,n,m)=>`Good kill! Radar ${i} destroyed. ${n}/${m}`,(i,n,m)=>`塔台：命中，${i} 號雷達已摧毀！${n}/${m}`,(i,n,m)=>`管制：命中、レーダー${i}破壊！${n}/${m}`],
  rSantaHit:[n=>`Santa is hit! He can take ${n===1?'one':n} more.`.replace('take one more','take no more hits'),n=>n===1?'塔台：聖誕老人中彈！再中一枚就會墜落！':`塔台：聖誕老人中彈！還能承受 ${n-1} 枚。`,n=>n===1?'管制：サンタ被弾！次は墜落する！':`管制：サンタ被弾！あと ${n-1} 発まで。`],
  rSantaLost:['Santa is down! Santa is down!','塔台：聖誕老人被擊落了！','管制：サンタが墜落！'],
  rSantaGift:[(n,m)=>`Gift delivered ${n}/${m}. HARMs reloaded, fuel and repairs.`,(n,m)=>`聖誕老人送達 ${n}/${m}！HARM 補滿，燃料補充、機體修復。`,(n,m)=>`配達 ${n}/${m}！HARM 満載、燃料補給、修理完了。`],

@@ -115,7 +115,8 @@ const OPENING=reelOf(SHOTS,SUBS,CARDS,'subs','cards',{end:END}),FINALE=reelOf(EN
 const fonts=()=>Promise.race([Promise.all(['700 40px "Saira Condensed"','40px "Patrick Hand"'].map(f=>document.fonts.load(f,'AaMi25')).concat(O.lang==='zh'?document.fonts.load('700 40px "Noto Sans TC"',TR.zh.subs.concat(TR.zh.cards,TR.zh.esubs,TR.zh.ecards,TR.zh.load).join('')):[])).catch(()=>{}),wait(2500)]);
 // build every set ahead of time and draw each once very small, so nothing stutters during the film
 let warming=null;
-function warm(){return warming||=(async()=>{await fonts();R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;if(lv!==0){lv=0;build()}
+function warm(){return warming||=(async()=>{await fonts();if(!O.gate&&$('splash').hidden){warming=null;return}   // 等字型時玩家已經略過開場：不要動到他選的關卡
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;if(lv!==0){lv=0;build()}
  for(let i=0;i<reel.shots.length;i++){if(!O.gate&&$('splash').hidden){strike_sets();warming=null;return}const q=seed;seed=77+(i+1)*13;cur={G:G=new T.Group()};G.visible=false;S.add(G);cur.up=reel.shots[i][1]();O.sets[i]=cur;seed=q;const a=cam.aspect;shoot(i,.5,true);cam.aspect=a;cam.updateProjectionMatrix();draw(0);await wait(st==='home'||O.gate?24:0)}
  if(!reel.fin&&!O.buf&&ac)await sound();O.ready=true})()}
 async function sound(){try{const r=await fetch('intro.mp3');if(!r.ok)throw 0;O.buf=await new Promise(async(y,n)=>ac.decodeAudioData(await r.arrayBuffer(),y,n))}catch(e){O.buf=null}}

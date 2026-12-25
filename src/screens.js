@@ -49,12 +49,13 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):isT()?'TRAIN':isW()?'SANTA '+'♥'.repeat(Math.max(0,SA.hp)):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:isT()?`${SC.n+1}/${LESSONS.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
  if(isA())scope();
+ if(isW()){const sm=ph<=480,z=sm?12:14,w=z*.62*24;threatList(Math.max(pad[3]+8,xl-(sm?44:58)-w),sm?pad[0]+112:cy-H+4,z,sm?2:3)}
  // bank scale
  {const r=hh*.95,y=cy+hh*.12,q=(a,d)=>[cx+Math.sin(a)*(r+d),y+Math.cos(a)*(r+d)];if(!ccOn){for(const d of[-60,-45,-30,-20,-10,0,10,20,30,45,60])ln(...q(d*D2,0),...q(d*D2,d%30?5:10));const b=clamp(-phi,-1.15,1.15),t=q(b,-2),u=q(b-.04,-12),v=q(b+.04,-12);pth(c=>{c.moveTo(...t);c.lineTo(...u);c.lineTo(...v);c.closePath()})}}
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[inDark()&&headroom()<TOPW?'':warn]||(inDark()&&headroom()<TOPW?'CEILING':chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':isW()&&weaselCue()?weaselCue():expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[inDark()&&headroom()<TOPW?'':warn]||(inDark()&&headroom()<TOPW?'CEILING':chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
 
 /* ---------- 雷達警告器（仿 F-16 的 RWR） ----------
@@ -71,7 +72,7 @@ function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az)
  g2.save();g2.translate(ox,oy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.5)';g2.fill();
  pth(g=>{g.moveTo(r,0);g.arc(0,0,r,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?4:8;g.moveTo(Math.cos(a)*r,Math.sin(a)*r);g.lineTo(Math.cos(a)*(r-l),Math.sin(a)*(r-l))}g.moveTo(-5,0);g.lineTo(5,0);g.moveTo(0,-6);g.lineTo(0,5)},1.4);
  g2.setLineDash([2,5]);g2.beginPath();g2.arc(0,0,r*.5,0,7);g2.strokeStyle=GN;g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
- emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx('6',x,y+1,small?12:14,'center');
+ emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx(isW()?sites.indexOf(p)+1:'6',x,y+1,small?12:14,'center');
   if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
   if(t===9&&blink)circ(x,y,q)});
  for(const m of rockets){if(!m.on||m.lure||m.at)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);

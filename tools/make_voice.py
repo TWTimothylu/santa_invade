@@ -34,6 +34,7 @@ RADIO = {"r_go": ("Santa One, you are cleared into the canyon. Stay low, stay fa
          "w_home": ("Santa is clear. Merry Christmas, Hornet One.", 1.1)}
 
 
+PILOT = {"w_mag": "am_fenrir"}   # 玩家自己喊的台詞：換聲線、頻寬較寬，和塔台（am_michael）分得開
 TEMPO = 1.3   # 座艙警告全部加速的倍率，音高不變；塔台不套用
 CH = 1.05   # Chaff 的 ch 語速，越慢氣音越長
 
@@ -174,8 +175,8 @@ def main(args):
             x = np.concatenate([x] + [np.zeros(int(RATE * (0.07 if n == "pullup" else 0.2) / TEMPO)), x] * (times - 1))
         else:
             text, speed = RADIO[n]
-            a, sr = k.create(text, voice="am_michael", speed=speed, lang="en-us")
-            x = level(squeeze(band(trim(a), 480, 2900), 4), -14.8)
+            a, sr = k.create(text, voice=PILOT.get(n, "am_michael"), speed=speed, lang="en-us")
+            x = level(squeeze(band(trim(a), *((250, 4200) if n in PILOT else (480, 2900))), 4), -14.8)
         assert sr == RATE
         sf.write(OUT / f"{n}.mp3", x, RATE, format="MP3", subtype="MPEG_LAYER_III", bitrate_mode="CONSTANT", compression_level=0.75)
         print(f"{n:9s}{len(x) / RATE:.2f}s {(OUT / f'{n}.mp3').stat().st_size}B")
