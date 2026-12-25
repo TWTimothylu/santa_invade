@@ -129,6 +129,13 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #try{text-align:center;font-size:16px;line-height:1.1}
 #dot{position:relative;width:124px;height:124px;margin:0 auto 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/100% 1px no-repeat;touch-action:none;cursor:grab}
 #dot i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--hud)}
+#crv{display:block;width:124px;height:124px;margin:0 auto 4px;fill:none;stroke-width:3}#crv .g{stroke:rgba(255,255,255,.3);stroke-width:1}
+#p-cr{stroke:var(--hud)}#p-cp{stroke:#ffc24d;stroke-dasharray:7 4}#d-cr{fill:var(--hud)}#d-cp{fill:#ffc24d}
+#l-cr,#l-cp{padding-left:7px;border-left:3px solid var(--hud)}#l-cp{border-color:#ffc24d}
+#try span{display:block}#dot{margin-top:12px}
+.short #axes{gap:0}.short .ax{font-size:16px}.short .sl{height:34px}.short .sl::before,.short .sl i{top:14px}.short .sl u{top:4px}
+.short #crv,.short #dot{width:80px;height:80px}.short #dot{margin-top:6px}.short #try{font-size:13px}
+.short #mrep .sl{height:44px}.short #mrep .sl::before,.short #mrep .sl i{top:19px}.short #mrep .sl u{top:9px}
 .short #set{gap:8px}.short #set h2{font-size:24px}.short #set h2 x-s{font-size:12px}
 #rep{position:absolute;border:2px solid #fff;border-radius:6px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 #rep span{position:absolute;left:0;right:0;bottom:0;padding:2px 8px;background:rgba(8,12,26,.72);font-size:13px;white-space:nowrap;overflow:hidden}
@@ -222,7 +229,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 <div id="set" class="layer" hidden>
   <button class="full" hidden></button>
   <h2 data-t="setTitle"></h2>
-  <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
+  <div id="cols"><div id="axes"></div><div id="try"><svg id="crv" viewBox="-4 -4 108 108" aria-hidden="true"><path class="g" d="M0 0V100H100M0 100L100 0"/><path id="p-cr"/><path id="p-cp"/><circle id="d-cr" r="4" cy="100"/><circle id="d-cp" r="4" cy="100"/></svg><span data-t="crvTip"></span><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
   <div class="row"><button id="inv"></button><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
 </div>
 

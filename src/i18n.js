@@ -31,6 +31,7 @@ const TXT={
  scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
  flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],mil:['MIL','軍用推力','ミリタリー'],ab:['A/B','後燃器','点火'],rGate:['MIL power. Push harder for A/B.','軍用推力。再用力推，跨過卡點進 A/B。','ミリタリー推力。さらに押し込むと A/B。'],throttle:['Throttle','油門','スロットル'],
  setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],
+ cr:['Curve: turn','曲線左右','カーブ・左右'],cp:['Curve: pitch','曲線俯仰','カーブ・上下'],crvTip:['Higher %: softer centre','數值越高，中間越柔和','大きいほど中央がゆるやか'],
  tryIt:['Try it: tilt or drag','試試看：傾斜或拖曳','試す：傾ける・ドラッグ'],invOn:['Invert pitch: on','俯仰反轉：開','上下反転：オン'],invOff:['Invert pitch: off','俯仰反轉：關','上下反転：オフ'],reset:['Reset','恢復預設','初期値に戻す'],done:['Done','完成','完了'],
  playPause:['Play or pause','播放或暫停','再生・一時停止'],progress:['Replay position','重播進度','再生位置'],speed:['Playback speed','播放速度','再生速度'],close:['Close','關閉','閉じる'],
  cAuto:['Auto','自動運鏡','自動'],cChase:['Chase','追尾','追尾'],cRoad:['Trackside','路邊','沿道'],cCock:['Cockpit','座艙','操縦席'],

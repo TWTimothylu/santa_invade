@@ -13,18 +13,20 @@ const inp={x:0,y:0},key={};let gyro=false,zero=null,last=null,drag=null,padBtn={
 function onTilt(e){if(!save.tilt||e.beta==null||e.gamma==null)return;const b=e.beta*D2,g=e.gamma*D2,a=(((screen.orientation?.angle??window.orientation)||0)+(side?90:0))*D2;
  const ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(g),sx=ux*Math.cos(a)-uy*Math.sin(a),sy=ux*Math.sin(a)+uy*Math.cos(a);
  last={roll:Math.asin(clamp(-sx,-1,1))/D2,pitch:Math.atan2(uz,sy)/D2,a};gyro=true}
-const curve=(v,dead,full)=>{const s=Math.sign(v),m=clamp((Math.abs(v)-dead)/(full-dead),0,1);return s*(m*.6+m*m*.4)};
+// 反應曲線：c 為 0 是直線，越大中間越柔和；推到底永遠是 1。c 由靈敏度畫面設定（save.sens.cr、cp）
+const soft=(m,c)=>m*(1-c)+m*m*c;
+const curve=(v,dead,full,c)=>Math.sign(v)*soft(clamp((Math.abs(v)-dead)/(full-dead),0,1),c);
 let ky={x:0,y:0};
 // Sensitivity never takes away full deflection. Tilt: it changes how far you lean for full stick.
 // Stick and pad: it bends the response around the centre. Keys: it changes how fast they build up.
 const bend=(v,s)=>Math.sign(v)*Math.pow(Math.abs(v),1/s);
 function readInput(dt){let x=0,y=0;const N=save.sens;
- if(gyro&&last){if(!zero||zero.a!==last.a)zero={...last};let p=last.pitch-zero.pitch;if(p>180)p-=360;if(p<-180)p+=360;x=curve(last.roll-clamp(zero.roll,-12,12),1.5,1.5+30.5/N.tr);y=curve(-p,1.5,1.5+22.5/N.tp)}
- if(drag){x=bend(curve(drag.dx,3,JR),N.sr);y=bend(curve(drag.dy,3,JR),N.sp)}
+ if(gyro&&last){if(!zero||zero.a!==last.a)zero={...last};let p=last.pitch-zero.pitch;if(p>180)p-=360;if(p<-180)p+=360;x=curve(last.roll-clamp(zero.roll,-12,12),1.5,1.5+30.5/N.tr,N.cr);y=curve(-p,1.5,1.5+22.5/N.tp,N.cp)}
+ if(drag){x=bend(curve(drag.dx,3,JR,N.cr),N.sr);y=bend(curve(drag.dy,3,JR,N.cp),N.sp)}
  // keys build up like a real stick instead of jumping to full deflection
  const kx=(key.ArrowRight||key.d?1:0)-(key.ArrowLeft||key.a?1:0),k2=(key.ArrowDown?1:0)-(key.ArrowUp?1:0);
  ky.x+=(kx-ky.x)*ease(kx?3.6*N.sr:8,dt);ky.y+=(k2-ky.y)*ease(k2?3.2*N.sp:8,dt);x+=ky.x;y+=ky.y;
- const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);key.ty=Math.abs(gp.axes[3]||0)>.2?gp.axes[3]:0}
+ const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1,N.cr),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1,N.cp),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);key.ty=Math.abs(gp.axes[3]||0)>.2?gp.axes[3]:0}
  if(save.inv)y=-y;inp.x=clamp(x,-1,1);inp.y=clamp(y,-1,1);
  if(!auto&&!bot)stepThr(dt);inp.b=!!(key.b||key.gb)||thr<.03}
 /* 油門是一支桿：thr 0–1 是慢車到軍用推力（MIL），1–THR_TOP 是後燃器（A/B）。

@@ -136,6 +136,13 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #try{text-align:center;font-size:16px;line-height:1.1}
 #dot{position:relative;width:124px;height:124px;margin:0 auto 6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25)) center/100% 1px no-repeat;touch-action:none;cursor:grab}
 #dot i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--hud)}
+#crv{display:block;width:124px;height:124px;margin:0 auto 4px;fill:none;stroke-width:3}#crv .g{stroke:rgba(255,255,255,.3);stroke-width:1}
+#p-cr{stroke:var(--hud)}#p-cp{stroke:#ffc24d;stroke-dasharray:7 4}#d-cr{fill:var(--hud)}#d-cp{fill:#ffc24d}
+#l-cr,#l-cp{padding-left:7px;border-left:3px solid var(--hud)}#l-cp{border-color:#ffc24d}
+#try span{display:block}#dot{margin-top:12px}
+.short #axes{gap:0}.short .ax{font-size:16px}.short .sl{height:34px}.short .sl::before,.short .sl i{top:14px}.short .sl u{top:4px}
+.short #crv,.short #dot{width:80px;height:80px}.short #dot{margin-top:6px}.short #try{font-size:13px}
+.short #mrep .sl{height:44px}.short #mrep .sl::before,.short #mrep .sl i{top:19px}.short #mrep .sl u{top:9px}
 .short #set{gap:8px}.short #set h2{font-size:24px}.short #set h2 x-s{font-size:12px}
 #rep{position:absolute;border:2px solid #fff;border-radius:6px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 #rep span{position:absolute;left:0;right:0;bottom:0;padding:2px 8px;background:rgba(8,12,26,.72);font-size:13px;white-space:nowrap;overflow:hidden}
@@ -229,7 +236,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 <div id="set" class="layer" hidden>
   <button class="full" hidden></button>
   <h2 data-t="setTitle"></h2>
-  <div id="cols"><div id="axes"></div><div id="try"><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
+  <div id="cols"><div id="axes"></div><div id="try"><svg id="crv" viewBox="-4 -4 108 108" aria-hidden="true"><path class="g" d="M0 0V100H100M0 100L100 0"/><path id="p-cr"/><path id="p-cp"/><circle id="d-cr" r="4" cy="100"/><circle id="d-cp" r="4" cy="100"/></svg><span data-t="crvTip"></span><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
   <div class="row"><button id="inv"></button><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
 </div>
 
@@ -291,6 +298,7 @@ const TXT={
  scene:['Santa’s sleigh flying low through a canyon'],view:['Change view','切換視角','視点切替'],pause:['Pause','暫停','一時停止'],stick:['Flight stick','飛行搖桿','操縦スティック'],
  flare:['FLARE','星星誘餌','星フレア'],drop:['DROP','投禮物','投下'],thr:['THR','油門','出力'],mil:['MIL','軍用推力','ミリタリー'],ab:['A/B','後燃器','点火'],rGate:['MIL power. Push harder for A/B.','軍用推力。再用力推，跨過卡點進 A/B。','ミリタリー推力。さらに押し込むと A/B。'],throttle:['Throttle','油門','スロットル'],
  setTitle:['Control sensitivity','操控靈敏度','操作感度'],tr:['Tilt: turn','傾斜左右','傾き・左右'],tp:['Tilt: pitch','傾斜俯仰','傾き・上下'],sr:['Stick: turn','搖桿鍵盤左右','スティック・左右'],sp:['Stick: pitch','搖桿鍵盤俯仰','スティック・上下'],
+ cr:['Curve: turn','曲線左右','カーブ・左右'],cp:['Curve: pitch','曲線俯仰','カーブ・上下'],crvTip:['Higher %: softer centre','數值越高，中間越柔和','大きいほど中央がゆるやか'],
  tryIt:['Try it: tilt or drag','試試看：傾斜或拖曳','試す：傾ける・ドラッグ'],invOn:['Invert pitch: on','俯仰反轉：開','上下反転：オン'],invOff:['Invert pitch: off','俯仰反轉：關','上下反転：オフ'],reset:['Reset','恢復預設','初期値に戻す'],done:['Done','完成','完了'],
  playPause:['Play or pause','播放或暫停','再生・一時停止'],progress:['Replay position','重播進度','再生位置'],speed:['Playback speed','播放速度','再生速度'],close:['Close','關閉','閉じる'],
  cAuto:['Auto','自動運鏡','自動'],cChase:['Chase','追尾','追尾'],cRoad:['Trackside','路邊','沿道'],cCock:['Cockpit','座艙','操縦席'],
@@ -386,7 +394,7 @@ const LEVELS=[
   turns:[[4600,0]],houses:[],obs:[],
   sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
 const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
-let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);
@@ -827,18 +835,20 @@ const inp={x:0,y:0},key={};let gyro=false,zero=null,last=null,drag=null,padBtn={
 function onTilt(e){if(!save.tilt||e.beta==null||e.gamma==null)return;const b=e.beta*D2,g=e.gamma*D2,a=(((screen.orientation?.angle??window.orientation)||0)+(side?90:0))*D2;
  const ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(g),sx=ux*Math.cos(a)-uy*Math.sin(a),sy=ux*Math.sin(a)+uy*Math.cos(a);
  last={roll:Math.asin(clamp(-sx,-1,1))/D2,pitch:Math.atan2(uz,sy)/D2,a};gyro=true}
-const curve=(v,dead,full)=>{const s=Math.sign(v),m=clamp((Math.abs(v)-dead)/(full-dead),0,1);return s*(m*.6+m*m*.4)};
+// 反應曲線：c 為 0 是直線，越大中間越柔和；推到底永遠是 1。c 由靈敏度畫面設定（save.sens.cr、cp）
+const soft=(m,c)=>m*(1-c)+m*m*c;
+const curve=(v,dead,full,c)=>Math.sign(v)*soft(clamp((Math.abs(v)-dead)/(full-dead),0,1),c);
 let ky={x:0,y:0};
 // Sensitivity never takes away full deflection. Tilt: it changes how far you lean for full stick.
 // Stick and pad: it bends the response around the centre. Keys: it changes how fast they build up.
 const bend=(v,s)=>Math.sign(v)*Math.pow(Math.abs(v),1/s);
 function readInput(dt){let x=0,y=0;const N=save.sens;
- if(gyro&&last){if(!zero||zero.a!==last.a)zero={...last};let p=last.pitch-zero.pitch;if(p>180)p-=360;if(p<-180)p+=360;x=curve(last.roll-clamp(zero.roll,-12,12),1.5,1.5+30.5/N.tr);y=curve(-p,1.5,1.5+22.5/N.tp)}
- if(drag){x=bend(curve(drag.dx,3,JR),N.sr);y=bend(curve(drag.dy,3,JR),N.sp)}
+ if(gyro&&last){if(!zero||zero.a!==last.a)zero={...last};let p=last.pitch-zero.pitch;if(p>180)p-=360;if(p<-180)p+=360;x=curve(last.roll-clamp(zero.roll,-12,12),1.5,1.5+30.5/N.tr,N.cr);y=curve(-p,1.5,1.5+22.5/N.tp,N.cp)}
+ if(drag){x=bend(curve(drag.dx,3,JR,N.cr),N.sr);y=bend(curve(drag.dy,3,JR,N.cp),N.sp)}
  // keys build up like a real stick instead of jumping to full deflection
  const kx=(key.ArrowRight||key.d?1:0)-(key.ArrowLeft||key.a?1:0),k2=(key.ArrowDown?1:0)-(key.ArrowUp?1:0);
  ky.x+=(kx-ky.x)*ease(kx?3.6*N.sr:8,dt);ky.y+=(k2-ky.y)*ease(k2?3.2*N.sp:8,dt);x+=ky.x;y+=ky.y;
- const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);key.ty=Math.abs(gp.axes[3]||0)>.2?gp.axes[3]:0}
+ const gp=navigator.getGamepads?.()?.[0];if(gp){x+=bend(curve(gp.axes[0]||0,.1,1,N.cr),N.sr);y+=bend(curve(gp.axes[1]||0,.1,1,N.cp),N.sp);const B=i=>gp.buttons[i]?.pressed;for(const[i,f]of[[0,drop],[1,flare]]){if(B(i)&&!padBtn[i])f();padBtn[i]=B(i)}key.gp=B(5)||B(7);key.gb=B(4)||B(6);key.ty=Math.abs(gp.axes[3]||0)>.2?gp.axes[3]:0}
  if(save.inv)y=-y;inp.x=clamp(x,-1,1);inp.y=clamp(y,-1,1);
  if(!auto&&!bot)stepThr(dt);inp.b=!!(key.b||key.gb)||thr<.03}
 /* 油門是一支桿：thr 0–1 是慢車到軍用推力（MIL），1–THR_TOP 是後燃器（A/B）。
@@ -1280,19 +1290,22 @@ $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rc
  e.addEventListener('keydown',v=>{const d=v.key==='ArrowRight'?5:v.key==='ArrowLeft'?-5:0;if(d){v.preventDefault();v.stopPropagation();jump(film.at+d)}})}
 
 /* ---------- sensitivity ---------- */
-const AX=[['tr'],['tp'],['sr'],['sp']],SMIN=.5,SMAX=2.5;
-$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
+const AX=[['tr'],['tp'],['sr'],['sp'],['cr'],['cp']],SMIN=.5,SMAX=2.5,isC=k=>k[0]==='c';   // cr、cp 是反應曲線，0–100%
+$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="${isC(k)?0:50}" aria-valuemax="${isC(k)?100:250}"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
 // 100% sits in the middle of the track
 const toPos=s=>s<1?(s-SMIN)/(1-SMIN)/2:.5+(s-1)/(SMAX-1)/2,toSens=p=>p<.5?SMIN+p*2*(1-SMIN):1+(p-.5)*2*(SMAX-1);
-function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
-const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,SMIN,SMAX);drawSens()};
-for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;setSens(k,toSens(clamp((at2(v).x-a.x)/w,0,1)))};
+// 曲線圖：橫軸是推桿量，縱軸是輸出；圓點是目前的輸入
+function crvPath(c){let d='M0 100';for(let i=1;i<=20;i++)d+=`L${i*5} ${(100-soft(i/20,c)*100).toFixed(1)}`;return d}
+function crvDot(id,v,c){v=Math.min(1,Math.abs(v));let a=0,b=1;for(let i=0;i<12;i++){const m=(a+b)/2;soft(m,c)<v?a=m:b=m}$(id).setAttribute('cx',v?b*100:0);$(id).setAttribute('cy',100-v*100)}
+function drawSens(){for(const k of['cr','cp'])$('p-'+k).setAttribute('d',crvPath(save.sens[k]));for(const[k]of AX){const s=save.sens[k],p=(isC(k)?s:toPos(s))*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
+const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,isC(k)?0:SMIN,isC(k)?1:SMAX);drawSens()};
+for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;const p=clamp((at2(v).x-a.x)/w,0,1);setSens(k,isC(k)?p:toSens(p))};
  e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{on=null;keep()});
  e.addEventListener('keydown',v=>{const d=/Right|Up/.test(v.key)?1:/Left|Down/.test(v.key)?-1:0;if(d){v.preventDefault();v.stopPropagation();setSens(k,save.sens[k]+d*.05);keep()}})}
 const dot=$('dot');dot.addEventListener('pointerdown',e=>{const p=at2(e);drag={id:e.pointerId,dx:0,dy:0,ox:p.x,oy:p.y};dot.setPointerCapture?.(e.pointerId)});dot.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)push(e)});for(const n of['pointerup','pointercancel'])dot.addEventListener(n,()=>drag=null);
 const openSens=()=>{$(st==='pause'?'panel':'home').hidden=true;$('set').hidden=false;zero=null;drawSens()};$('sens').onclick=$('sens2').onclick=openSens;
-$('sdone').onclick=()=>{keep();drag=null;zero=null;$('set').hidden=true;$(st==='home'?'home':'panel').hidden=false};$('sreset').onclick=()=>{for(const[k]of AX)save.sens[k]=1;save.inv=false;keep();drawSens()};$('inv').onclick=()=>{save.inv=!save.inv;keep();drawSens()};
-function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);dot.firstElementChild.style.transform=`translate(${inp.x*52}px,${(save.inv?-1:1)*inp.y*52}px)`}
+$('sdone').onclick=()=>{keep();drag=null;zero=null;$('set').hidden=true;$(st==='home'?'home':'panel').hidden=false};$('sreset').onclick=()=>{for(const[k]of AX)save.sens[k]=isC(k)?.4:1;save.inv=false;keep();drawSens()};$('inv').onclick=()=>{save.inv=!save.inv;keep();drawSens()};
+function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);crvDot('d-cr',inp.x,save.sens.cr);crvDot('d-cp',inp.y,save.sens.cp);dot.firstElementChild.style.transform=`translate(${inp.x*(dot.clientWidth/2-10)}px,${(save.inv?-1:1)*inp.y*(dot.clientWidth/2-10)}px)`}
 
 let t0=0,stop=false,slow=0,dpr=Math.min(devicePixelRatio||1,2);
 function pace(dt){if(st==='pause'||dt<=0||dt>.09)return;slow=slow*.985+(dt>.024?1:0)*.015;if(slow>.6&&dpr>1){dpr=Math.max(1,dpr-.25);slow=0;R.setPixelRatio(dpr);resize()}}

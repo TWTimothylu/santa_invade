@@ -49,7 +49,7 @@ const LEVELS=[
   turns:[[4600,0]],houses:[],obs:[],
   sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
 const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
-let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1}};
+let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);

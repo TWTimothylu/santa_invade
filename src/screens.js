@@ -200,19 +200,22 @@ $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rc
  e.addEventListener('keydown',v=>{const d=v.key==='ArrowRight'?5:v.key==='ArrowLeft'?-5:0;if(d){v.preventDefault();v.stopPropagation();jump(film.at+d)}})}
 
 /* ---------- sensitivity ---------- */
-const AX=[['tr'],['tp'],['sr'],['sp']],SMIN=.5,SMAX=2.5;
-$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="50" aria-valuemax="250"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
+const AX=[['tr'],['tp'],['sr'],['sp'],['cr'],['cp']],SMIN=.5,SMAX=2.5,isC=k=>k[0]==='c';   // cr、cp 是反應曲線，0–100%
+$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="${isC(k)?0:50}" aria-valuemax="${isC(k)?100:250}"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
 // 100% sits in the middle of the track
 const toPos=s=>s<1?(s-SMIN)/(1-SMIN)/2:.5+(s-1)/(SMAX-1)/2,toSens=p=>p<.5?SMIN+p*2*(1-SMIN):1+(p-.5)*2*(SMAX-1);
-function drawSens(){for(const[k]of AX){const s=save.sens[k],p=toPos(s)*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
-const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,SMIN,SMAX);drawSens()};
-for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;setSens(k,toSens(clamp((at2(v).x-a.x)/w,0,1)))};
+// 曲線圖：橫軸是推桿量，縱軸是輸出；圓點是目前的輸入
+function crvPath(c){let d='M0 100';for(let i=1;i<=20;i++)d+=`L${i*5} ${(100-soft(i/20,c)*100).toFixed(1)}`;return d}
+function crvDot(id,v,c){v=Math.min(1,Math.abs(v));let a=0,b=1;for(let i=0;i<12;i++){const m=(a+b)/2;soft(m,c)<v?a=m:b=m}$(id).setAttribute('cx',v?b*100:0);$(id).setAttribute('cy',100-v*100)}
+function drawSens(){for(const k of['cr','cp'])$('p-'+k).setAttribute('d',crvPath(save.sens[k]));for(const[k]of AX){const s=save.sens[k],p=(isC(k)?s:toPos(s))*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
+const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,isC(k)?0:SMIN,isC(k)?1:SMAX);drawSens()};
+for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;const p=clamp((at2(v).x-a.x)/w,0,1);setSens(k,isC(k)?p:toSens(p))};
  e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{on=null;keep()});
  e.addEventListener('keydown',v=>{const d=/Right|Up/.test(v.key)?1:/Left|Down/.test(v.key)?-1:0;if(d){v.preventDefault();v.stopPropagation();setSens(k,save.sens[k]+d*.05);keep()}})}
 const dot=$('dot');dot.addEventListener('pointerdown',e=>{const p=at2(e);drag={id:e.pointerId,dx:0,dy:0,ox:p.x,oy:p.y};dot.setPointerCapture?.(e.pointerId)});dot.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)push(e)});for(const n of['pointerup','pointercancel'])dot.addEventListener(n,()=>drag=null);
 const openSens=()=>{$(st==='pause'?'panel':'home').hidden=true;$('set').hidden=false;zero=null;drawSens()};$('sens').onclick=$('sens2').onclick=openSens;
-$('sdone').onclick=()=>{keep();drag=null;zero=null;$('set').hidden=true;$(st==='home'?'home':'panel').hidden=false};$('sreset').onclick=()=>{for(const[k]of AX)save.sens[k]=1;save.inv=false;keep();drawSens()};$('inv').onclick=()=>{save.inv=!save.inv;keep();drawSens()};
-function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);dot.firstElementChild.style.transform=`translate(${inp.x*52}px,${(save.inv?-1:1)*inp.y*52}px)`}
+$('sdone').onclick=()=>{keep();drag=null;zero=null;$('set').hidden=true;$(st==='home'?'home':'panel').hidden=false};$('sreset').onclick=()=>{for(const[k]of AX)save.sens[k]=isC(k)?.4:1;save.inv=false;keep();drawSens()};$('inv').onclick=()=>{save.inv=!save.inv;keep();drawSens()};
+function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);crvDot('d-cr',inp.x,save.sens.cr);crvDot('d-cp',inp.y,save.sens.cp);dot.firstElementChild.style.transform=`translate(${inp.x*(dot.clientWidth/2-10)}px,${(save.inv?-1:1)*inp.y*(dot.clientWidth/2-10)}px)`}
 
 let t0=0,stop=false,slow=0,dpr=Math.min(devicePixelRatio||1,2);
 function pace(dt){if(st==='pause'||dt<=0||dt>.09)return;slow=slow*.985+(dt>.024?1:0)*.015;if(slow>.6&&dpr>1){dpr=Math.max(1,dpr-.25);slow=0;R.setPixelRatio(dpr);resize()}}
