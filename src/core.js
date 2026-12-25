@@ -47,7 +47,13 @@ const LEVELS=[
  // 生存關卡：arena 為 true，不走峽谷，地形由 layNet()、peaks() 產生，規則在 arena.js。par 是時間滿分的秒數
  {arena:true,par:330,len:4600,w:150,rim:300,wall:200,ridge:0,far:0,ceil:9999,mt:300,sams:0,wind:4,gust:1.2,snow:1,
   turns:[[4600,0]],houses:[],obs:[],
-  sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+  sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'},
+ // 潛行關卡：dark 為 true，規則和 lights 的寫法在 sneak.js。高度上限是山谷上緣，見 ceilY()
+ {dark:true,par:140,len:13700,w:37,rim:240,wall:58,ridge:25,far:300,mt:210,sams:0,wind:2,gust:.5,snow:.45,
+  turns:[[600,0],[600,36],[700,-26],[600,30],[500,30],[700,-34],[650,24],[650,-30],[450,-30],[700,32],[650,-28],[700,34],[500,34],[750,-30],[650,26],[650,-32],[600,20],[500,20],[700,-34],[650,26],[550,0],[650,0]],
+  houses:[],obs:[[4350,'arch',36,46],[8750,'arch',35,44]],
+  lights:[[1200,'swing',1,.6,0],[1900,'rim',1,.5,1],[2700,'twin',1,.6,0],[3700,'swing',-1,.65,2],[5150,'rim',-1,.65,2],[6150,'twin',1,.55,1],[6800,'swing',1,.7,4],[7700,'rim',1,.6,3],[9400,'swing',-1,.7,1],[10050,'twin',1,.7,3],[10650,'rim',-1,.6,5],[11150,'swing',1,.75,5],[11850,'twin',1,.6,2],[12500,'swing',-1,.75,3],[13150,'rim',-1,.7,1]],
+  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'}];
 const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
 let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}

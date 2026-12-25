@@ -7,7 +7,7 @@ three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒
 - `python build.py`：組出 `index.html`（GitHub Pages）。加 `--claude` 另外產生 `dist/index.html`（claude.ai artifact 版）。
 - `D:\Blender\blender.exe -b assets/models/strike.blend -P tools/export_models.py`：改過 `.blend` 後重新匯出模型，再跑 `build.py`。動畫的人物和場景在 `assets/models/film.blend`，用法相同。
 - `python -m http.server`：本機試玩。不要用 `file://` 開，`intro.mp3` 會載入失敗。
-- `python tests/autopilot.py`：自動駕駛飛三關和生存關卡並截圖。改了物理、地形或關卡後要跑。
+- `python tests/autopilot.py`：自動駕駛飛三關、生存關卡和潛行關卡並截圖。改了物理、地形或關卡後要跑。
 
 `index.html` 是產生的檔案，只改 `src/`，再重新 build。
 
@@ -33,6 +33,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | `src/flight.js` | 狀態、輸入、氣動模型、自動駕駛、投放與 CCIP、飛彈、GPWS、任務流程、`step()` |
 | `src/pad.js` | 手把：挑選裝置、飛行按鍵、選單焦點移動 `padFrame()` |
 | `src/arena.js` | 生存關卡：SAM 視線與發射、飛彈物理 `flyRocket()`、送達補給、計分、小地圖 `scope()`、首頁地圖 |
+| `src/sneak.js` | 潛行關卡：探照燈的模型與判定、高度上限、被發現 `spotted()`、計分 |
 | `src/screens.js` | F-16 HUD、`draw()`、投放小重播、任務重播、靈敏度、選單、主迴圈 |
 | `src/actors.js` | 動畫的角色與場景：`person()`（米亞、爸爸、精靈）、`bust()`（聖誕老人）、`arm()` 會彎的手臂與手勢、`room()`、`carrier()`，插在 `intro.js` 的 `@@ACTORS` 位置 |
 | `src/intro.js` | 58 秒開場動畫，插在 `screens.js` 的 `@@INTRO` 位置 |
@@ -52,6 +53,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 - **手把**：`padFrame()` 每格讀一次，取最近有動作的那支，不要直接用 `getGamepads()[0]`（常是空的）。選單用十字鍵移動焦點，新畫面要讓 `padLayer()` 認得；`.pf` 是焦點外框。震動用 `buzz(手機, 手把)` 或 `padKick(重, 輕, 秒)`，持續性的在 `padRumble()`。
 - **關卡**：`turns` 是 [路段長, 結束時的航向角]，房子前要留約 500 公尺直線才瞄得準；轉彎太急會超過可飛的 G。改完用 autopilot 確認。
 - **生存關卡**：`LEVELS[3]` 的 `arena:true`（判斷用 `isA()`），和前三關是不同規則，結局只看前 `STORY` 關。地形是 `core.js` 的 `peaks()`：`RING`、`SIDE` 是山谷中線，`HOMES` 房子、`SAMS` 防空位置（`build()` 會在附近挑視野最好的高處）、`TOUR` 只給自動駕駛用。場地中心在 z=-3500，邊長 8.8 公里。這一關沒有路線，不要用 `guide()`、`pathX()`、`L.len` 判斷進度。飛彈只在這關有真實的燃燒與慣性：`BURN` 燃燒秒數、`BOOST` 推力、`DRAGK` 阻力、`TURNK` 轉彎耗能；目前調成 150 m/s 會被追上，220 m/s 以上大多甩得掉。離地 100 呎（`HIDE`）以下、900 公尺外的 SAM 看不到。
+- **潛行關卡**：`LEVELS[4]` 的 `dark:true`（判斷用 `isS()`、還在峽谷裡用 `inDark()`），沿用峽谷地形。高度上限是當地谷緣的高度 `ceilY()`（使用者指定和山谷上緣一樣高），超過或碰到光束就立刻失敗，撞山也是，一律從頭飛、沒有檢查點；出了峽谷才解除。每盞燈只能掃山谷的一部分，一定要留永遠照不到的安全區（使用者指定），導引就放在安全區；兩側交錯的 `twin` 只能掃上半部，不可以蓋住谷底（使用者指定）。燈寫在 `lights`（種類見 `sneak.js` 開頭），要放在彎道之間的直線處，相位速度不要快過每秒 0.8 弧度，否則來不及閃。改完用 autopilot 的 `SNEAK` 確認。
 - **手機橫式**：直拿時整個 `#root` 用 CSS 轉 90 度（`side`）。畫面尺寸要用 `VW()`/`VH()`，指標座標要用 `at2(e)`，不要直接用 `innerWidth` 或 `clientX`。開場動畫是直式，播放時 `film_` 為 true，不轉。
 - **陀螺儀**：iOS 要由點擊觸發 `requestPermission()`；FB、IG、LINE 等內建瀏覽器通常拿不到，會跳提醒。
 - **警告音**：使用者要求和 F-16 一樣，只用 F-16 有的語音（Pull up、Altitude、Warning、Caution、Lock、Bingo、Chaff flare、Low、Out）和蜂鳴聲。不要加回民航 GPWS 語音，除非使用者要求。語音用 `tools/make_voice.py`（Kokoro，裝在 `tools/.venv`，模型檔不進 repo）產生，蜂鳴聲在 `RWR` 即時合成，靜電由 `fizz()` 在播放時疊上去（強度 `FIZZ`）；語音解碼後由 `wornTape()` 做成老錄音的質感（參數 `WORN`），音檔本身保持乾淨；不要擷取網路影片的錄音。雷達分三段：`expo` 超過 0.15 是搜尋、超過 `LOCK` 是鎖定、超過 1.7 發射飛彈。鎖定期間 `lockWatch()` 會持續重複 `track` 音（前三關和生存關卡共用）；HUD 在有飛彈追來時優先顯示 `BREAK`，但仍排在地形警告之後。來襲方向由仿 F-16 的圓形警告器 `rwrDraw()` 顯示（位置在 `rwrPos()`），飛彈進入視野時用 `foeBox()` 細框標出；一律用 HUD 的綠色細線，使用者不要紅光、大箭頭、方位文字和底色框。

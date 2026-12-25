@@ -6,7 +6,7 @@ const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
 function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi('rGo'))}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -81,7 +81,7 @@ const turb=(f,o)=>Math.sin(time*f+o)*.5+Math.sin(time*f*2.3+o*2)*.3+Math.sin(tim
 function airflow(){const L=LEVELS[lv],a=across(P.x,P.z),w=halfW(P.z),side=clamp(a/w,-1.4,1.4),h=clamp(ra/140,.25,1.2);W.set(L.wind*h+turb(1.1,1)*L.gust*1.6,side*Math.sign(L.wind)*Math.abs(L.wind)*.32*h+turb(1.7,2)*L.gust*1.2*sm(4,30,ra),turb(.8,5)*L.gust)}
 const ap={a:0,y:0};
 function autopilot(){const la=clamp(sp*1.55,150,330),g=isA()?arenaAim(la,ap):guide(P.z-la*Math.cos(pathA(P.z)),ap);A.set(g.x-P.x,g.y-P.y,g.z-P.z);const d=A.length();X.copy(V).normalize();const al=A.dot(X);A.addScaledVector(X,-al).multiplyScalar(2*sp*sp/(d*d));A.y+=G;
- const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),ver=isA()?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!isA())return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
+ const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),free=isA()||isS(),ver=free?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!free)return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
 const dq=new T.Quaternion();
 function flyPhysics(dt){
  airflow();Va.copy(V).sub(W);sp=Va.length();axes();const u=Va.dot(F),w=Va.dot(Up),s=Va.dot(Rt);aoa=Math.atan2(-w,u);beta=Math.atan2(s,Math.max(20,u));
@@ -89,7 +89,7 @@ function flyPhysics(dt){
  const kq=(sp/VS)**2,auth=clamp(kq/4,.15,1);
  // stick to g command
  let want=1,roll=0;
- if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:158)-sp)*.03,.1,1)}
+ if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:isS()?132:158)-sp)*.03,.1,1)}
  else{const c=Math.cos(phi);
   if(save.assist){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
    if(Math.abs(inp.y)<.04){if(gref==null)gref=gam}else gref=null;
@@ -153,7 +153,7 @@ function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt
 // 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
 function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isA()?'rHurtA':'rHurt'));return false}
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
-function stepSam(dt){if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
+function stepSam(dt){if(isS()){stepStars(dt);return stepSneak()}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
@@ -176,7 +176,7 @@ let gcT=0;const callouts=[];const gp=new T.Vector3(),gv=new T.Vector3(),gw=new T
 function gpws(dt){gcT-=dt;if(gcT<=0){gcT=.08;gp.copy(P);gv.copy(V);const s=V.length();gw.copy(V).cross(A.copy(X.copy(Rt).cross(Va).normalize()).multiplyScalar(nz*G).add(Y3.set(0,-G,0))).divideScalar(s*s);let t=0;tHit=9;obHit=false;const h=.06;
   while(t<3.2){X.copy(gw).multiplyScalar(t<1.6?1:.4).cross(gv);gv.addScaledVector(X,h);gp.addScaledVector(gv,h);t+=h;if(gp.y<surf(gp.x,gp.z)+3){tHit=t;break}if(hitObs(gp.x,gp.y,gp.z,1.5)){tHit=t;obHit=true;break}}}
  const vy=-V.y,basin=-P.z-LEVELS[lv].len>0;warn='';
- if(tHit<1.45||ra<9&&vy>4)warn='pullup';else if(tHit<2.2)warn=obHit?'obstacle':'terrain';else if(vy>14+ra*.24&&tHit<3.1)warn='sink';else if(ra<15)warn='toolow';else if(ra<30.5)warn='altitude';
+ if(tHit<1.45||ra<9&&vy>4)warn='pullup';else if(tHit<2.2)warn=obHit?'obstacle':'terrain';else if(vy>14+ra*.24&&tHit<3.1)warn='sink';else if(ra<15)warn='toolow';else if(ra<(isS()?18:30.5))warn='altitude';
  warnT=warn==='pullup'?warnT+dt:0;
  // the voice says only what the F-16's voice message system says; terrain and obstacle cues stay on the HUD
  if(warnT>.05)say('pullup',1.15);else if(warn==='altitude'||warn==='toolow'||warn==='sink')say('altitude',3.4);
@@ -188,23 +188,24 @@ let slow2=false;
 /* ---------- mission flow ---------- */
 const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+V.x*.25,Math.random()*34,(Math.random()-.5)*46+V.z*.25,['#ffffff','#ffd35c','#ff6a3c','#dfe8ff'][i%4],4,1.6+Math.random(),16)};
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160],[1,1,.8]);wreck()}
-function score(){if(isA())return arenaScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
+function score(){if(isA())return arenaScore();if(isS())return sneakScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
 // 生存關卡（第 i 關是 arena）只看分數：約 4、8、12 間各一顆星
-const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):LEVELS[i].dark?(!win?0:all>=95?3:all>=85?2:1):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
+function finish(){const q=score(),win=q.T2.hit>0&&!(isS()&&said.why),n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA()&&!isS())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
+ if(isS())return panel(n,bi(said.why||(win?(q.T2.hit===2?'winBull':'winHit'):'lose')),sneakRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  if(isA())return panel(n,bi(win?'winAll':said.why||'xSam'),arenaRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===STORY-1)?'final':win&&lv<STORY-1?'next':'again')}
 function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
  if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;if(isA())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-(said.spot?1.6:3)*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+(said.spot?6:1));if(!said.spot)spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>(said.spot?2.4:1.5)&&!said.ask){said.ask=1;if(isA()||isS())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
  stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
- if(!said.pop&&s>-1500){said.pop=1;radio('r_hot',bi('rHot'))}
+ if(!said.pop&&s>-1500&&!isS()){said.pop=1;radio('r_hot',bi('rHot'))}
  if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}
  for(const h of houses)if(!h.big&&!h.called&&h.z>P.z-1300){h.called=1}
  if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'xIce':'xGround');

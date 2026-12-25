@@ -85,6 +85,7 @@ function build(){
    const ro=new T.Group();ro.position.set(a,h,3);const rm=new T.Mesh(merge(P),matte);rm.userData.own=true;ro.add(rm,lamps(tips));g.add(ro);const w0=.75;movers.push(t=>ro.rotation.z=t*w0);
    add(z,8,-Math.sign(a)*(w*.42),46,(x,y,f,m,t)=>{const X=x-a,Y=y-h;if(Math.abs(X)<7.5+m&&y<h+8&&f>-2)return true;const r=Math.hypot(X,Y);if(r>R0+m||Math.abs(f+3)>4+m)return false;const q=((Math.atan2(-X,Y)-t*w0)%(Math.PI/2)+Math.PI*2.25)%(Math.PI/2)-Math.PI/4;return Math.abs(Math.sin(q))*r<3+m},'obstacle')}
   if(ll.length){const o=lamps(ll);o.userData.own=true;g.add(o)}}
+ if(L.dark)layLights(L,stand);else LIT.length=0;
  // target houses: a wide open chimney, lit windows and a beam to find them by
  for(const h of houses){const m=own(new T.Mesh(CABIN.clone(),matte)),p=own(new T.Mesh(CPANE.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));for(const o of[m,p]){o.position.set(h.x,h.y-.4,h.z);o.rotation.y=-h.ang;o.scale.setScalar(h.s)}
   h.beam=own(new T.Mesh(new T.CylinderGeometry(9*h.s,4*h.s,260,20,1,true).translate(0,130,0),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:.3},c:{value:new T.Color(h.big?'#ff5a3c':'#ffc24a')}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=position.y/260.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float y;varying vec3 n,v;uniform float k;uniform vec3 c;void main(){gl_FragColor=vec4(c*k*(1.-y)*(1.-y)*abs(dot(normalize(n),normalize(v))),1.);}'})));h.beam.position.set(h.x,h.y+12,h.z);
@@ -104,11 +105,11 @@ function build(){
  // snowmen with rocket tubes stand on the rims and around the basin
  if(L.arena)for(const[a,b]of SAMS){ // 在附近挑能看到最多山谷的高處
   const O=[];for(const l of NET.lines)for(const[x,z]of l)if(Math.hypot(x-a,z+3500+b)<2000)O.push([x,ground(x,z)+55,z]);let m=null,top=-1;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=a+i*110,z=-3500-b+j*110,y=ground(x,z);if(y<190||netD(x,z)<170)continue;const n=O.reduce((n,q)=>n+(sight(x,y+24,z,...q)?1:0),0)+y*.004;if(n>top){top=n;m=[x,y,z]}}sites.push(m||[a,ground(a,-3500-b),-3500-b])}
- else for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
- if(!L.arena)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
+ else if(!L.dark)for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
+ if(!L.arena&&!L.dark)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
  {const m=own(new T.InstancedMesh(SNOWMAN.clone(),matte,sites.length));sites.forEach((p,i)=>{m.setMatrixAt(i,M.compose(V3(p[0],p[1]-1,p[2]),Q.setFromEuler(E.set(0,Math.atan2(pathX(p[2])-p[0],60),0)),V3(1.5,1.5,1.5)));lit.push([p[0],p[1]+25,p[2],'#ff2a2a',8])});m.computeBoundingSphere()}
  own(lamps(lit));
- for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,50]);
+ for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,L.dark?85:50]);
  guides.sort((a,b)=>b[0]-a[0]);if(L.arena)arenaRoute()}
 // where a safe line through the canyon runs: sideways offset and height at z
 function guide(z,o={}){const G2=guides;let i=0;while(i<G2.length-1&&G2[i+1][0]>z)i++;const a=G2[i],b=G2[Math.min(i+1,G2.length-1)],t=a===b?0:sm(a[0],b[0],z);

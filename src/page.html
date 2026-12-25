@@ -76,12 +76,13 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #legend{display:flex;gap:14px;margin-top:6px;font-size:15px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
 .thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .tools{right:20px}
 @media(max-height:760px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
+@media(max-height:760px){#home #miss button{height:44px}#home #menu{gap:9px}}
 @media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
 .short #home{grid-template-columns:minmax(0,450px) auto;gap:16px;padding:calc(12px + var(--t)) calc(20px + var(--r)) calc(8px + var(--b)) calc(20px + var(--l))}
 .short #home #menu{gap:7px}
 .short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .tools{position:static;gap:5px}.short #home .lang{padding:2px}.short #home .full{width:40px;min-width:40px;height:40px}.short.narrow #home .lang button{padding:0 6px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
 .short #miss{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:1px 6px;height:42px;padding:0 10px}
+.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:0 6px;height:36px;padding:0 10px}
 .short #miss span{grid-row:1/3;font-size:16px;line-height:1.05}.short #miss x-s{font-size:11px;line-height:1.2}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
 .short #home #brief{font-size:13px;line-height:1.3}.short #home #brief x-s{font-size:11.5px;margin-top:1px}
 .short #home #go,.short #home #mode{height:52px}.short #go{padding:0 34px;font-size:24px}.short #go x-s{font-size:12px}.short #mode span{padding:0 11px;font-size:16px}
@@ -91,6 +92,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 .short #tmsg{font-size:13px;padding:5px 10px}.short #tmsg:not([hidden])~#keys{display:none}
 .short #plan{width:200px;padding:10px 12px}.short #plan h2{font-size:19px}.short #plan h2 x-s{font-size:11px;margin-top:1px}.short #chart{height:calc(100vh - 180px);max-height:200px;margin:6px 0}.side.short #chart{height:calc(100vw - 180px)}
 .short #facts{font-size:12px}.short #facts dd{font-size:14px}.short #legend x-s,.short.narrow #keys li x-s{display:none}.short #legend{font-size:12px;margin-top:3px;gap:8px}.short #menu h1{margin-bottom:0}
+@media(max-height:380px){.short #keys{display:none}}
 @media(hover:none){#miss button:hover:not([aria-pressed=true]){background:rgba(20,28,52,.66)}#opts button:hover{background:none}}
 #hud{pointer-events:none}#hud button,#hud #thr,#joy{pointer-events:auto}
 #hud button{border:1.5px solid rgba(255,255,255,.32);touch-action:none}

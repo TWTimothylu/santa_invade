@@ -37,6 +37,8 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
   g2.fillStyle='rgba(0,24,10,.6)';g2.fillRect(xl+5,cy-11,40,22);pth(c=>{c.moveTo(xl,cy);c.lineTo(xl+5,cy-6);c.lineTo(xl+5,cy-11);c.rect(xl+5,cy-11,40,22);c.moveTo(xl,cy);c.lineTo(xl+5,cy+6)});tx(Math.round(kt),xl+42,cy+1,fs+1,'right');tx('C',xl+50,cy+1,11)}
  {const k=H/500;ln(xr,cy-H,xr,cy+H);for(let v=Math.ceil((ft-500)/100)*100;v<=ft+500;v+=100){const y=cy-(v-ft)*k,b=v%500===0;ln(xr,y,xr+(b?9:5),y);if(b&&Math.abs(y-cy)>14)tx((v/1000).toFixed(1).replace('.',','),xr+12,y,fs-1)}
   g2.fillStyle='rgba(0,24,10,.6)';g2.fillRect(xr-55,cy-11,50,22);pth(c=>{c.moveTo(xr,cy);c.lineTo(xr-5,cy-6);c.moveTo(xr,cy);c.lineTo(xr-5,cy+6);c.rect(xr-55,cy-11,50,22)});const r=Math.round(ft/10)*10;tx(r<1000?r:Math.floor(r/1000)+','+String(r%1000).padStart(3,'0'),xr-9,cy+1,fs,'right')}
+ // 潛行關卡：高度帶上的粗線是高度上限
+ if(inDark()){const y=Math.max(cy-H,cy-headroom()*FT*H/500);if(y<cy+H){pth(c=>{c.moveTo(xr-6,y);c.lineTo(xr+26,y);for(let i=0;i<4;i++){c.moveTo(xr+2+i*7,y);c.lineTo(xr+7+i*7,y-6)}},2.6);if(Math.abs(y-cy)>16)tx('CEIL',xr-10,y-1,fs-2,'right')}}
  // heading tape, kept at the top so the pipper has room below
  {const y=cy-hh-4,hd=((az/D2)%360+360)%360,w=Math.min(105,hw*.55),k=w/18;ln(cx,y+8,cx,y+15);for(let d=Math.ceil((hd-18)/5)*5;d<=hd+18;d+=5){const x=cx+(d-hd)*k;ln(x,y+6,x,y+(d%10?2:-1));if(d%10===0)tx(two(((d/10)%36+36)%36),x,y-9,fs-1,'center')}}
  // left block
@@ -52,7 +54,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[inDark()&&headroom()<TOPW?'':warn]||(inDark()&&headroom()<TOPW?'CEILING':chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
 
 /* ---------- 雷達警告器（仿 F-16 的 RWR） ----------
@@ -158,11 +160,12 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
  for(const[d]of L.obs){const[x,y]=p(d);s+=`<path d="M${x-7} ${y}h14" stroke="#1a2440" stroke-width="2.5"/>`}
  for(const[d,o]of L.houses){const[x,y]=p(d,o<0?-15:15);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
+ for(const[d]of L.lights||[]){const[x,y]=p(d);s+=`<circle cx="${x}" cy="${y}" r="4.500" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.500"/>`}
  const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${en(t)}<tspan class="s" lang="${LANGS[lang2][2]}" x="${x>w*.6?x-14:x+14}" dy="13">${sub2(t)}</tspan></text>`;
  s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'target','t')+lab(sx,sy-6,'begin');
  $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
- $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
- $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
+ $('legend').innerHTML=(L.lights?`<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.5"/></svg>${bi('lights',L.lights.length)}</span>`:`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span>`)+`<span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
+ $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],L.dark?['ceil',Math.round(pts.reduce((m,[,d])=>d<L.len?Math.min(m,ceilY(-d)):m,1e9))+'+ m']:['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
@@ -196,7 +199,7 @@ function pose(){const f=film.f;let i=clamp(film.i,0,f.length-2);while(i>0&&f[i][
 const nearHit=()=>film.cam===0&&film.ev.find(e=>e.k==='hit'&&film.at>e.t-1.5&&film.at<e.t+1.2);
 function stepFilm(dt){if(film.hold){return}const D=filmEnd(),was=film.at,r=film.rate*(nearHit()?.45:1);film.at=Math.min(D,was+dt*r);pose();stepStars(dt*r);
  for(const l of[gifts,rockets])for(const o of l)if(o.m.visible)puff(o.p.x,o.p.y,o.p.z,0,l===rockets?2:0,0,l===rockets?'#ffb36a':'#ffd98a',l===rockets?3.4:1.4,.9,0);
- for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'){wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
+ for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='crash'){wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
  if(film.at>=D){film.hold=true;film.done=true}else film.done=false}
 const clear=(x,y,z)=>{for(let i=1;i<12;i++){const k=i/12,a=lerp(x,P.x,k),b=lerp(y,P.y,k),c=lerp(z,P.z,k);if(b<surf(a,c)+1)return false}return true};
 function newShot(){const k=film.cam?CAMS[film.cam][0]:SEQ[film.n++%SEQ.length],s={k,t:0,side:film.n%4<2?1:-1,pos:new T.Vector3()};
@@ -254,7 +257,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

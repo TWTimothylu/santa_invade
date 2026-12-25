@@ -83,12 +83,13 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #legend{display:flex;gap:14px;margin-top:6px;font-size:15px}#legend span{display:flex;align-items:center;gap:5px}#legend svg{width:14px;height:14px}
 .thin #home{grid-template-columns:minmax(0,1fr);align-items:end;background:linear-gradient(transparent,rgba(8,12,26,.88) 46%);padding-left:calc(20px + var(--l));padding-right:calc(20px + var(--r))}.thin #plan{display:none}.thin h1{font-size:60px}.thin #home .tools{right:20px}
 @media(max-height:760px){#home h1{font-size:66px}#home h1 x-s{font-size:18px;margin-top:5px}#home #menu{gap:12px}}
+@media(max-height:760px){#home #miss button{height:44px}#home #menu{gap:9px}}
 @media(max-height:640px){#home h1{font-size:46px}#home h1 x-s{font-size:14px;margin-top:3px}#home #menu{gap:8px}#home #brief{font-size:14px}#home #brief x-s{font-size:12px}#keys p{display:none}#home #miss button{height:44px}#home #go,#home #mode{height:54px}}
 .short #home{grid-template-columns:minmax(0,450px) auto;gap:16px;padding:calc(12px + var(--t)) calc(20px + var(--r)) calc(8px + var(--b)) calc(20px + var(--l))}
 .short #home #menu{gap:7px}
 .short #head{display:flex;align-items:center;justify-content:space-between;gap:10px}.short #home h1{font-size:32px}.short #home h1 x-s{font-size:12px;margin-top:2px}.short #home .tools{position:static;gap:5px}.short #home .lang{padding:2px}.short #home .full{width:40px;min-width:40px;height:40px}.short.narrow #home .lang button{padding:0 6px}.short #home .lang button{height:36px;padding:0 9px;font-size:13px}
 .short #miss{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:1px 6px;height:42px;padding:0 10px}
+.short #home #miss button{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;gap:0 6px;height:36px;padding:0 10px}
 .short #miss span{grid-row:1/3;font-size:16px;line-height:1.05}.short #miss x-s{font-size:11px;line-height:1.2}.short #miss em x-s{display:none}.short #miss em{font-size:14px}.short #miss em.no{font-size:12px}.short .pips svg{width:14px;height:14px}
 .short #home #brief{font-size:13px;line-height:1.3}.short #home #brief x-s{font-size:11.5px;margin-top:1px}
 .short #home #go,.short #home #mode{height:52px}.short #go{padding:0 34px;font-size:24px}.short #go x-s{font-size:12px}.short #mode span{padding:0 11px;font-size:16px}
@@ -98,6 +99,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 .short #tmsg{font-size:13px;padding:5px 10px}.short #tmsg:not([hidden])~#keys{display:none}
 .short #plan{width:200px;padding:10px 12px}.short #plan h2{font-size:19px}.short #plan h2 x-s{font-size:11px;margin-top:1px}.short #chart{height:calc(100vh - 180px);max-height:200px;margin:6px 0}.side.short #chart{height:calc(100vw - 180px)}
 .short #facts{font-size:12px}.short #facts dd{font-size:14px}.short #legend x-s,.short.narrow #keys li x-s{display:none}.short #legend{font-size:12px;margin-top:3px;gap:8px}.short #menu h1{margin-bottom:0}
+@media(max-height:380px){.short #keys{display:none}}
 @media(hover:none){#miss button:hover:not([aria-pressed=true]){background:rgba(20,28,52,.66)}#opts button:hover{background:none}}
 #hud{pointer-events:none}#hud button,#hud #thr,#joy{pointer-events:auto}
 #hud button{border:1.5px solid rgba(255,255,255,.32);touch-action:none}
@@ -273,11 +275,12 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
    HTML 裡用 data-t="key" 填內容、data-a="key" 填 aria-label，由 paintText() 套用。 */
 const TXT={
  title:['SANTA STRIKE','聖誕老人低空突防','サンタ低空突破'],
- m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],m3:['Frostfang Survival','霜牙生存戰','霜牙サバイバル'],
+ m0:['Snowridge Canyon','雪嶺峽谷','雪嶺キャニオン'],m1:['Aurora Fjord','極光冰峽','オーロラ氷峡'],m2:['Gingerbread Gorge','薑餅大峽谷','ジンジャー大峡谷'],m3:['Frostfang Survival','霜牙生存戰','霜牙サバイバル'],m4:['Silent Night Run','靜夜潛行','サイレント潜行'],
  b0:['First sortie. Wide floor, gentle turns. Learn to fly low and drop with the CCIP sight.','第一次出擊。谷底寬、彎道緩，先練貼地飛行和 CCIP 投放。','初出撃。谷は広くカーブも緩やか。低空飛行と CCIP 投下を練習しよう。'],
  b1:['Night run over a frozen fjord. No landmarks to judge height, so watch the radar altimeter.','夜間飛越冰封峽灣。沒有地標判斷高度，請盯緊雷達高度表。','凍った峡湾の夜間飛行。目印がないので電波高度計から目を離すな。'],
  b2:['Tightest turns, most snowmen. Past the ridge you get only seconds to aim.','最窄最急，防空雪人最多。翻過山脊只有幾秒能瞄準。','最も狭く急で、対空雪だるまも最多。尾根を越えたら狙えるのは数秒。'],
  b3:['12 houses, any order. Hide behind ridges and outrun missiles after burnout. Gifts refuel and repair you.','12 間房子順序不限。躲在山稜後，飛彈熄火就能甩掉。送達會補給修復。','家は12軒、順番は自由。尾根に隠れ、失速したミサイルは振り切れ。'],
+ b4:['A long, narrow canyon at night. Rise above the rim or touch a searchlight and the mission is over.','夜間穿越又長又窄的峽谷。飛得比谷緣高，或被探照燈照到，任務就失敗。','夜の狭い峡谷。崖の上に出るかライトに触れたら任務失敗。'],
  pick:['Choose a mission','選擇任務','ミッション選択'],unflown:['New','未飛','未飛行'],
  go:['LAUNCH','出擊','出撃'],assist:['Assisted','輔助','アシスト'],real:['Realistic','真實','リアル'],control:['Flight controls','操控方式','操縦モード'],
  sens:['Sensitivity','靈敏度','感度'],musOn:['Music on','配樂開','音楽オン'],musOff:['Music off','配樂關','音楽オフ'],film:['Opening','看開場','オープニング'],fin:['Ending','看結局','エンディング'],
@@ -289,7 +292,7 @@ const TXT={
  kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
  plan:['Flight plan','航線圖','飛行計画'],chart:['Canyon route with houses, obstacles and the main target','峽谷航線，標出房屋、障礙和主目標','峡谷の航路図'],
  houses:[n=>`Houses ${n}`,'房屋','家'],sams:[n=>`Launchers ${n}`,'防空飛彈','対空ミサイル'],area:['Area','區域','エリア'],parT:['Par time','目標時間','目標タイム'],burn:['Motor burn','飛彈燃燒','燃焼時間'],obstacles:[n=>`Obstacles ${n}`,'障礙','障害物'],target:['Target','主目標','目標'],begin:['Start','起點','出発点'],
- dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],radar:['Radar floor','雷達高度','レーダー高度'],
+ dist:['Distance','航程','距離'],limit:['Time limit','限時','制限時間'],ceil:['Height limit','高度上限','上限高度'],lights:[n=>`Lights ${n}`,'探照燈','サーチライト'],radar:['Radar floor','雷達高度','レーダー高度'],
  lang:['Second language','副語言','第二言語'],enOnly:['EN only'],
  askMode:['How do you want to fly?','選擇操控方式，馬上出發','操縦モードを選んで出発'],
  pAssist:['The sleigh levels itself and gifts steer slightly. Best for a first flight.','放手自動改平，禮物會微微修正。第一次玩選這個。','離せば水平に戻り、贈り物も少し誘導。初めての方に。'],
@@ -310,9 +313,12 @@ const TXT={
  winAll:['Every gift delivered','全部送達，成功生還','全軒に配達、無事生還'],sGifts:['Gifts','送達','配達'],sBull:['Chimney shots','正中煙囪','煙突に命中'],sHurt:['Hits taken','中彈','被弾'],sDodge:['Missiles beaten','躲過飛彈','回避したミサイル'],vOut:[(a,b)=>`${a}, outran ${b}`,(a,b)=>`甩掉 ${b} 枚`,(a,b)=>`振り切り ${b}`],
  sTarget:['Main target','主目標','主目標'],sHouses:['Houses','沿途房屋','途中の家'],sTime:['Time','時間','時間'],sStealth:['Stealth','匿蹤','ステルス'],sCrash:['Crashes','墜毀','墜落'],sTotal:['Total','總分','合計'],
  vErr:[m=>`${m} m off`,'誤差','誤差'],vMiss:[m=>`Missed by ${m} m`,'偏離','外れ'],vNone:['No drop','沒有投放','投下なし'],vLeft:[s=>`${s} s left`,'剩餘','残り'],vOver:[s=>`${s} s over`,'超時','超過'],vSeen:[s=>`${s} s seen`,'曝露','露見'],vNew:['New best','新紀錄','新記録'],vBest:[n=>`Best ${n}`,'最佳','最高'],
+ xHigh:['Too high. Radar found you','飛太高，被雷達發現','高すぎてレーダーに発見された'],xLit:['Caught in a searchlight','被探照燈照到','サーチライトに捕まった'],sCanyon:['Canyon','穿越峽谷','峡谷突破'],
  xLost:['Left the delivery zone','飛出配送區','配達区域を離脱'],
  xSam:['Hit by a firework missile','被煙火飛彈擊中','花火ミサイルに被弾'],xIce:['Hit the ice','撞上冰面','氷面に衝突'],xGround:['Hit the ground','撞上地形','地面に衝突'],xHouse:['Hit a house','撞上房子','家に衝突'],xObs:['Hit an obstacle','撞上障礙物','障害物に衝突'],
  rGo:['Santa One, you are cleared into the canyon. Stay low, stay fast.','塔台：聖誕一號，准許進入峽谷。飛低、飛快。','管制：サンタ・ワン、峡谷への進入を許可。低く、速く。'],
+ rDark:['Radar and searchlights ahead. Stay below the rim, stay out of the light.','塔台：前方有雷達和探照燈。別飛出谷緣，別碰到光。','管制：前方にレーダーとサーチライト。崖より低く、光を避けろ。'],
+ rClear:['You are clear of the lights. Climb if you need to. Cleared hot.','塔台：已脫離探照燈，可以拉高了，准許投放。','管制：サーチライトを突破。上昇してよし、投下を許可。'],
  rHome:['Mission complete. Merry Christmas, Santa One.','塔台：任務完成。聖誕快樂，聖誕一號。','管制：任務完了。メリークリスマス、サンタ・ワン。'],
  rHot:['Target in sight. Cleared hot.','塔台：山脊後就是目標，准許投放。先拉起，再俯衝。','管制：尾根の先が目標、投下を許可。上昇してから降下。'],
  rClimb:['Climb, climb! Get out of there!','塔台：快拉起來，離開那裡！','管制：上昇しろ、離脱だ！'],rLate:['Drop point passed. Climb, climb!','塔台：錯過投放點了，拉起脫離！','管制：投下点を通過。上昇して離脱！'],
@@ -394,7 +400,13 @@ const LEVELS=[
  // 生存關卡：arena 為 true，不走峽谷，地形由 layNet()、peaks() 產生，規則在 arena.js。par 是時間滿分的秒數
  {arena:true,par:330,len:4600,w:150,rim:300,wall:200,ridge:0,far:0,ceil:9999,mt:300,sams:0,wind:4,gust:1.2,snow:1,
   turns:[[4600,0]],houses:[],obs:[],
-  sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
+  sun:[-.55,.36,-.5],top:'#2a2b62',mid:'#8a6f9e',low:'#ff9f78',lit:'#ffc09a',mist:[-10,70,.2],cloud:.3,fog:.00024,stars:0,night:0,sea:null,rock:'#5d6278',wood:'#2a4a3c',pal:['#c6cfe2','#aeb8d0','#737a90',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'},
+ // 潛行關卡：dark 為 true，規則和 lights 的寫法在 sneak.js。高度上限是山谷上緣，見 ceilY()
+ {dark:true,par:140,len:13700,w:37,rim:240,wall:58,ridge:25,far:300,mt:210,sams:0,wind:2,gust:.5,snow:.45,
+  turns:[[600,0],[600,36],[700,-26],[600,30],[500,30],[700,-34],[650,24],[650,-30],[450,-30],[700,32],[650,-28],[700,34],[500,34],[750,-30],[650,26],[650,-32],[600,20],[500,20],[700,-34],[650,26],[550,0],[650,0]],
+  houses:[],obs:[[4350,'arch',36,46],[8750,'arch',35,44]],
+  lights:[[1200,'swing',1,.6,0],[1900,'rim',1,.5,1],[2700,'twin',1,.6,0],[3700,'swing',-1,.65,2],[5150,'rim',-1,.65,2],[6150,'twin',1,.55,1],[6800,'swing',1,.7,4],[7700,'rim',1,.6,3],[9400,'swing',-1,.7,1],[10050,'twin',1,.7,3],[10650,'rim',-1,.6,5],[11150,'swing',1,.75,5],[11850,'twin',1,.6,2],[12500,'swing',-1,.75,3],[13150,'rim',-1,.7,1]],
+  sun:[-.45,.62,-.3],top:'#050a1e',mid:'#16264d',low:'#33507a',lit:'#c4d4ff',mist:[-10,40,.2],cloud:.2,fog:.00042,stars:1,night:1,sea:null,rock:'#4a5470',wood:'#1d3338',pal:['#9fb0d0','#8294b8','#525d78',-150,120],water:['#0c2342','#3a7f92'],tree:'pineS'}];
 const STORY=3,isA=()=>!!LEVELS[lv].arena;   // 前三關是主線，結局只看這三關
 let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
 try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
@@ -726,6 +738,7 @@ function build(){
    const ro=new T.Group();ro.position.set(a,h,3);const rm=new T.Mesh(merge(P),matte);rm.userData.own=true;ro.add(rm,lamps(tips));g.add(ro);const w0=.75;movers.push(t=>ro.rotation.z=t*w0);
    add(z,8,-Math.sign(a)*(w*.42),46,(x,y,f,m,t)=>{const X=x-a,Y=y-h;if(Math.abs(X)<7.5+m&&y<h+8&&f>-2)return true;const r=Math.hypot(X,Y);if(r>R0+m||Math.abs(f+3)>4+m)return false;const q=((Math.atan2(-X,Y)-t*w0)%(Math.PI/2)+Math.PI*2.25)%(Math.PI/2)-Math.PI/4;return Math.abs(Math.sin(q))*r<3+m},'obstacle')}
   if(ll.length){const o=lamps(ll);o.userData.own=true;g.add(o)}}
+ if(L.dark)layLights(L,stand);else LIT.length=0;
  // target houses: a wide open chimney, lit windows and a beam to find them by
  for(const h of houses){const m=own(new T.Mesh(CABIN.clone(),matte)),p=own(new T.Mesh(CPANE.clone(),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})));for(const o of[m,p]){o.position.set(h.x,h.y-.4,h.z);o.rotation.y=-h.ang;o.scale.setScalar(h.s)}
   h.beam=own(new T.Mesh(new T.CylinderGeometry(9*h.s,4*h.s,260,20,1,true).translate(0,130,0),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{k:{value:.3},c:{value:new T.Color(h.big?'#ff5a3c':'#ffc24a')}},vertexShader:'varying float y;varying vec3 n,v;void main(){y=position.y/260.;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=m.xyz;gl_Position=projectionMatrix*m;}',fragmentShader:'varying float y;varying vec3 n,v;uniform float k;uniform vec3 c;void main(){gl_FragColor=vec4(c*k*(1.-y)*(1.-y)*abs(dot(normalize(n),normalize(v))),1.);}'})));h.beam.position.set(h.x,h.y+12,h.z);
@@ -745,11 +758,11 @@ function build(){
  // snowmen with rocket tubes stand on the rims and around the basin
  if(L.arena)for(const[a,b]of SAMS){ // 在附近挑能看到最多山谷的高處
   const O=[];for(const l of NET.lines)for(const[x,z]of l)if(Math.hypot(x-a,z+3500+b)<2000)O.push([x,ground(x,z)+55,z]);let m=null,top=-1;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=a+i*110,z=-3500-b+j*110,y=ground(x,z);if(y<190||netD(x,z)<170)continue;const n=O.reduce((n,q)=>n+(sight(x,y+24,z,...q)?1:0),0)+y*.004;if(n>top){top=n;m=[x,y,z]}}sites.push(m||[a,ground(a,-3500-b),-3500-b])}
- else for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
- if(!L.arena)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
+ else if(!L.dark)for(let d=700,i=0;d<L.len-500;d+=850,i++){const s=i%2?1:-1,[x,z]=at(-d,s*(halfW(-d)+L.wall+26));sites.push([x,ground(x,z),z])}
+ if(!L.arena&&!L.dark)for(const[s,d]of[[-1,1750],[1,1650],[-1,2350],[1,2450]]){const[x,z]=at(-L.len-d,s*(halfW(-L.len-d)*.8+(d>2000?-120:0)));sites.push([x,ground(x,z),z])}
  {const m=own(new T.InstancedMesh(SNOWMAN.clone(),matte,sites.length));sites.forEach((p,i)=>{m.setMatrixAt(i,M.compose(V3(p[0],p[1]-1,p[2]),Q.setFromEuler(E.set(0,Math.atan2(pathX(p[2])-p[0],60),0)),V3(1.5,1.5,1.5)));lit.push([p[0],p[1]+25,p[2],'#ff2a2a',8])});m.computeBoundingSphere()}
  own(lamps(lit));
- for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,50]);
+ for(let d=-300;d<L.len-1100;d+=600)if(!guides.some(g=>Math.abs(g[0]+d)<330))guides.push([-d,0,L.dark?85:50]);
  guides.sort((a,b)=>b[0]-a[0]);if(L.arena)arenaRoute()}
 // where a safe line through the canyon runs: sideways offset and height at z
 function guide(z,o={}){const G2=guides;let i=0;while(i<G2.length-1&&G2[i+1][0]>z)i++;const a=G2[i],b=G2[Math.min(i+1,G2.length-1)],t=a===b?0:sm(a[0],b[0],z);
@@ -832,7 +845,7 @@ const missiles=()=>rockets.reduce((n,r)=>n+(r.on?1:0),0);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const axes=()=>{F.set(0,0,-1).applyQuaternion(q0);Up.set(0,1,0).applyQuaternion(q0);Rt.set(1,0,0).applyQuaternion(q0)};
 function place(z,s=150){const ar=isA();if(ar){AR.i=0;P.set(NET.loop[0][0],0,NET.loop[0][1])}const g=ar?arenaAt(1,{}):guide(z);P.set(g.x,g.y,ar?g.z:z);const n=ar?arenaAt(90,{}):guide(z-60);F.set(n.x-g.x,n.y-g.y,n.z-g.z).normalize();q0.setFromEuler(E.set(Math.asin(F.y),-Math.atan2(F.x,-F.z),0,'YXZ'));V.copy(F).multiplyScalar(s);E.order='XYZ';sp=s;aoa=.02;n1=thr=.5;gate=abT=abk=0;slam=null;nz=1;gLoad=0;gref=null;brake=0;boosting=false;tHit=9;warn='';warnT=0;expo=0;cool=0;hurt=0;spin=0;camSnap=true;for(const r of rockets){r.on=false;r.m.visible=false}for(const g of gifts){g.on=false;g.m.visible=false}stars3.length=0;replay=null;trail.length=0;hush();axes();zero=null}
-function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi('rGo'))}
+function start(quiet){film.f=[];film.ev=[];film.t=film.next=0;for(const h of houses){h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true}T1=0;left=LEVELS[lv].par;fuel=1;flares=6;seen=0;crashes=0;callouts.length=0;painted=false;lastLaunch=0;toneEnd=0;slow2=false;chk=0;dropped=false;egress=0;said={};gmax=1;shots=0;auto=false;if(isA())arenaStart();place(-60);show('fly');if(!quiet)isA()?radio('r_surv',bi('rSurv')):radio('r_go',bi(isS()?'rDark':'rGo'))}
 function respawn(){const keepD=dropped;place(-Math.max(60,chk),150);dropped=keepD;show('fly');}
 
 /* ---------- input: tilt, touch stick, mouse drag, keyboard, gamepad ---------- */
@@ -907,7 +920,7 @@ const turb=(f,o)=>Math.sin(time*f+o)*.5+Math.sin(time*f*2.3+o*2)*.3+Math.sin(tim
 function airflow(){const L=LEVELS[lv],a=across(P.x,P.z),w=halfW(P.z),side=clamp(a/w,-1.4,1.4),h=clamp(ra/140,.25,1.2);W.set(L.wind*h+turb(1.1,1)*L.gust*1.6,side*Math.sign(L.wind)*Math.abs(L.wind)*.32*h+turb(1.7,2)*L.gust*1.2*sm(4,30,ra),turb(.8,5)*L.gust)}
 const ap={a:0,y:0};
 function autopilot(){const la=clamp(sp*1.55,150,330),g=isA()?arenaAim(la,ap):guide(P.z-la*Math.cos(pathA(P.z)),ap);A.set(g.x-P.x,g.y-P.y,g.z-P.z);const d=A.length();X.copy(V).normalize();const al=A.dot(X);A.addScaledVector(X,-al).multiplyScalar(2*sp*sp/(d*d));A.y+=G;
- const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),ver=isA()?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!isA())return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
+ const lat=A.dot(Y3.set(-X.z,0,X.x).normalize()),free=isA()||isS(),ver=free?Math.max(A.y,Math.abs(A.dot(Y3))>12?4:.5):A.y;if(ver<4&&!free)return{phi:ver<0?0:clamp(lat/12,-.6,.6),nz:clamp(ver/G,-2.5,1)};return{phi:clamp(Math.atan2(lat,ver),-1.5,1.5),nz:clamp(Math.hypot(lat,ver)/G,0,8)}}
 const dq=new T.Quaternion();
 function flyPhysics(dt){
  airflow();Va.copy(V).sub(W);sp=Va.length();axes();const u=Va.dot(F),w=Va.dot(Up),s=Va.dot(Rt);aoa=Math.atan2(-w,u);beta=Math.atan2(s,Math.max(20,u));
@@ -915,7 +928,7 @@ function flyPhysics(dt){
  const kq=(sp/VS)**2,auth=clamp(kq/4,.15,1);
  // stick to g command
  let want=1,roll=0;
- if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:158)-sp)*.03,.1,1)}
+ if(auto||bot){const c=autopilot();roll=clamp(wrap(c.phi-phi)*6,-4,4);want=c.nz*Math.max(.2,Math.cos(wrap(c.phi-phi)));thr=bot&&isA()&&missiles()&&canAB()&&sp<180?THR_TOP:clamp(.5+((isA()?136:isS()?132:158)-sp)*.03,.1,1)}
  else{const c=Math.cos(phi);
   if(save.assist){roll=clamp(wrap(inp.x*1.36-phi)*5.5,-3.8,3.8);
    if(Math.abs(inp.y)<.04){if(gref==null)gref=gam}else gref=null;
@@ -979,7 +992,7 @@ function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt
 // 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
 function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isA()?'rHurtA':'rHurt'));return false}
 function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',master,40)}
-function stepSam(dt){if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
+function stepSam(dt){if(isS()){stepStars(dt);return stepSneak()}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  lockWatch();
  if(s>-60&&!said.basin){said.basin=1;rwrTone('radar')}
@@ -1002,7 +1015,7 @@ let gcT=0;const callouts=[];const gp=new T.Vector3(),gv=new T.Vector3(),gw=new T
 function gpws(dt){gcT-=dt;if(gcT<=0){gcT=.08;gp.copy(P);gv.copy(V);const s=V.length();gw.copy(V).cross(A.copy(X.copy(Rt).cross(Va).normalize()).multiplyScalar(nz*G).add(Y3.set(0,-G,0))).divideScalar(s*s);let t=0;tHit=9;obHit=false;const h=.06;
   while(t<3.2){X.copy(gw).multiplyScalar(t<1.6?1:.4).cross(gv);gv.addScaledVector(X,h);gp.addScaledVector(gv,h);t+=h;if(gp.y<surf(gp.x,gp.z)+3){tHit=t;break}if(hitObs(gp.x,gp.y,gp.z,1.5)){tHit=t;obHit=true;break}}}
  const vy=-V.y,basin=-P.z-LEVELS[lv].len>0;warn='';
- if(tHit<1.45||ra<9&&vy>4)warn='pullup';else if(tHit<2.2)warn=obHit?'obstacle':'terrain';else if(vy>14+ra*.24&&tHit<3.1)warn='sink';else if(ra<15)warn='toolow';else if(ra<30.5)warn='altitude';
+ if(tHit<1.45||ra<9&&vy>4)warn='pullup';else if(tHit<2.2)warn=obHit?'obstacle':'terrain';else if(vy>14+ra*.24&&tHit<3.1)warn='sink';else if(ra<15)warn='toolow';else if(ra<(isS()?18:30.5))warn='altitude';
  warnT=warn==='pullup'?warnT+dt:0;
  // the voice says only what the F-16's voice message system says; terrain and obstacle cues stay on the HUD
  if(warnT>.05)say('pullup',1.15);else if(warn==='altitude'||warn==='toolow'||warn==='sink')say('altitude',3.4);
@@ -1014,23 +1027,24 @@ let slow2=false;
 /* ---------- mission flow ---------- */
 const wreck=()=>{for(let i=0;i<220;i++)puff(P.x,P.y+1,P.z,(Math.random()-.5)*46+V.x*.25,Math.random()*34,(Math.random()-.5)*46+V.z*.25,['#ffffff','#ffd35c','#ff6a3c','#dfe8ff'][i%4],4,1.6+Math.random(),16)};
 function crash(why){if(st!=='fly')return;mark('crash');crashes++;show('crash');endT=0;shake=2;said.why=why;hush();thud(1.5);buzz([80,40,160],[1,1,.8]);wreck()}
-function score(){if(isA())return arenaScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
+function score(){if(isA())return arenaScore();if(isS())return sneakScore();const T2=houses[houses.length-1],mini=houses.slice(0,-1),n=mini.filter(h=>h.hit).length;const a=T2.hit===2?40:T2.hit?32:T2.miss!=null&&T2.miss<45?12:0,b=Math.round(25*n/mini.length),c=Math.round(20*clamp(1-Math.max(0,-left)/25,0,1)),d=Math.round(15*clamp(1-Math.max(0,seen-1)/9,0,1)),e=-Math.min(20,crashes*5);return{a,b,c,d,e,n,m:mini.length,T2,all:Math.max(0,a+b+c+d+e)}}
 // 生存關卡（第 i 關是 arena）只看分數：約 4、8、12 間各一顆星
-const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
-function finish(){const q=score(),win=q.T2.hit>0,n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
+const starsFor=(win,all,i=lv)=>LEVELS[i].arena?(all>=80?3:all>=48?2:all>=24?1:0):LEVELS[i].dark?(!win?0:all>=95?3:all>=85?2:1):!win?(all>=45?1:0):all>=84?3:all>=62?2:1;
+function finish(){const q=score(),win=q.T2.hit>0&&!(isS()&&said.why),n=starsFor(win,q.all);show('end');hush();if(win){save.won[lv]=true;radio('r_home',bi('rHome'));if(!isA()&&!isS())save.open=Math.max(save.open,Math.min(lv+1,LEVELS.length-1))}
  const old=save.best[lv]||0;if(q.all>old){save.best[lv]=q.all}keep();
+ if(isS())return panel(n,bi(said.why||(win?(q.T2.hit===2?'winBull':'winHit'):'lose')),sneakRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  if(isA())return panel(n,bi(win?'winAll':said.why||'xSam'),arenaRows(q).concat([[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]]),'again');
  panel(n,bi(win?(q.T2.hit===2?'winBull':'winHit'):'lose'),[[bi('sTarget'),q.T2.hit?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 40'],[bi('sHouses'),`${q.n} / ${q.m}`,q.b+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 20'],[bi('sStealth'),bi('vSeen',seen.toFixed(1)),q.d+' / 15'],[bi('sCrash'),crashes,String(q.e)],[bi('sTotal'),q.all>old?bi('vNew'):bi('vBest',old),q.all]],win&&allWon()&&(!save.fin||lv===STORY-1)?'final':win&&lv<STORY-1?'next':'again')}
 function step(dt){if(st==='replay')return stepFilm(dt);if(st==='intro'){time+=dt;T0=time;return intro.tick(dt)}time+=dt;T0=time;readInput(dt);
  if(st==='home'){flyPhysics(dt);ra=P.y-surf(P.x,P.z);if(!isA()&&P.z<-LEVELS[lv].len+1300||ra<1||hitObs(P.x,P.y,P.z,0))place(-60);return}
- if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-3*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+1);spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>1.5&&!said.ask){said.ask=1;if(isA())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
+ if(st==='crash'){endT+=dt;V.multiplyScalar(Math.exp(-(said.spot?1.6:3)*dt));P.addScaledVector(V,dt);P.y=Math.max(P.y,surf(P.x,P.z)+(said.spot?6:1));if(!said.spot)spin+=dt*3*Math.exp(-endT*2);record(dt);if(endT>(said.spot?2.4:1.5)&&!said.ask){said.ask=1;if(isA()||isS())return finish();show('end');panel(-1,bi(said.why),[],'retry')}return}
  if(st!=='fly')return;said.ask=0;
  const L=LEVELS[lv],z0=P.z;T1+=dt;left=L.par-T1;cool-=dt;flyPhysics(dt);record(dt);ra=P.y-surf(P.x,P.z);
  gmax=Math.max(gmax,nz);gLoad=clamp(gLoad+(nz>5.5?(nz-5.5)*.16:-.55)*dt,0,1);
  if(aoa>19*D2)shake=Math.max(shake,.25);
  stepGifts(dt);stepSam(dt);if(st!=='fly')return;gpws(dt);if(isA())return stepArena(dt);
  const d=-P.z,s=d-L.len;for(const c of L.houses.map(h=>h[0]+200).concat([L.len-1300]))if(d>c&&c>chk)chk=c;if(houses[houses.length-1].hit&&s>TGT-200)chk=L.len+TGT-250;
- if(!said.pop&&s>-1500){said.pop=1;radio('r_hot',bi('rHot'))}
+ if(!said.pop&&s>-1500&&!isS()){said.pop=1;radio('r_hot',bi('rHot'))}
  if(!said.eg0&&s>TGT-60){said.eg0=1;if(dropped)radio('r_climb',bi('rClimb'));else radio('r_climb',bi('rLate'))}
  for(const h of houses)if(!h.big&&!h.called&&h.z>P.z-1300){h.called=1}
  if(ra<1.2)return crash(L.sea!=null&&ground(P.x,P.z)<L.sea?'xIce':'xGround');
@@ -1161,6 +1175,52 @@ function arenaChart(L,w,h){const k=Math.min(w-16,h-16)/8000,p=(x,z)=>[(w/2+x*k).
  for(const q of sites){const[x,y]=p(q[0],q[2]).map(Number);s+=`<path d="M${x} ${y-6}l6 10h-12z" fill="#c01f29"/>`}
  for(const b of houses){const[x,y]=p(b.x,b.z).map(Number);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
  const[x,y]=p(...NET.loop[0]).map(Number);return s+`<path d="M${x-6} ${y-6}l13 6-13 6 3-6z" fill="#2b3a8c"/>`}
+/* ================= 潛行關卡（LEVELS 裡 dark:true 的那一關） =================
+   沿用峽谷的地形與航線。出峽谷之前，高過山谷上緣 ceilY() 或碰到光束就立刻失敗，沒有檢查點；出了峽谷（s>0）就解除限制。
+   每盞燈只掃山谷的一部分（使用者指定），其餘是永遠照不到的安全區，導引 way 就放在安全區裡。
+   燈都在谷緣的高度，寫在 lights：[距離, 種類, 照哪一邊, 每秒弧度, 起始相位]
+     swing 吊在鋼索上，1 只掃右半、-1 只掃左半，從另一半過。
+     rim 在一側谷緣，1 只掃上半（從下面過）、-1 只掃下半（從上面過）。twin 是兩側交錯照的 rim，只能用 1，不可以蓋住谷底（使用者指定）。
+   光束都在與航線垂直的平面上，part 是 [燈的 x, 燈的 y, 瞄準點函式]，座標是谷底中線起算的公尺。 */
+const LIT=[],R0=1.6,RK=.07,SAFE=.85,BEAM=320,TOPW=20;   // 光束半徑 = R0 + 距離*RK；判定只用畫面上半徑的 SAFE 倍
+const isS=()=>!!LEVELS[lv].dark, inDark=()=>isS()&&-P.z<LEVELS[lv].len;
+// 高度上限＝山谷上緣：左右兩側的谷緣取低的那一邊，算法和 rawGround() 裡的 rim 相同
+const ceilY=z=>{const L=LEVELS[lv];return Math.max(floorY(z)+70,L.rim*(.86+.3*Math.min(noise(z/600+4,1),noise(z/600+4,7))))};
+const headroom=()=>ceilY(P.z)-P.y;
+const beamMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color('#ffe9a8')},len:{value:BEAM}},
+ vertexShader:'varying float y;varying vec3 n,v;uniform float len;void main(){y=-position.y/len;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=m.xyz;gl_Position=projectionMatrix*m;}',
+ fragmentShader:'varying float y;varying vec3 n,v;uniform float len;uniform vec3 c;void main(){float e=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c*(.12+.4*e)*mix(1.,.6,y)*(1.-smoothstep(.8,1.,y)),1.);}'});
+// 山壁在哪裡升到谷緣：回傳 [離中線的距離, 那裡的地面高度]，side 是 1 或 -1
+function rimAt(o,side,top){let a=halfW(o.z)*.8;const h=a=>ground(o.x+side*a*o.c,o.z+side*a*o.n)-o.y,far=halfW(o.z)+LEVELS[lv].wall+50;while(a<far&&h(a)<top-14)a+=3;return[a,h(a)]}
+function layLights(L,stand){LIT.length=0;for(const[d,type,k,w,ph]of L.lights){const z=-d,[g,put]=stand(z),P2=[],gl=[],o={z,type,x:pathX(z),y:floorY(z),c:Math.cos(pathA(z)),n:Math.sin(pathA(z)),parts:[],g,way:[z+60,0,85],way2:[z-150,0,85]};
+  const H=o.H=ceilY(z)-o.y,R=[-1,1].map(s=>rimAt(o,s,H));
+  if(type==='swing'){P2.push(part(tube([[-R[0][0]-6,R[0][1]+4,0],[0,H+2,0],[R[1][0]+6,R[1][1]+4,0]],.6,30),'#20303a'));o.ang=t=>k*(.3+.22*Math.sin(t*w+ph));o.way[1]=-k*20;o.parts.push([0,H-4,t=>{const q=o.ang(t);return[Math.sin(q)*100,H-4-Math.cos(q)*100]}])}
+  // 谷緣的燈：俯角照上半是 6 到 43 度，照下半是 49 到 66 度；twin 是兩邊對稱
+  else{const mid=k>0?.425:1,amp=k>0?.325:.15;o.ang=t=>mid+amp*Math.sin(t*w+ph);o.side=Math.sin(ph*7)>0?1:-1;for(const s of type==='twin'?[-1,1]:[o.side]){const[a,y]=R[s>0?1:0],x=s*a,Y=y+9;P2.push(part(cyl(1.2,2,18),'#39435c',[x,Y-9,0]));o.parts.push([x,Y,t=>{const q=o.ang(t);return[x-s*Math.cos(q)*100,Y-Math.sin(q)*100]}])}}
+  // 安全高度：光束掃到最靠近安全區的那一刻，再留 16 公尺
+  if(type!=='swing'){const x0=type==='twin'?0:-o.side*12,[x,y]=o.parts[0],q=k>0?.75:.85,l=Math.abs(x-x0),r=(R0+RK*l/Math.cos(q)+16)/Math.cos(q),m=y-l*Math.tan(q);o.way[1]=x0;o.way[2]=k>0?Math.min(75,m-r):Math.min(m+r,H-34)}
+  o.way2[1]=o.way[1];o.way2[2]=o.way[2];
+  for(const[x,y]of o.parts){P2.push(part(box(6,5,6),'#c23a2e',[x,y+1,0]));gl.push([x,y-1,0,'#fff3c4',18])}
+  put(new T.Mesh(merge(P2),matte));{const q=lamps(gl);q.userData.own=true;g.add(q)}
+  o.mesh=o.parts.map(()=>{const m=put(new T.Mesh(new T.CylinderGeometry(R0,R0+BEAM*RK,BEAM,26,1,true).translate(0,-BEAM/2,0),beamMat()));m.frustumCulled=false;return m});
+  movers.push(t=>aimLights(o,t));guides.push(o.way,o.way2);   // 過了燈再維持 150 公尺，導引才不會提早轉回來
+  LIT.push(o)}}
+const DOWN=new T.Vector3(0,-1,0),aimV=new T.Vector3();
+// 被發現之後，所有燈都轉過來照著雪橇
+function aimLights(o,t){const hot=st==='crash'&&said.spot;o.parts.forEach(([x,y,f],i)=>{if(hot){aimV.copy(craft.position);o.g.worldToLocal(aimV)}else{const a=f(t);aimV.set(a[0],a[1],0)}
+ const m=o.mesh[i];m.position.set(x,y,0);aimV.sub(m.position).normalize();if(hot){Q2.setFromUnitVectors(DOWN,aimV);m.quaternion.slerp(Q2,.12)}else m.quaternion.setFromUnitVectors(DOWN,aimV)})}
+// 世界座標的一點在時間 t 是否在光束裡，m 是額外的距離
+function litAt(p,t,m=0){for(const o of LIT){const dx=p.x-o.x,dz=p.z-o.z,f=dx*o.n-dz*o.c;if(Math.abs(f)>22+m)continue;const X0=dx*o.c+dz*o.n,Y0=p.y-o.y;
+  for(const[lx,ly,aim]of o.parts){const[a,b]=aim(t),l=Math.hypot(a-lx,b-ly),ux=(a-lx)/l,uy=(b-ly)/l,s=(X0-lx)*ux+(Y0-ly)*uy;if(s<0)continue;if(Math.hypot((X0-lx)*uy-(Y0-ly)*ux,f)<(R0+s*RK)*SAFE+m)return o}}return null}
+function siren(){for(let i=0;i<3;i++){tone(520,i*.62,.34,.16,'sawtooth',master,900);tone(900,i*.62+.31,.34,.16,'sawtooth',master,520)}}
+function spotted(why){if(st!=='fly')return;mark('crash','spot');show('crash');endT=0;Object.assign(said,{why,spot:1});hush();siren();say('warning',1);buzz([200,80,200],[.7,.9,.7]);shake=.6}
+let topBeep=0;
+function stepSneak(){if(!inDark()){if(!said.clear){said.clear=1;radio('r_hot',bi('rClear'))}return}
+ const h=headroom();if(h<0)return spotted('xHigh');if(litAt(P,T0))return spotted('xLit');
+ if(h<TOPW&&film.t>=topBeep){topBeep=film.t+.45;rwrTone('track')}}
+/* ---------- 計分：走完峽谷 60、投進目標 25、時間 15 ---------- */
+function sneakScore(){const T2=houses[houses.length-1],go=clamp(-P.z/LEVELS[lv].len,0,1),out=go>=1&&!said.why,a=out?(T2.hit===2?25:T2.hit?20:0):0,b=Math.floor(60*go),c=out?Math.round(15*clamp(1-Math.max(0,-left)/30,0,1)):0;return{a,b,c,go,n:0,m:0,T2,all:a+b+c}}
+const sneakRows=q=>[[bi('sCanyon'),Math.floor(q.go*100)+'%',q.b+' / 60'],[bi('sTarget'),q.a?bi('vErr',q.T2.miss.toFixed(1)):q.T2.miss!=null?bi('vMiss',Math.round(q.T2.miss)):bi('vNone'),q.a+' / 25'],[bi('sTime'),left>=0?bi('vLeft',left.toFixed(1)):bi('vOver',(-left).toFixed(1)),q.c+' / 15']];
 /* ---------- F-16 head-up display ---------- */
 const hc=$('hc'),g2=hc.getContext('2d');let pw=0,ph=0,pad=[0,0,0,0];
 function sizePfd(){const d=Math.min(devicePixelRatio||1,2);pw=VW();ph=VH();hc.width=pw*d;hc.height=ph*d;g2.setTransform(d,0,0,d,0,0);const q=document.createElement('div');q.style.cssText='position:fixed;padding:var(--t) var(--r) var(--b) var(--l)';$('root').append(q);const c=getComputedStyle(q);pad=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(parseFloat);q.remove()}
@@ -1200,6 +1260,8 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
   g2.fillStyle='rgba(0,24,10,.6)';g2.fillRect(xl+5,cy-11,40,22);pth(c=>{c.moveTo(xl,cy);c.lineTo(xl+5,cy-6);c.lineTo(xl+5,cy-11);c.rect(xl+5,cy-11,40,22);c.moveTo(xl,cy);c.lineTo(xl+5,cy+6)});tx(Math.round(kt),xl+42,cy+1,fs+1,'right');tx('C',xl+50,cy+1,11)}
  {const k=H/500;ln(xr,cy-H,xr,cy+H);for(let v=Math.ceil((ft-500)/100)*100;v<=ft+500;v+=100){const y=cy-(v-ft)*k,b=v%500===0;ln(xr,y,xr+(b?9:5),y);if(b&&Math.abs(y-cy)>14)tx((v/1000).toFixed(1).replace('.',','),xr+12,y,fs-1)}
   g2.fillStyle='rgba(0,24,10,.6)';g2.fillRect(xr-55,cy-11,50,22);pth(c=>{c.moveTo(xr,cy);c.lineTo(xr-5,cy-6);c.moveTo(xr,cy);c.lineTo(xr-5,cy+6);c.rect(xr-55,cy-11,50,22)});const r=Math.round(ft/10)*10;tx(r<1000?r:Math.floor(r/1000)+','+String(r%1000).padStart(3,'0'),xr-9,cy+1,fs,'right')}
+ // 潛行關卡：高度帶上的粗線是高度上限
+ if(inDark()){const y=Math.max(cy-H,cy-headroom()*FT*H/500);if(y<cy+H){pth(c=>{c.moveTo(xr-6,y);c.lineTo(xr+26,y);for(let i=0;i<4;i++){c.moveTo(xr+2+i*7,y);c.lineTo(xr+7+i*7,y-6)}},2.6);if(Math.abs(y-cy)>16)tx('CEIL',xr-10,y-1,fs-2,'right')}}
  // heading tape, kept at the top so the pipper has room below
  {const y=cy-hh-4,hd=((az/D2)%360+360)%360,w=Math.min(105,hw*.55),k=w/18;ln(cx,y+8,cx,y+15);for(let d=Math.ceil((hd-18)/5)*5;d<=hd+18;d+=5){const x=cx+(d-hd)*k;ln(x,y+6,x,y+(d%10?2:-1));if(d%10===0)tx(two(((d/10)%36+36)%36),x,y-9,fs-1,'center')}}
  // left block
@@ -1215,7 +1277,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  // auto-GCAS chevrons close in as time runs out, then the break X
  if(tHit<2.6&&warn!=='pullup'){const g=lerp(10,hw*.5,clamp((tHit-1.45)/1.15,0,1));for(const s of[-1,1])pth(c=>{c.moveTo(cx+s*(g+26),cy-26);c.lineTo(cx+s*g,cy);c.lineTo(cx+s*(g+26),cy+26)},2.6)}
  if(warn==='pullup'){const s=Math.min(hw,hh)*.6;if(blink)pth(c=>{c.moveTo(cx-s,cy-s);c.lineTo(cx+s,cy+s);c.moveTo(cx+s,cy-s);c.lineTo(cx-s,cy+s)},5);tx('PULL UP',cx,cy-s-14,24,'center')}
- else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[warn]||(chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
+ else{const m={terrain:'TERRAIN',obstacle:'OBSTACLE',sink:'SINK RATE',toolow:'TOO LOW',altitude:'ALTITUDE'}[inDark()&&headroom()<TOPW?'':warn]||(inDark()&&headroom()<TOPW?'CEILING':chased()?'BREAK':isA()&&AR.far?'TURN BACK':locked?'SAM LOCK':expo>.15?'SAM SEARCH':gLoad>.55?'G-LOC':slow2?'LOW SPEED':hurt?'WARN':'');if(m&&(blink||warn==='altitude'))tx(m,cx,cy-hh*.62,20,'center')}
  if(brake>.4)tx('BRK',f[0]+26,f[1]-14,13);else if(boosting)tx('AB'+(1+Math.round(clamp((abk-.35)/.65,0,1)*4)),f[0]+26,f[1]-14,13);else if(!auto&&thr>=1)tx('MIL',f[0]+26,f[1]-14,13)}
 
 /* ---------- 雷達警告器（仿 F-16 的 RWR） ----------
@@ -1321,11 +1383,12 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  let s=`<path d="${line}" stroke="#b9c8df" stroke-width="15" stroke-linejoin="round"/><path d="${line}" stroke="#2b3a8c" stroke-width="2" stroke-dasharray="6 4"/>`;
  for(const[d]of L.obs){const[x,y]=p(d);s+=`<path d="M${x-7} ${y}h14" stroke="#1a2440" stroke-width="2.5"/>`}
  for(const[d,o]of L.houses){const[x,y]=p(d,o<0?-15:15);s+=`<path d="M${x-6} ${y+5}v-6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00"/>`}
+ for(const[d]of L.lights||[]){const[x,y]=p(d);s+=`<circle cx="${x}" cy="${y}" r="4.500" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.500"/>`}
  const[tx,ty]=p(end),[sx,sy]=p(0),lab=(x,y,t,c='')=>`<text class="${c}" x="${x>w*.6?x-14:x+14}" y="${y+4}" text-anchor="${x>w*.6?'end':'start'}">${en(t)}<tspan class="s" lang="${LANGS[lang2][2]}" x="${x>w*.6?x-14:x+14}" dy="13">${sub2(t)}</tspan></text>`;
  s+=`<circle cx="${tx}" cy="${ty}" r="8" fill="#fbf7ea" stroke="#c01f29" stroke-width="2.5"/><circle cx="${tx}" cy="${ty}" r="3" fill="#c01f29" stroke="none"/><path d="M${sx} ${sy-7}l6 13-6-3-6 3z" fill="#2b3a8c" stroke="none"/>`+lab(tx,ty,'target','t')+lab(sx,sy-6,'begin');
  $('chart').setAttribute('viewBox',`0 0 ${w} ${h}`);$('chart').innerHTML=s;$('pname').innerHTML=bi('m'+lv);
- $('legend').innerHTML=`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span><span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
- $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
+ $('legend').innerHTML=(L.lights?`<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.5"/></svg>${bi('lights',L.lights.length)}</span>`:`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span>`)+`<span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
+ $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],L.dark?['ceil',Math.round(pts.reduce((m,[,d])=>d<L.len?Math.min(m,ceilY(-d)):m,1e9))+'+ m']:['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').children[lv].focus({preventScroll:true})};
 $('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
@@ -1359,7 +1422,7 @@ function pose(){const f=film.f;let i=clamp(film.i,0,f.length-2);while(i>0&&f[i][
 const nearHit=()=>film.cam===0&&film.ev.find(e=>e.k==='hit'&&film.at>e.t-1.5&&film.at<e.t+1.2);
 function stepFilm(dt){if(film.hold){return}const D=filmEnd(),was=film.at,r=film.rate*(nearHit()?.45:1);film.at=Math.min(D,was+dt*r);pose();stepStars(dt*r);
  for(const l of[gifts,rockets])for(const o of l)if(o.m.visible)puff(o.p.x,o.p.y,o.p.z,0,l===rockets?2:0,0,l===rockets?'#ffb36a':'#ffd98a',l===rockets?3.4:1.4,.9,0);
- for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'){wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
+ for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='crash'){wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
  if(film.at>=D){film.hold=true;film.done=true}else film.done=false}
 const clear=(x,y,z)=>{for(let i=1;i<12;i++){const k=i/12,a=lerp(x,P.x,k),b=lerp(y,P.y,k),c=lerp(z,P.z,k);if(b<surf(a,c)+1)return false}return true};
 function newShot(){const k=film.cam?CAMS[film.cam][0]:SEQ[film.n++%SEQ.length],s={k,t:0,side:film.n%4<2?1:-1,pos:new T.Vector3()};
@@ -1723,7 +1786,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}
