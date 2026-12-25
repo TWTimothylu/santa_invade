@@ -29,6 +29,7 @@ RADIO = {"r_go": ("Santa One, you are cleared into the canyon. Stay low, stay fa
          "r_climb": ("Climb, climb! Get out of there!", 1.2), "r_home": ("Mission complete. Merry Christmas, Santa One.", 1.1)}
 
 
+TEMPO = 1.3   # 座艙警告全部加速的倍率，音高不變；塔台不套用
 CH = 1.05   # Chaff 的 ch 語速，越慢氣音越長
 
 
@@ -36,10 +37,10 @@ def frames(x, n):
     return np.sqrt(np.mean(x[: len(x) // n * n].reshape(-1, n) ** 2, axis=1) + 1e-12)
 
 
-def trim(x):
+def trim(x, floor=0.004, tail=4):
     n = RATE // 200
-    on = np.flatnonzero(frames(x, n) > np.abs(x).max() * 0.004)   # 門檻要低，不然會切掉 P 的爆破音
-    x = x[max(0, on[0] - 2) * n : (on[-1] + 4) * n].copy()
+    on = np.flatnonzero(frames(x, n) > np.abs(x).max() * floor)   # 門檻要低，不然會切掉 P 的爆破音
+    x = x[max(0, on[0] - 2) * n : (on[-1] + tail) * n].copy()
     k = RATE // 400
     x[:k] *= np.linspace(0, 1, k)
     x[-k:] *= np.linspace(1, 0, k)
@@ -115,6 +116,29 @@ def clip_r(x, keep):
     return x
 
 
+def hurry(x, k):
+    """加速 k 倍但維持音高（WSOLA）：每次往前跳 k 倍的距離，再找波形最吻合的位置疊接。"""
+    n, h, seek = RATE // 40, RATE // 80, RATE // 125   # 25 ms 的窗、12.5 ms 一格、前後各找 8 ms
+    win = np.hanning(n + 1)[:n]
+    pad = np.concatenate([np.zeros(h), x, np.zeros(n * 2 + seek)])
+    total = int(len(x) / k)
+    y, at = np.zeros(total + n * 3), 0
+    for i in range(total // h + 2):
+        want = int(i * h * k)
+        if i:
+            ideal = pad[at + h : at + h + n]
+            if len(ideal) < n:
+                break
+            spots = range(max(0, want - seek), min(len(pad) - n, want + seek) + 1)
+            at = max(spots, key=lambda p: pad[p : p + n] @ ideal / (np.linalg.norm(pad[p : p + n]) + 1e-3), default=None)
+            if at is None:
+                break
+        y[i * h : i * h + n] += pad[at : at + n] * win
+    y = y[h : h + total]
+    y[-h // 4 :] *= np.linspace(1, 0, len(y[-h // 4 :]))
+    return y
+
+
 def level(x, db):
     f = frames(x, RATE // 50)
     x = x * 10 ** (db / 20) / np.sqrt(np.mean(f[f > f.max() * 0.1] ** 2))
@@ -130,7 +154,8 @@ def main(args):
             words = []
             for w in text.lstrip("/").split("|"):
                 a, sr = k.create(w, voice=voice, speed=speed / pitch, lang="en-us", is_phonemes=text[0] == "/")
-                w = trim(resample(a, int(len(a) / pitch)))
+                w = resample(a, int(len(a) / pitch))
+                w = trim(w) if top == 8000 else trim(w, 0.012, 2)   # 重視子音的兩句保留完整頭尾
                 if n == "counter":   # Chaff：只加強 Ch，ff 壓低；Flare：r 收短
                     w = crisp(w, 3, 0) if words else swap_ch(crisp(w, 0, -7), trim(k.create("ʧʃˈæf!", voice="af_kore", speed=CH, lang="en-us", is_phonemes=True)[0]), 0.55)
                     w = clip_r(w, 0.2) if words else w
@@ -139,8 +164,9 @@ def main(args):
             if n == "pullup":
                 x = crisp(x, 15)
             x = sosfilt(butter(6, top, fs=RATE, output="sos"), sosfilt(butter(2, 200, "highpass", fs=RATE, output="sos"), x))
+            x = hurry(x, TEMPO)
             x *= 0.85 / np.abs(x).max()
-            x = np.concatenate([x] + [np.zeros(int(RATE * (0.07 if n == "pullup" else 0.2))), x] * (times - 1))
+            x = np.concatenate([x] + [np.zeros(int(RATE * (0.07 if n == "pullup" else 0.2) / TEMPO)), x] * (times - 1))
         else:
             text, speed = RADIO[n]
             a, sr = k.create(text, voice="am_michael", speed=speed, lang="en-us")
