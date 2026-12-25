@@ -59,8 +59,8 @@ const LEVELS=[
   turns:[[2000,0],[800,6],[600,6],[1000,0],[5200,0]],houses:[[6300,0]],obs:[],
   sun:[-.5,.42,.35],top:'#2f62b5',mid:'#8fb4e6',low:'#ffe2bd',lit:'#ffe6c2',mist:[-10,46,.2],cloud:.3,fog:.00026,stars:0,night:0,sea:null,rock:'#6c7488',wood:'#2a4a3c',pal:['#d3dceb','#c0cce0','#868fa2',-150,120],water:['#23365f','#3f5a72'],tree:'pineS'}];
 const STORY=3,TRAIN=5,isA=()=>!!LEVELS[lv].arena,isT=()=>!!LEVELS[lv].school;   // 前三關是主線，結局只看這三關
-let lv=0,save={best:[],open:0,assist:true,picked:false,music:true,tilt:true,inv:false,won:null,fin:false,school:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
-try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best))save={...save,...s,sens:{...save.sens,...s.sens}}}catch(e){}
+let lv=0,save={best:[],open:0,assist:true,picked:false,mute:false,vol:{all:1,voice:1,warn:1,music:1,fx:1,amb:1},tilt:true,inv:false,fp:false,won:null,fin:false,school:false,sens:{tr:1,tp:1,sr:1,sp:1,cr:.4,cp:.4}};
+try{const s=JSON.parse(localStorage.getItem('sleighStrike1')||'null');if(s&&Array.isArray(s.best)){save={...save,...s,sens:{...save.sens,...s.sens},vol:{...save.vol,...s.vol}};if(s.music===false&&!s.vol)save.vol.music=0;delete save.music}}catch(e){}
 // 每一關是否投進過主目標。舊存檔沒有這一欄：沒投進主目標最多 72 分，超過就一定投進過
 if(!Array.isArray(save.won))save.won=LEVELS.slice(0,STORY).map((l,i)=>(save.best[i]||0)>72);
 const allWon=()=>LEVELS.slice(0,STORY).every((l,i)=>save.won[i]);

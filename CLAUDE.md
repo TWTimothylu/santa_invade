@@ -29,13 +29,13 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | `src/models.js` | 還原 Blender 模型 `geo(名稱)`、禮物換色 `dyed()`、金屬與亮漆的 shader `lacquer()` |
 | `src/kit.js` | 渲染器、霧、天空、地面與水的 shader、雪橇隊的組裝與跑步動作 `gallop()`、粒子 `puff`（沿用自「聖誕雪橇降落」） |
 | `src/world.js` | `build()` 建關卡：地形、障礙物、房子、雪人；`guide()` 安全航線；`hitObs()` 碰撞；`applyEnv()` 天空與光線 |
-| `src/audio.js` | 語音優先順序 `RANK`、F-16 蜂鳴聲 `RWR`、低速警告、配樂 |
+| `src/audio.js` | 語音優先順序 `RANK`、F-16 蜂鳴聲 `RWR`、低速警告、配樂、混音 `BUS` |
 | `src/flight.js` | 狀態、輸入、氣動模型、自動駕駛、投放與 CCIP、飛彈、GPWS、任務流程、`step()` |
 | `src/pad.js` | 手把：挑選裝置、飛行按鍵、選單焦點移動 `padFrame()` |
 | `src/arena.js` | 生存關卡：SAM 視線與發射、飛彈物理 `flyRocket()`、送達補給、計分、小地圖 `scope()`、首頁地圖 |
 | `src/sneak.js` | 潛行關卡：探照燈的模型與判定、高度上限、被發現 `spotted()`、計分 |
 | `src/school.js` | 教學關：課程 `LESSONS`、過關條件 `DO`、說明卡與示意圖、任務提示、這一關的 SAM |
-| `src/screens.js` | F-16 HUD、`draw()`、投放小重播、任務重播、靈敏度、選單、主迴圈 |
+| `src/screens.js` | F-16 HUD、`draw()`、投放小重播、任務重播、設定頁、選單、主迴圈 |
 | `src/actors.js` | 動畫的角色與場景：`person()`（米亞、爸爸、精靈）、`bust()`（聖誕老人）、`arm()` 會彎的手臂與手勢、`room()`、`carrier()`，插在 `intro.js` 的 `@@ACTORS` 位置 |
 | `src/intro.js` | 58 秒開場動畫，插在 `screens.js` 的 `@@INTRO` 位置 |
 | `src/ending.js` | 38 秒結尾動畫的分鏡、字幕與合成配樂，插在 `intro.js` 的 `@@ENDING` 位置，共用開場的角色和播放器 |
@@ -50,6 +50,8 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 - **狀態** `st`：`home`、`intro`、`fly`、`crash`、`pause`、`end`、`replay`、`brief`（教學關的說明卡，遊戲停住）。物理固定 1/60 秒一步。
 - **氣動**：1 G 失速 55 m/s，最佳轉彎速度約 165 m/s（可拉到 9 G）。FBW 限制攻角約 21.5 度。輔助模式的左右是坡度，真實模式是滾轉率。
 - **油門**：一支桿，`thr` 0–1 是到軍用推力（`MIL` 0.64），1–`THR_TOP` 是後燃器（全開 `AB` 1.20）。卡點在 `moveThr()`，要多推 `GATE` 才跨得過；一律用 `moveThr()` 移動，不要直接改 `thr`（自動駕駛除外）。沒燃料或受損時進不了 A/B。
+- **設定頁**：所有設定都在 `#set`，分操控、靈敏度、聲音、顯示四頁（`setPg`），首頁、暫停和結算共用同一個入口 `openSet()`。新設定加進適合的分頁（開關寫在 `drawSet()` 和 `OPT`，滑桿寫在 `AX`），不要另外在首頁加按鈕。結算面板用 `panel(() => [...])` 傳函式，換語言後才能重畫。
+- **混音**：`save.vol` 有 `all`（總音量）和五路 `voice`、`warn`、`music`、`fx`、`amb`，1 是原本的平衡，分路最大 1.5；靜音是 `save.mute`。新聲音一律接到 `BUS` 裡對應的那一路，不要直接接 `master`；只有開場的 mp3 例外（已混成一軌，只跟總音量）。
 - **操控曲線**：`save.sens` 的 `tr`、`tp`、`sr`、`sp` 是靈敏度倍率，`cr`（左右）、`cp`（俯仰）是反應曲線 0–1，由 `flight.js` 的 `soft()` 計算，預設 0.4。曲線套用在傾斜、搖桿和手把，鍵盤沒有推桿量所以不套用；推到底一律是 1。
 - **手把**：`padFrame()` 每格讀一次，取最近有動作的那支，不要直接用 `getGamepads()[0]`（常是空的）。選單用十字鍵移動焦點，新畫面要讓 `padLayer()` 認得；`.pf` 是焦點外框。震動用 `buzz(手機, 手把)` 或 `padKick(重, 輕, 秒)`，持續性的在 `padRumble()`。
 - **關卡**：`turns` 是 [路段長, 結束時的航向角]，房子前要留約 500 公尺直線才瞄得準；轉彎太急會超過可飛的 G。改完用 autopilot 確認。

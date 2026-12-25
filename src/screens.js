@@ -115,7 +115,7 @@ function draw(dt){
  if(st==='fly'){paintThr();drawJoy();const s=lang2+flares;if($('flare').dataset.n!==s){$('flare').dataset.n=s;$('flare').innerHTML=bi('flare')+`<u>${flares}</u>`}}
  hudDraw();
  if(ac&&ac.state==='running'){const n=ac.currentTime,on=st==='fly'||st==='crash'||st==='replay'&&!film.hold,k=clamp(sp/220,.2,1.3);windG.gain.setTargetAtTime(on?k*k*.2:st==='home'?.03:0,n,.15);wind.frequency.setTargetAtTime(380+k*900+Math.max(0,nz-1)*60,n,.12);boomG.gain.setTargetAtTime(on?.12+n1*.16+(boosting?.35:0):0,n,.12);boom.frequency.setTargetAtTime(boosting?340:130+n1*80,n,.1);
-  const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(save.music?(sayNow?.2:.46):0,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013)}}if(st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
+  const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(sayNow&&save.vol.voice?.2:.46,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013,'sine',BUS.amb)}}if(n<mixEnd||st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
  if(st==='intro'){intro.paint(intro.frame());intro.text()}else R.render(S,cam);drawReplay(dt)}
 let bellT=0;
 
@@ -145,8 +145,8 @@ const STAR='<path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.3 3.6 1.5-7.1L
 function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hidden=false;
  $('miss').innerHTML=[TRAIN,...LEVELS.keys()].slice(0,LEVELS.length).map(i=>{if(i===TRAIN)return`<button data-i="${i}" aria-pressed="${i===lv}"><span>${bi('m'+i)}</span><i></i><em class="no">${bi(save.school?'tDone':'tFirst')}</em></button>`;const b=save.best[i]||0,n=b?starsFor(save.won[i],b,i):0;return`<button data-i="${i}" aria-pressed="${i===lv}" aria-label="${en('m'+i)}, ${b?`${n} of 3 stars, best score ${b}`:'not flown yet'}"><span>${bi('m'+i)}</span><i class="pips">${[0,1,2].map(k=>`<svg viewBox="0 0 24 24" class="${k<n?'on':''}">${STAR}</svg>`).join('')}</i><em class="${b?'':'no'}">${b||bi('unflown')}</em></button>`}).join('');
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
- $('mus').innerHTML=bi(save.music?'musOn':'musOff');$('fin').hidden=!allWon();
- $('tilt').hidden=!coarse;$('tilt').innerHTML=bi(!save.tilt?'tiltOff':gyro?'tiltOn':'tiltAsk');$('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
+ $('fin').hidden=!allWon();
+ $('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
  $('keys').innerHTML=(PAD.on&&VH()<=480?'':'<p>'+bi(save.assist?'hAssist':'hReal')+'</p>')+(coarse&&!PAD.on?'<p>'+bi('hTouch')+'</p>':'<ul>'+(PAD.on?padKeys():[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']]).map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
  for(const b of $('ask').children){const top=(b.dataset.m==='1')===(save.picked?save.assist:true);b.className=top?'top':'';b.lastChild.innerHTML=top?bi(save.picked?'tagLast':'tagRec'):''}
  chart(L)}
@@ -169,21 +169,22 @@ function chart(L){const end=L.len+TGT,r=$('chart').getBoundingClientRect(),W=sid
  $('legend').innerHTML=(L.lights?`<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="#ffd35c" stroke="#7a4b00" stroke-width="1.5"/></svg>${bi('lights',L.lights.length)}</span>`:`<span><svg viewBox="0 0 14 14"><path d="M1 12V6l6-5 6 5v6z" fill="#e09a00" stroke="#7a4b00" stroke-width="1"/></svg>${bi('houses',L.houses.length)}</span>`)+`<span><svg viewBox="0 0 14 14"><path d="M0 7h14" stroke="#1a2440" stroke-width="2.5"/></svg>${bi('obstacles',L.obs.length)}</span>`;
  $('facts').innerHTML=[['dist',(end/1000).toFixed(1)+' km'],['limit',L.par+' s'],L.dark?['ceil',Math.round(pts.reduce((m,[,d])=>d<L.len?Math.min(m,ceilY(-d)):m,1e9))+'+ m']:['radar',L.ceil+' m']].map(([k,v])=>`<div><dt>${bi(k)}</dt><dd>${v}</dd></div>`).join('')}
 $('miss').onclick=e=>{const b=e.target.closest('button');if(!b)return;lv=+b.dataset.i;build();home();$('miss').querySelector(`[data-i="${lv}"]`).focus({preventScroll:true})};
-$('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};$('mus').onclick=()=>{save.music=!save.music;keep();menu()};
+$('mode').onclick=()=>{save.assist=!save.assist;save.picked=true;keep();menu()};
 // where the browser allows it (Android), go full screen and hold the screen in landscape; elsewhere the turned page does the job
 let noWide=false;function goWide(){if(!coarse||noWide)return;try{const e=document.documentElement,go=()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{});if(document.fullscreenElement)go();else e.requestFullscreen?.({navigationUI:'hide'})?.then(go).catch(()=>{})}catch(e){}}
 // 選單上的全螢幕按鈕。玩家自己按離開後，出擊時就不再自動進全螢幕（noWide）
 const fullEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFull=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
-function paintFull(){const on=!!fullEl(),k=on?'fullOff':'fullOn';for(const b of document.querySelectorAll('.full')){b.hidden=!canFull;b.title=pl(k);b.setAttribute('aria-label',en(k));b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}}
+function paintFull(){const on=!!fullEl(),k=on?'fullOff':'fullOn';for(const b of document.querySelectorAll('.full')){b.hidden=!canFull;b.title=pl(k);b.setAttribute('aria-label',en(k));b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}if(!$('set').hidden)drawSet()}
 async function flipFull(){const d=document,e=d.documentElement;try{if(fullEl()){noWide=true;await(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{noWide=false;await(e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen())}}catch(q){}}
 for(const b of document.querySelectorAll('.full'))b.onclick=flipFull;for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,paintFull);
 let starting=false;$('go').onclick=async()=>{if(starting)return;starting=true;audio();if(coarse&&save.tilt)await enableTilt();goWide();starting=false;start();if(coarse&&save.tilt&&!gyro){menu();setTimeout(()=>st==='fly'&&radio(null,bi('rNoGyro')),3500)}};
-$('tilt').onclick=async()=>{if(starting)return;if(save.tilt&&gyro){save.tilt=false;gyro=false;zero=last=null;tiltMsg=''}else{starting=true;save.tilt=true;tiltMsg='';$('tilt').innerHTML=bi('tiltWait');await enableTilt(true);starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu()};
-$('view').onclick=()=>{fp=!fp;camSnap=true};
-function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(-1,bi('paused'),[],'play')}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
-function panel(n,msg,rows,act){$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('again').innerHTML=bi(!isT()?'refly':act==='play'?'tSkip':'tAgain');$('sens2').hidden=act!=='play'&&act!=='retry';$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final';$('mute').innerHTML=bi(mute?'sndOn':'sndOff')}
+// 開關傾斜操控。iOS 要在點擊當下要求權限，enableTilt() 前面不能有 await
+async function setTilt(on){if(starting)return;tiltMsg='';if(!on){save.tilt=false;gyro=false;zero=last=null}else{starting=true;save.tilt=true;const p=enableTilt(true);tiltMsg='tiltWait';drawSet();await p;if(tiltMsg==='tiltWait')tiltMsg='';starting=false;if(!gyro&&(inApp()||mState==='unavailable'))appNotice(inApp())}keep();menu();drawSet()}
+const setView=v=>{fp=save.fp=v;camSnap=true;keep()};$('view').onclick=()=>setView(!fp);fp=save.fp;
+function doPause(){if(st!=='fly')return;prev=st;show('pause');panel(()=>[-1,bi('paused'),[],'play'])}$('pause').onclick=doPause;document.addEventListener('visibilitychange',()=>{if(document.hidden){doPause();ac?.suspend?.()}else ac?.resume?.()});
+let pnl=null;function panel(f){if(f)pnl=f;const[n,msg,rows,act]=pnl();$('stars').hidden=n<0;$('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.7l-6.300 3.600 1.500-7.100L1.800 9.400l7.200-.800z"/></svg>`).join('');$('msg').innerHTML=msg;$('sub').innerHTML=rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');const m=$('main');m.dataset.do=act;m.innerHTML=bi(act==='play'?'resume':act);$('again').hidden=act==='again';$('again').innerHTML=bi(!isT()?'refly':act==='play'?'tSkip':'tAgain');$('watch').hidden=act!=='next'&&act!=='again'&&act!=='final'}
 $('main').onclick=()=>{const a=$('main').dataset.do;if(a==='play'){zero=null;show('fly')}else if(a==='retry')respawn();else if(a==='final')intro.ending();else{if(a==='next'){lv++;build()}if(a==='grad'){lv=0;build()}start()}};
-$('again').onclick=()=>isT()&&st==='pause'?nextLesson():start();$('toHome').onclick=home;$('mute').onclick=()=>{mute=!mute;if(ac)master.gain.value=mute?0:.85;$('mute').innerHTML=bi(mute?'sndOn':'sndOff')};
+$('again').onclick=()=>isT()&&st==='pause'?nextLesson():start();$('toHome').onclick=home;
 
 /* ---------- mission replay ---------- */
 const CAMS=[['auto','cAuto'],['chase','cChase'],['road','cRoad'],['cock','cCock']],SEQ=['road','chase','road','front','orbit'];
@@ -226,23 +227,55 @@ $('rspeed').onclick=()=>{film.rate={1:2,2:4,4:.5}[film.rate]||1;barDraw()};$('rc
  e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>on=null);
  e.addEventListener('keydown',v=>{const d=v.key==='ArrowRight'?5:v.key==='ArrowLeft'?-5:0;if(d){v.preventDefault();v.stopPropagation();jump(film.at+d)}})}
 
-/* ---------- sensitivity ---------- */
-const AX=[['tr'],['tp'],['sr'],['sp'],['cr'],['cp']],SMIN=.5,SMAX=2.5,isC=k=>k[0]==='c';   // cr、cp 是反應曲線，0–100%
-$('axes').innerHTML=AX.map(([k])=>`<div class="ax"><span id="l-${k}" data-t="${k}"></span><div class="sl" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="${isC(k)?0:50}" aria-valuemax="${isC(k)?100:250}"><i></i><u></u></div><b id="v-${k}"></b></div>`).join('');
+/* ---------- 設定頁 ----------
+   四個分頁：ctl 操控、sens 靈敏度、snd 聲音、dsp 顯示。滑桿都列在 AX，開關類都寫在 drawSet() 的 OPT。
+   首頁、暫停和結算都從這裡進來；新增設定時放進適合的分頁，不要另外在首頁加按鈕。 */
+const AX=['tr','tp','sr','sp','cr','cp'],VX=Object.keys(save.vol),SMIN=.5,SMAX=2.5,isC=k=>k[0]==='c',isV=k=>VX.includes(k),VMAX=k=>k==='all'?1:1.5;   // cr、cp 是反應曲線，0–100%
+const slide=k=>`<div class="ax"><span id="l-${k}" data-t="${isV(k)?'v_'+k:k}"></span><div class="sl${isV(k)&&k!=='all'?' mix':''}" id="s-${k}" role="slider" tabindex="0" aria-labelledby="l-${k}" aria-valuemin="${isC(k)||isV(k)?0:50}" aria-valuemax="${isV(k)?VMAX(k)*100:isC(k)?100:250}"><i></i><u></u></div><b id="v-${k}"></b></div>`;
+$('axes').innerHTML=AX.map(slide).join('');$('vols').innerHTML=VX.map(slide).join('');
 // 100% sits in the middle of the track
 const toPos=s=>s<1?(s-SMIN)/(1-SMIN)/2:.5+(s-1)/(SMAX-1)/2,toSens=p=>p<.5?SMIN+p*2*(1-SMIN):1+(p-.5)*2*(SMAX-1);
 // 曲線圖：橫軸是推桿量，縱軸是輸出；圓點是目前的輸入
 function crvPath(c){let d='M0 100';for(let i=1;i<=20;i++)d+=`L${i*5} ${(100-soft(i/20,c)*100).toFixed(1)}`;return d}
 function crvDot(id,v,c){v=Math.min(1,Math.abs(v));let a=0,b=1;for(let i=0;i<12;i++){const m=(a+b)/2;soft(m,c)<v?a=m:b=m}$(id).setAttribute('cx',v?b*100:0);$(id).setAttribute('cy',100-v*100)}
-function drawSens(){for(const k of['cr','cp'])$('p-'+k).setAttribute('d',crvPath(save.sens[k]));for(const[k]of AX){const s=save.sens[k],p=(isC(k)?s:toPos(s))*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}$('inv').innerHTML=bi(save.inv?'invOn':'invOff');$('inv').setAttribute('aria-pressed',save.inv)}
-const setSens=(k,s)=>{save.sens[k]=clamp(Math.round(s*20)/20,isC(k)?0:SMIN,isC(k)?1:SMAX);drawSens()};
-for(const[k]of AX){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;const p=clamp((at2(v).x-a.x)/w,0,1);setSens(k,isC(k)?p:toSens(p))};
- e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{on=null;keep()});
- e.addEventListener('keydown',v=>{const d=/Right|Up/.test(v.key)?1:/Left|Down/.test(v.key)?-1:0;if(d){v.preventDefault();v.stopPropagation();setSens(k,save.sens[k]+d*.05);keep()}})}
+let setPg='ctl';
+const seg=(id,on,l)=>`<div class="seg" data-o="${id}">${l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(on)===String(v)}">${bi(t)}</button>`).join('')}</div>`,YN=[[false,'off'],[true,'on']];
+const optRow=(t,d,ctl)=>`<div class="opt"><div>${bi(t)}${d?`<p>${bi(d)}</p>`:''}</div>${ctl}</div>`;
+function drawSet(){for(const b of $('stabs').children)b.setAttribute('aria-selected',b.dataset.p===setPg);for(const p of document.querySelectorAll('#set .page'))p.hidden=p.id!=='p_'+setPg;
+ for(const k of['cr','cp'])$('p-'+k).setAttribute('d',crvPath(save.sens[k]));
+ for(const k of[...AX,...VX]){const s=isV(k)?save.vol[k]:save.sens[k],p=(isV(k)?s/VMAX(k):isC(k)?s:toPos(s))*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}
+ // 開關會整排重畫，重畫後把焦點接回同一個按鈕
+ const a=document.activeElement,o=a?.closest?.('.seg')?.dataset.o,v=a?.dataset?.v;
+ $('p_ctl').innerHTML=optRow('control',save.assist?'hAssist':'hReal',seg('assist',save.assist,[[true,'assist'],[false,'real']]))+optRow('inv',save.inv?'invY':'invN',seg('inv',save.inv,YN))+(coarse?optRow('tilt',tiltMsg||(save.tilt?gyro?'tiltY':'tiltAsk':'tiltN'),seg('tilt',save.tilt&&gyro,YN)):'');
+ $('o_dsp').innerHTML=optRow('camera','camTip',seg('fp',fp,[[false,'cChase'],[true,'cCock']]))+(canFull?optRow('full','',seg('full',!!fullEl(),YN)):'');
+ $('o_mute').innerHTML=optRow('sound','',seg('mute',!save.mute,YN));
+ $('sreset').hidden=setPg!=='sens'&&setPg!=='snd';
+ if(o)$('set').querySelector(`[data-o="${o}"] [data-v="${v}"]`)?.focus({preventScroll:true})}
+const OPT={assist:v=>{save.assist=v;save.picked=true},inv:v=>{save.inv=v},tilt:v=>setTilt(v),fp:setView,full:v=>{if(v!==!!fullEl())flipFull()},mute:v=>{save.mute=!v;audio();setMix()}};
+$('set').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;OPT[b.parentNode.dataset.o](b.dataset.v==='true');keep();menu();drawSet()});
+const setPage=k=>{setPg=k;drag=null;zero=null;drawSet()};
+$('stabs').onclick=e=>{const b=e.target.closest('button');if(b)setPage(b.dataset.p)};
+$('stabs').onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d)turnTab(d)};
+function turnTab(d){const l=[...$('stabs').children],i=l.findIndex(b=>b.dataset.p===setPg),b=l[(i+d+l.length)%l.length];setPage(b.dataset.p);b.focus({preventScroll:true})}
+/* 調音量時放一小段那一類的聲音；「試聽混音」則全部一起放，暫停時也聽得到配樂 */
+let vTest=null,vWait=0;
+function hear(k){audio();if(!ac||save.mute)return;const all=k==='all';
+ if(k==='music'||all){mu.n=8;mixEnd=ac.currentTime+(all?4.5:2.6)}
+ if(k==='voice'||all){try{vTest?.stop()}catch(e){}vTest=play('counter',1.25)}
+ if(k==='warn'||all){const t=all?1.3:0;chop(500,.025,.025,.4,t);chop(500,.025,.025,.4,t+.8)}
+ if(k==='fx'||all){const t=all?2.7:0;tone(90,t,.6,.42,'sine',BUS.fx,30);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),t+i*.06,.6,.14))}
+ if(k==='amb'||all){const n=ac.currentTime,d=all?4:1.8,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;s.loop=true;q.type='bandpass';q.frequency.value=950;q.Q.value=.6;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.12,n+.25);g.gain.setValueAtTime(.12,n+d-.4);g.gain.linearRampToValueAtTime(0,n+d);s.connect(q);q.connect(g);g.connect(BUS.amb);s.start();s.stop(n+d);for(let i=0;i<d*4;i++)for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),i*.24,.1,.013,'sine',BUS.amb)}}
+const hearSoon=k=>{clearTimeout(vWait);vWait=setTimeout(()=>hear(k),260)};
+$('vtest').onclick=()=>{if(ac?.currentTime<mixEnd)return;hear('all')};
+const setVal=(k,s)=>{s=Math.round(s*20)/20;if(isV(k)){save.vol[k]=clamp(s,0,VMAX(k));setMix()}else save.sens[k]=clamp(s,isC(k)?0:SMIN,isC(k)?1:SMAX);drawSet()};
+for(const k of[...AX,...VX]){const e=$('s-'+k);let on=null;const go=v=>{const r=e.getBoundingClientRect(),a=at2({clientX:r.left,clientY:side?r.top:r.bottom}),w=side?r.height:r.width;const p=clamp((at2(v).x-a.x)/w,0,1);setVal(k,isV(k)?p*VMAX(k):isC(k)?p:toSens(p))};
+ e.addEventListener('pointerdown',v=>{on=v.pointerId;e.setPointerCapture?.(on);go(v)});e.addEventListener('pointermove',v=>{if(v.pointerId===on)go(v)});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{if(on===null)return;on=null;keep();if(isV(k))hear(k)});
+ e.addEventListener('keydown',v=>{const d=/Right|Up/.test(v.key)?1:/Left|Down/.test(v.key)?-1:0;if(d){v.preventDefault();v.stopPropagation();setVal(k,(isV(k)?save.vol:save.sens)[k]+d*.05);keep();if(isV(k))hearSoon(k)}})}
 const dot=$('dot');dot.addEventListener('pointerdown',e=>{const p=at2(e);drag={id:e.pointerId,dx:0,dy:0,ox:p.x,oy:p.y};dot.setPointerCapture?.(e.pointerId)});dot.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id)push(e)});for(const n of['pointerup','pointercancel'])dot.addEventListener(n,()=>drag=null);
-const openSens=()=>{$(st==='pause'?'panel':'home').hidden=true;$('set').hidden=false;zero=null;drawSens()};$('sens').onclick=$('sens2').onclick=openSens;
-$('sdone').onclick=()=>{keep();drag=null;zero=null;$('set').hidden=true;$(st==='home'?'home':'panel').hidden=false};$('sreset').onclick=()=>{for(const[k]of AX)save.sens[k]=isC(k)?.4:1;save.inv=false;keep();drawSens()};$('inv').onclick=()=>{save.inv=!save.inv;keep();drawSens()};
-function tryStick(dt){if($('set').hidden)return;if(st!=='home')readInput(dt);crvDot('d-cr',inp.x,save.sens.cr);crvDot('d-cp',inp.y,save.sens.cp);dot.firstElementChild.style.transform=`translate(${inp.x*(dot.clientWidth/2-10)}px,${(save.inv?-1:1)*inp.y*(dot.clientWidth/2-10)}px)`}
+const openSet=()=>{$('panel').hidden=$('home').hidden=true;$('set').hidden=false;zero=null;setPage('ctl');if(!PAD.on&&!coarse)$('stabs').firstElementChild.focus({preventScroll:true})};$('sets').onclick=$('sets2').onclick=openSet;
+$('sdone').onclick=()=>{keep();drag=null;zero=null;clearTimeout(vWait);mixEnd=0;$('set').hidden=true;if(st==='home'){$('home').hidden=false;menu()}else{$('panel').hidden=false;panel()}};
+$('sreset').onclick=()=>{if(setPg==='snd'){for(const k of VX)save.vol[k]=1;setMix()}else for(const k of AX)save.sens[k]=isC(k)?.4:1;keep();drawSet()};
+function tryStick(dt){if($('set').hidden||setPg!=='sens')return;if(st!=='home')readInput(dt);crvDot('d-cr',inp.x,save.sens.cr);crvDot('d-cp',inp.y,save.sens.cp);dot.firstElementChild.style.transform=`translate(${inp.x*(dot.clientWidth/2-10)}px,${(save.inv?-1:1)*inp.y*(dot.clientWidth/2-10)}px)`}
 
 let t0=0,stop=false,slow=0,dpr=Math.min(devicePixelRatio||1,2);
 function pace(dt){if(st==='pause'||dt<=0||dt>.09)return;slow=slow*.985+(dt>.024?1:0)*.015;if(slow>.6&&dpr>1){dpr=Math.max(1,dpr-.25);slow=0;R.setPixelRatio(dpr);resize()}}
@@ -253,13 +286,13 @@ $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b||intro.gate)
 const toMenu=()=>{film_=false;$('splash').hidden=true;turnPage();resize();firstStop();home()};$('sno').onclick=toMenu;
 $('film').onclick=()=>{film_=true;turnPage();resize();intro.play()};$('fin').onclick=()=>intro.ending();$('iskip').onclick=()=>intro.end(false);
 // 切換副語言：重畫固定文字、選單，並讓動畫字幕跟著換
-const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu()};
+const setLang=k=>{lang2=save.lang=k;keep();intro.lang=k==='off'?'en':k;paintText();paintFull();menu();if(!$('set').hidden)drawSet()};
 for(const e of document.querySelectorAll('.lang'))e.onclick=v=>{const k=v.target.closest('button')?.dataset.l;if(k){setLang(k);e.querySelector(`[data-l=${k}]`).focus({preventScroll:true})}};
 paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={BUS,get ac(){return ac},setMix,panel,drawSet,setPage,SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

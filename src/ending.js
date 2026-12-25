@@ -51,7 +51,7 @@ const ENDING=[
 const ESUBS=[[12.9,14.5,'Dear Mia, this one is free.'],[14.5,16,'They are all free. Love, Santa.'],[16,17.9,'P.S. Nice chimney.'],[18.2,20.4,'For Dad. No plot.'],[30,33.1,'Mission complete. Merry Christmas, Santa One.']];
 const ECARDS=[[.5,3.3,'CHRISTMAS EVE<br>ONE LAST DELIVERY'],[33.6,38.5,'MERRY CHRISTMAS']];
 /* 聲音：[秒, 函式(延遲秒數)]。音樂是 Carol of the Bells 的動機，由小調轉成大調。 */
-let finG=null,finM=null,evI=0,noiseB=null;
+let finG=null,finM=null,finV=null,evI=0,noiseB=null;
 const mhz=m=>440*2**((m-69)/12);
 const noiseBuf=()=>{if(!noiseB){noiseB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseB};
 function gust(t,d,f,v,q=.8,f2=f){const n=ac.currentTime+t,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf();s.loop=true;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+d*.3);g.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(b);b.connect(g);g.connect(finG);s.start(n);s.stop(n+d+.05)}
@@ -69,8 +69,8 @@ const ENDEV=(()=>{const L=[],fx=(t,f)=>L.push([t,f]),n=(t,m,d,v,y='triangle')=>f
  fx(18.3,a=>ding(74,a,.7,.12));fx(18.65,a=>ding(79,a,1,.12));fx(25.4,a=>gust(a,2.6,350,.7,.7,1500));
  // 鏡頭 8：塔台配音、滿編配樂、收尾和弦
  jingle(29.5,36.2,.013);for(let i=0;i<5;i++){const t=29.5+i*1.14,[b,p]=P[i%4];bar(t,.38,MA,b,{v:t<33.4?.085:.12,pad:p,hi:1,drum:1})}
- fx(30.05,a=>{if(!clips.r_home)return;const s=ac.createBufferSource();s.buffer=clips.r_home;s.connect(finG);s.start(ac.currentTime+a);fizz(1,finG,clips.r_home.duration+.05,a)});fx(33.9,a=>gust(a,1.6,500,.45,.7,2200));
+ fx(30.05,a=>{if(!clips.r_home)return;const s=ac.createBufferSource();s.buffer=clips.r_home;s.connect(finV);s.start(ac.currentTime+a);fizz(1,finV,clips.r_home.duration+.05,a)});fx(33.9,a=>gust(a,1.6,500,.45,.7,2200));
  [43,55,59,62,67,71,79,83].forEach((m,j)=>n(35.25+j*.05,m,2.5,.09));return L.sort((a,b)=>a[0]-b[0])})();
 function endSound(){if(!finG)return;while(evI<ENDEV.length&&ENDEV[evI][0]<clock+.3){const[t,f]=ENDEV[evI++];if(t>clock-.15)f(Math.max(0,t-clock))}}
-function openSound(){finG=ac.createGain();finG.gain.value=1.8;finG.connect(master);finM=ac.createGain();finM.gain.value=save.music?.85:0;finM.connect(finG);evI=0}
-function closeSound(){if(!finG)return;const g=finG;g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>g.disconnect(),900);finG=finM=null}
+function openSound(){const mk=(v,k)=>{const g=ac.createGain();g.gain.value=v;g.connect(BUS[k]);return g};finG=mk(1.8,'fx');finM=mk(1.53,'music');finV=mk(1.8,'voice');evI=0}
+function closeSound(){if(!finG)return;for(const g of[finG,finM,finV]){g.gain.setTargetAtTime(0,ac.currentTime,.12);setTimeout(()=>g.disconnect(),900)}finG=finM=finV=null}

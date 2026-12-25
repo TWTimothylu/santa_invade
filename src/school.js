@@ -31,7 +31,7 @@ function openLesson(bad='',...arg){const L=lesson(),h=houses[0];Object.assign(SC
  fuel=1;flares=L.k==='run'?0:6;said={};painted=false;lastLaunch=0;toneEnd=0;chk=0;dropped=false;gmax=1;h.hit=0;h.miss=null;h.tried=0;h.beam.visible=true;paintRings();show('brief');paintCard()}
 function goLesson(){if(st!=='brief')return;audio();for(const k in key)key[k]=false;ky.x=ky.y=0;zero=null;show('fly')}
 function nextLesson(){if(++SC.n>=LESSONS.length)return graduate();openLesson()}
-function graduate(){SC.n=LESSONS.length-1;SC.force=null;save.school=true;keep();show('end');hush();play('r_home',.8);panel(-1,bi('tPass'),[[bi('tLess'),`${LESSONS.length} / ${LESSONS.length}`],[bi('control'),bi(save.assist?'assist':'real')]],'grad')}
+function graduate(){SC.n=LESSONS.length-1;SC.force=null;save.school=true;keep();show('end');hush();play('r_home',.8);panel(()=>[-1,bi('tPass'),[[bi('tLess'),`${LESSONS.length} / ${LESSONS.length}`],[bi('control'),bi(save.assist?'assist':'real')]],'grad'])}
 const passed=(wait=1.7)=>{SC.ok=wait;[0,4,7,12].forEach((n,i)=>tone(659*Math.pow(2,n/12),i*.07,.5,.14))};
 /* ---------- 每一課的過關條件，回傳 true 就過關 ---------- */
 const flyRings=()=>{const r=SC.rings[SC.next];if(r&&P.z<=r.position.z){const d=Math.hypot(P.x-r.position.x,P.y-r.position.y);if(d<RINGR+2){SC.got++;tone(988,0,.3,.16);tone(1319,.08,.4,.14)}else tone(220,0,.3,.14,'triangle');SC.next++;paintRings()}

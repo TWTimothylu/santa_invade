@@ -24,7 +24,7 @@ SNEAK='''()=>{const s=strike;s.level(4);const out=[];for(let n=0;n<3;n++){s.star
 const h=s.houses()[0],p=!dd&&s.P.z-h.z<1200&&s.predict();if(p&&(p.h===h||Math.hypot(p.x-h.x,p.z-h.z)<16)){dd=1;s.drop()}}
 for(let i=0;i<200&&s.s.st==='crash';i++)s.step(1/60);const c=s.score();out.push({t:+t.toFixed(1),st:s.s.st,why:s.s.why,z:Math.round(-s.P.z),all:c.all,hi:+hi.toFixed(1),mr:+mr.toFixed(1),msg:document.getElementById('msg').innerText})}return out}'''
 # 教學關：用搖桿和按鍵實際操作每一課。bad 填課名就故意做錯，用來確認會重來而不是過關或卡住
-SCHOOL='''(bad)=>{const s=strike,SC=s.SC,out=[],D=Math.PI/180;s.halt();s.level(5);s.start(true);let last=-1,n=0,guard=0;
+SCHOOL='''(bad)=>{const s=strike,SC=s.SC,out=[],D=Math.PI/180;s.halt();s.bot=false;s.level(5);s.start(true);let last=-1,n=0,guard=0;
 while(guard++<60*600){const q=s.s;if(q.st==='end'){out.push('end');break}
  if(q.st==='brief'){const k=s.LESSONS[SC.n].k;out.push(k+(SC.bad?':'+SC.bad+(SC.arg.length?'='+SC.arg:''):''));if(k===bad&&SC.bad)break;for(const i in s.key)s.key[i]=false;s.PAD.x=s.PAD.y=0;n=0;
   if(k==='mode'){document.querySelector('#lcmp button').click();continue}s.goLesson()}

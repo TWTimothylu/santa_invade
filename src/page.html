@@ -139,10 +139,16 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 .short #lcmp button{padding:9px 12px;gap:4px}.short #lcmp b{font-size:20px}.short #lcmp b x-s{display:inline;margin-left:.3em;font-size:13px}.short #lcmp span{font-size:13px;line-height:1.3}.short #lcmp span x-s{font-size:11.5px}.short #lcmp i{padding:4px 10px;font-size:14px}
 .thin #lbox{grid-template-columns:minmax(0,1fr)}.thin #lart{width:150px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#set{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,12,26,.86)}
-#set h2{font-size:30px;line-height:1;text-align:center}#set h2 x-s{font-size:15px}
-#cols{display:flex;gap:34px;align-items:center;justify-content:center;width:min(720px,100%)}
-#axes{flex:1;display:grid;gap:4px}
+#set{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(8,12,26,.9)}
+#shead,#sbody,#set>.row{width:min(760px,100%)}#shead{display:flex;align-items:center;gap:24px}#set>.row{justify-content:flex-end}
+#set h2{font-size:32px;line-height:1}#set h2 x-s{font-size:15px}
+#stabs{display:flex;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.09)}#stabs button{height:48px;min-width:0;padding:0 16px;font-size:18px;line-height:1.05;background:none;border-radius:7px}#stabs x-s{font-size:12px}#stabs [aria-selected=true]{background:#fff;color:#1a2440}
+#sbody{min-height:344px;display:grid;align-items:start}.page.cols{display:flex;gap:34px;align-items:center}.page[hidden]{display:none}
+#axes,#vols{flex:1;display:grid;gap:4px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14);font:700 20px/1.1 "Saira Condensed","Noto Sans TC",sans-serif}.opt x-s{font-size:14px}.opt p{margin-top:6px;font:500 14px/1.35 "Noto Sans TC",sans-serif;opacity:.9}.opt p x-s{font-size:13px}
+.seg,.opt .lang{display:flex;flex:none;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.09)}.seg button,.opt .lang button{height:46px;min-width:74px;padding:0 14px;font-size:17px;line-height:1.05;background:none;border-radius:7px}.seg x-s{font-size:12px}.seg [aria-pressed=true],.opt .lang [aria-pressed=true]{background:#fff;color:#1a2440}
+#mixer{width:190px;display:grid;gap:14px}#mixer .opt{min-height:0;padding:0;border:0;gap:10px}#mixer .seg button{min-width:0;padding:0 11px}#vtest{width:100%}#mixer p{font-size:13px;line-height:1.35;opacity:.9}#mixer p x-s{font-size:12.5px}
+.mix::after{content:"";position:absolute;left:66.67%;top:14px;width:2px;height:16px;margin-left:-1px;background:rgba(255,255,255,.55)}
 .ax{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:18px;line-height:1.05}
 .ax b{text-align:right;font-variant-numeric:tabular-nums}
 .sl{position:relative;height:44px;touch-action:none;cursor:ew-resize}
@@ -160,7 +166,11 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 .short #axes{gap:0}.short .ax{font-size:16px}.short .sl{height:34px}.short .sl::before,.short .sl i{top:14px}.short .sl u{top:4px}
 .short #crv,.short #dot{width:80px;height:80px}.short #dot{margin-top:6px}.short #try{font-size:13px}
 .short #mrep .sl{height:44px}.short #mrep .sl::before,.short #mrep .sl i{top:19px}.short #mrep .sl u{top:9px}
-.short #set{gap:8px}.short #set h2{font-size:24px}.short #set h2 x-s{font-size:12px}
+.short #set{gap:8px}.short #set h2{font-size:22px}.short #set h2 x-s{font-size:12px}.short #shead{gap:14px;padding-right:52px}.short #stabs{padding:2px}.short #stabs button{height:40px;padding:0 11px;font-size:16px}.short #stabs x-s{font-size:11px}
+.short #sbody{min-height:208px}.short .page.cols{gap:20px}.short .opt{min-height:0;padding:6px 0;font-size:17px;gap:14px}.short .opt x-s{font-size:12px}.short .opt p{margin-top:2px;font-size:12.5px;line-height:1.3}.short .opt p x-s{font-size:11.5px}.short .seg,.short .opt .lang{padding:2px}.short .seg button,.short .opt .lang button{height:42px;min-width:62px;padding:0 10px;font-size:15.5px}
+.short #mixer{width:158px;gap:8px}.short #mixer .seg button{min-width:0}.short #vtest{height:44px}.short #mixer p{font-size:12px;line-height:1.3}.short #mixer p x-s{font-size:11.5px}.short #vols{gap:0}.short .mix::after{top:9px}
+.short .opt>div:first-child>x-b>x-s{display:inline;margin-left:.3em}.short #set>.row button{height:44px;min-height:0}.short #set #crv,.short #set #dot{width:70px;height:70px}
+.thin #shead{flex-wrap:wrap;gap:8px}
 #rep{position:absolute;border:2px solid #fff;border-radius:6px;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.45)}
 #rep span{position:absolute;left:0;right:0;bottom:0;padding:2px 8px;background:rgba(8,12,26,.72);font-size:13px;white-space:nowrap;overflow:hidden}
 #mrep{pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
@@ -234,7 +244,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
     <div id="miss" role="group" data-a="pick"></div>
     <p id="brief"></p>
     <div id="act"><button id="go" class="go" data-t="go"></button><button id="mode"></button></div>
-    <div id="opts"><button id="tilt" hidden></button><button id="sens" data-t="sens"></button><button id="mus"></button><button id="film" data-t="film"></button><button id="fin" data-t="fin" hidden></button></div>
+    <div id="opts"><button id="sets" data-t="sets"></button><button id="film" data-t="film"></button><button id="fin" data-t="fin" hidden></button></div>
     <p id="tmsg" role="status" hidden></p>
     <div id="keys"></div>
   </div>
@@ -263,9 +273,14 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 
 <div id="set" class="layer" hidden>
   <button class="full" hidden></button>
-  <h2 data-t="setTitle"></h2>
-  <div id="cols"><div id="axes"></div><div id="try"><svg id="crv" viewBox="-4 -4 108 108" aria-hidden="true"><path class="g" d="M0 0V100H100M0 100L100 0"/><path id="p-cr"/><path id="p-cp"/><circle id="d-cr" r="4" cy="100"/><circle id="d-cp" r="4" cy="100"/></svg><span data-t="crvTip"></span><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
-  <div class="row"><button id="inv"></button><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
+  <div id="shead"><h2 data-t="sets"></h2><div id="stabs" role="tablist"><button role="tab" data-p="ctl" data-t="pgCtl"></button><button role="tab" data-p="sens" data-t="sens"></button><button role="tab" data-p="snd" data-t="pgSnd"></button><button role="tab" data-p="dsp" data-t="pgDsp"></button></div></div>
+  <div id="sbody">
+    <div id="p_ctl" class="page"></div>
+    <div id="p_sens" class="page cols"><div id="axes"></div><div id="try"><svg id="crv" viewBox="-4 -4 108 108" aria-hidden="true"><path class="g" d="M0 0V100H100M0 100L100 0"/><path id="p-cr"/><path id="p-cp"/><circle id="d-cr" r="4" cy="100"/><circle id="d-cp" r="4" cy="100"/></svg><span data-t="crvTip"></span><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
+    <div id="p_snd" class="page cols"><div id="vols"></div><div id="mixer"><div id="o_mute"></div><button id="vtest" data-t="vTest"></button><p data-t="vTip"></p></div></div>
+    <div id="p_dsp" class="page"><div class="opt"><div data-t="lang2"></div><div class="lang" role="group" data-a="lang"></div></div><div id="o_dsp"></div></div>
+  </div>
+  <div class="row"><button id="sreset" data-t="reset"></button><button id="sdone" class="go" data-t="done"></button></div>
 </div>
 
 <div id="mrep" class="layer" hidden>
@@ -279,7 +294,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
   <div id="stars"></div>
   <h2 id="msg"></h2>
   <table id="sub"></table>
-  <div class="row" style="justify-content:center"><button id="main" class="go"></button><button id="watch" data-t="watch"></button><button id="again" data-t="refly"></button><button id="toHome" data-t="toHome"></button><button id="sens2" data-t="sens"></button><button id="mute"></button></div>
+  <div class="row" style="justify-content:center"><button id="main" class="go"></button><button id="watch" data-t="watch"></button><button id="again" data-t="refly"></button><button id="toHome" data-t="toHome"></button><button id="sets2" data-t="sets"></button></div>
 </div>
 
 </div>

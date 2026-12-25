@@ -35,7 +35,7 @@ function aimLights(o,t){const hot=st==='crash'&&said.spot;o.parts.forEach(([x,y,
 // 世界座標的一點在時間 t 是否在光束裡，m 是額外的距離
 function litAt(p,t,m=0){for(const o of LIT){const dx=p.x-o.x,dz=p.z-o.z,f=dx*o.n-dz*o.c;if(Math.abs(f)>22+m)continue;const X0=dx*o.c+dz*o.n,Y0=p.y-o.y;
   for(const[lx,ly,aim]of o.parts){const[a,b]=aim(t),l=Math.hypot(a-lx,b-ly),ux=(a-lx)/l,uy=(b-ly)/l,s=(X0-lx)*ux+(Y0-ly)*uy;if(s<0)continue;if(Math.hypot((X0-lx)*uy-(Y0-ly)*ux,f)<(R0+s*RK)*SAFE+m)return o}}return null}
-function siren(){for(let i=0;i<3;i++){tone(520,i*.62,.34,.16,'sawtooth',master,900);tone(900,i*.62+.31,.34,.16,'sawtooth',master,520)}}
+function siren(){for(let i=0;i<3;i++){tone(520,i*.62,.34,.16,'sawtooth',BUS.warn,900);tone(900,i*.62+.31,.34,.16,'sawtooth',BUS.warn,520)}}
 function spotted(why){if(st!=='fly')return;mark('crash','spot');show('crash');endT=0;Object.assign(said,{why,spot:1});hush();siren();say('warning',1);buzz([200,80,200],[.7,.9,.7]);shake=.6}
 let topBeep=0;
 function stepSneak(){if(!inDark()){if(!said.clear){said.clear=1;radio('r_hot',bi('rClear'))}return}

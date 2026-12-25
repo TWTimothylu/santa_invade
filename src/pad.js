@@ -13,7 +13,7 @@ const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕
 // 目前在最上層的畫面，以及裡面看得到、可以選的東西
 function padLayer(){if(!$('wb').hidden)return $('wb');for(const k of['splash','set'])if(!$(k).hidden)return $(k);return{home:$('home'),pause:$('panel'),end:$('panel'),brief:$('lesson'),replay:$('mrep'),intro:$('intro')}[st]||null}
 const padItems=e=>[...e.querySelectorAll('button,.sl')].filter(b=>!b.disabled&&b.getClientRects().length);
-const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='lesson'?'.go,#lcmp button':e.id==='splash'?'#ask .top':e.id==='set'?'.sl':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
+const padFirst=(e,l)=>l.find(b=>b.matches(e.id==='lesson'?'.go,#lcmp button':e.id==='splash'?'#ask .top':e.id==='set'?'#stabs [aria-selected=true]':e.id==='wb'?'#wbx':e.id==='mrep'?'#rplay':'.go'))||l[0];
 // 外框用 .pf 標示，不靠 :focus，視窗沒有取得焦點時也看得到
 const padFocus=b=>{b?.focus({preventScroll:true});padRing()};
 function padRing(){const a=PAD.on?document.activeElement:null;for(const b of document.querySelectorAll('.pf'))if(b!==a)b.classList.remove('pf');if(a?.matches('button,.sl')&&!a.classList.contains('pf'))a.classList.add('pf')}
@@ -48,8 +48,9 @@ function padFrame(dt){const g=padPick();
  if(PAD.on&&e&&e.id!=='intro'){const l=padItems(e);if(l.length&&!l.includes(document.activeElement))padFocus(padFirst(e,l))}
  if(!e){if(st==='fly'){if(hit(0))drop();if(hit(1))flare();if(hit(3)||hit(8))$('view').click();if(hit(9))doPause()}}
  else if(PAD.wait<=0){
-  // 靈敏度畫面的左搖桿留給試手感，只用十字鍵移動
-  const s=e.id==='set'?0:1,x=ax(0)*s,y=ax(1)*s,d=B(12)||y<-.6?'Up':B(13)||y>.6?'Down':B(14)||x<-.6?'Left':B(15)||x>.6?'Right':'';
+  // 靈敏度分頁的左搖桿留給試手感，只用十字鍵移動；LB、RB 換分頁
+  if(e.id==='set'&&(hit(4)||hit(5)))turnTab(hit(5)?1:-1);
+  const s=e.id==='set'&&setPg==='sens'?0:1,x=ax(0)*s,y=ax(1)*s,d=B(12)||y<-.6?'Up':B(13)||y>.6?'Down':B(14)||x<-.6?'Left':B(15)||x>.6?'Right':'';
   if(!d)PAD.dir='';else if(e.id!=='intro'){if(d!==PAD.dir){PAD.dir=d;PAD.rep=.4;padMove(e,d)}else if((PAD.rep-=dt)<=0){PAD.rep=.11;padMove(e,d)}}
   if(e.id==='intro'){if(hit(0)||hit(1)||hit(9))$('iskip').click()}
   else if(hit(0))padHit(e);
