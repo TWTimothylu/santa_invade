@@ -1287,12 +1287,11 @@ const arenaRows=q=>[[bi('sGifts'),`${q.n} / ${q.m}`,q.a+' / 72'],[bi('sBull'),q.
 /* ---------- 小地圖：機首朝上，山谷、未送的房子、醒著的 SAM、飛彈 ---------- */
 function scope(){const small=pw<480,r=small?36:ph<=480?52:74,cx=pw-pad[1]-12-r,cy=pad[0]+(small?60:68)+r,h=Math.atan2(V.x,-V.z),c=Math.cos(h),n=Math.sin(h),k=r/3000,at=(x,z)=>{x-=P.x;z-=P.z;return[(x*c+z*n)*k,(z*c-x*n)*k]};
  g2.save();g2.translate(cx,cy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.62)';g2.fill();g2.save();g2.clip();
- g2.beginPath();for(const l of isW()?NET.lines.slice(0,1):NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
- if(isW())markRadars(at);else AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
+ g2.beginPath();for(const l of NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
+ AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
  g2.restore();
  for(const b of houses)if(!b.hit){let[x,y]=at(b.x,b.z);const l=Math.hypot(x,y),q=l>r-3?(r-3)/l:1;x*=q;y*=q;g2.fillStyle='#ffd35c';g2.fillRect(x-3,y-3,6,6);if(b===tgt){g2.strokeStyle='#fff';g2.lineWidth=1.5;g2.strokeRect(x-5.5,y-5.5,11,11)}}
  for(const m of rockets)if(m.on){const[x,y]=at(m.p.x,m.p.z);g2.beginPath();g2.arc(x,y,3.4,0,7);g2.fillStyle=m.hot?'#ff9a3c':'#cfd6e6';g2.fill()}
- if(isW())markSanta(at,r);
  g2.beginPath();g2.moveTo(0,-6);g2.lineTo(4,5);g2.lineTo(-4,5);g2.closePath();g2.fillStyle=GN;g2.fill();g2.beginPath();g2.arc(0,0,r,0,7);g2.strokeStyle=GN;g2.lineWidth=1.5;g2.stroke();g2.restore()}
 /* ---------- 首頁的地圖 ---------- */
 function arenaChart(L,w,h){const k=Math.min(w-16,h-16)/8000,p=(x,z)=>[(w/2+x*k).toFixed(1),(h/2+(z+3500)*k).toFixed(1)],d=NET.lines.map(l=>l.map((q,i)=>(i?'L':'M')+p(...q).join(' ')).join('')).join('');
@@ -1399,21 +1398,44 @@ function rankThreats(){const top=SW.list[0]&&SW.list[0].s;SW.list=SW.s.filter(s=
   return{s,you,hit,harm,eta,k:(sam?0:!s.see?300:you?hit?195:200:100)+(harm?400:0)+(hit?0:eta)-(s===top?.6:0)}}).sort((a,b)=>a.k-b.k)}
 // 相對機首的方位：度數（右為正）和八方位（0 正前方，順時針）
 const turnTo=p=>wrap(Math.atan2(p[0]-P.x,-(p[2]-P.z))-Math.atan2(V.x,-V.z))/D2,octant=p=>(Math.round(turnTo(p)/45)+8)%8;
-function threatList(x0,y0,z,rows){const u=z*.62,lh=z+7;tx('THREAT',x0+u*2,y0,z-2);if(!SW.list.length)return tx('CLEAR',x0+u*2,y0+lh,z);
+function threatList(x0,y0,z,rows){const u=z*.62,lh=z+7;const have=Math.min(rows,SW.list.length||3);g2.fillStyle='rgba(2,18,14,.62)';g2.beginPath();g2.roundRect(x0-5,y0-lh*.62,u*24+10,lh*(have+.24),5);g2.fill();if(!SW.list.length)return[['◆ AIMING AT SANTA',FOES],['◆ AIMING AT YOU',FOE],['□ HARM TARGET','#fff']].slice(0,rows).forEach(([t,c],i)=>tx(t,x0+u*2,y0+lh*i,z,'left',700,c));   // 沒有威脅時顯示圖例
+
  const show=SW.list.slice(0,rows),aim=SW.list.findIndex(t=>t.s===SW.tg);if(aim>=rows)show[rows-1]=SW.list[aim];   // HARM 要打的那座一定列出來
- show.forEach((t,i)=>{const y=y0+lh*(i+1),s=t.s,a=Math.round(turnTo(s.p)/5)*5,c=(v,n,al)=>tx(v,x0+u*n,y,z,al);if(s===SW.tg)c('>',0);c(nr(s),4,'right');c(t.you?'YOU':'SANTA',5);c(t.harm?'HARM':t.hit?'SAM':!s.see?'SRCH':t.eta>0?Math.ceil(t.eta)+'s':'RDY',11);c((P.distanceTo(X.set(...s.p))/1000).toFixed(1),19,'right');c(a?(a<0?'L':'R')+Math.abs(a):'AHD',20)})}
+ show.forEach((t,i)=>{const y=y0+lh*i,s=t.s,a=Math.round(turnTo(s.p)/5)*5,k=t.you?FOE:FOES,c=(v,n,al,col)=>tx(v,x0+u*n,y,z,al,700,col);if(s===SW.tg)c('>',0);c(nr(s),4,'right',k);c(t.you?'YOU':'SANTA',5,'left',k);c(t.harm?'HARM':t.hit?'SAM':!s.see?'SRCH':t.eta>0?Math.ceil(t.eta)+'s':'RDY',11);c((P.distanceTo(X.set(...s.p))/1000).toFixed(1),19,'right');c(a?(a<0?'L':'R')+Math.abs(a):'AHD',20)})}
 /* ---------- HUD：聖誕老人的方框、開機雷達的菱形、鎖定框、指向第一名的細線 ---------- */
 function weaselHud(bs,blink,cy){const on=p=>p&&p[0]>16&&p[0]<pw-16&&p[1]>30&&p[1]<ph-20,arrow=(p,x,z,l)=>{if(!bs)return;const q=turnTo([x,0,z]),a=p&&Math.abs(q)<25?Math.atan2(p[1]-bs[1],p[0]-bs[0]):q<0?Math.PI-.15:.15;   // 左右和清單的 L／R 一致，不受側傾影響
   ln(bs[0]+Math.cos(a)*14,bs[1]+Math.sin(a)*14,bs[0]+Math.cos(a)*48,bs[1]+Math.sin(a)*48);tx(l,bs[0]+Math.cos(a)*62,bs[1]+Math.sin(a)*62,12,'center')};
  const sp2=SA.p,p=wPt(sp2.x,sp2.y+1,sp2.z),d=P.distanceTo(sp2),km=v=>(v/1000).toFixed(1),top=SW.list[0]&&SW.list[0].s,t=SW.tg;if(on(p)&&p[1]<ph-110){const r=Math.max(9,2400/d*3);pth(c=>{for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(p[0]+a*r,p[1]+b*r*.45);c.lineTo(p[0]+a*r,p[1]+b*r);c.lineTo(p[0]+a*r*.45,p[1]+b*r)}});tx('SANTA '+km(d),p[0],p[1]+r+11,12,'center')}else if(!top)arrow(p,sp2.x,sp2.z,'S');
  for(const{s}of SW.list){if(s===t)continue;const q=wPt(s.p[0],s.p[1]+20,s.p[2]);if(on(q)){pth(c=>{c.moveTo(q[0],q[1]-11);c.lineTo(q[0]+11,q[1]);c.lineTo(q[0],q[1]+11);c.lineTo(q[0]-11,q[1]);c.closePath()},1.4);tx(nr(s),q[0],q[1]+1,11,'center');if(s===top)tx(km(P.distanceTo(X.set(...s.p)))+' MASKED',q[0],q[1]+20,12,'center')}else if(s===top)arrow(q,s.p[0],s.p[2],nr(s))}
  if(!t)return;const q=wPt(t.p[0],t.p[1]+20,t.p[2]),l=P.distanceTo(X.set(...t.p)),in_=l<KILLD;if(on(q)){pth(c=>c.rect(q[0]-15,q[1]-15,30,30));tx(nr(t),q[0],q[1]+1,14,'center');tx(km(l),q[0],q[1]-25,12,'center');if(SW.ammo>0&&!inbound(t)&&(blink||!in_))tx(in_?'KILL':'SUPPRESS',q[0],q[1]+26,in_?16:13,'center');else if(inbound(t))tx('HARM',q[0],q[1]+26,12,'center')}else if(t===top)arrow(q,t.p[0],t.p[2],nr(t))}
-// 小地圖上的陣地：紅＝開機並標編號、空心＝關機、叉＝已摧毀；只有第一名用實線連到它在追的人，其他淡色；圓圈是聖誕老人
-function markRadars(at){const h=at(SA.p.x,SA.p.z),top=SW.list[0]&&SW.list[0].s,small=ph<=480;for(const s of SW.s){const[x,y]=at(s.p[0],s.p[2]);if(s.on){g2.beginPath();g2.moveTo(x,y);g2.lineTo(...(s.at==='S'?h:[0,0]));g2.strokeStyle=s===top?'#ff5a4a':'rgba(255,90,74,.22)';g2.lineWidth=s===top?2:1;g2.stroke()}
-  g2.beginPath();if(s.dead){g2.moveTo(x-3,y-3);g2.lineTo(x+3,y+3);g2.moveTo(x+3,y-3);g2.lineTo(x-3,y+3);g2.strokeStyle='rgba(255,255,255,.4)';g2.lineWidth=1.5;g2.stroke();continue}
-  g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();if(s.on){g2.fillStyle=s===top?'#ff5a4a':'rgba(255,90,74,.6)';g2.fill();if(s===top||!small)tx(nr(s),x+(x>0?-7:7),y-4,s===top?13:10,x>0?'right':'left')}else{g2.strokeStyle=s.quiet>0?'#ffd35c':'rgba(255,255,255,.55)';g2.lineWidth=1.3;g2.stroke()}}
- for(const m of harms)if(m.on){const[x,y]=at(m.p.x,m.p.z);g2.fillStyle='#fff';g2.fillRect(x-1.5,y-1.5,3,3)}}
-function markSanta(at,r){let[x,y]=at(SA.p.x,SA.p.z);const l=Math.hypot(x,y),q=l>r-6?(r-6)/l:1;g2.beginPath();g2.arc(x*q,y*q,5,0,7);g2.fillStyle='#fff';g2.fill();g2.beginPath();g2.arc(x*q,y*q,2.6,0,7);g2.fillStyle='#d8262f';g2.fill()}
+/* ---------- 戰況圖（仿 F/A-18 的 SA 頁面）：這一關取代小地圖和圓形警告器，機首朝上 ----------
+   形狀代表是什麼：飛機＝自己、圓圈 S＝聖誕老人、菱形編號＝開機的雷達、尖角＝飛彈（朝飛行方向）、灰色小字＝關機的雷達、叉＝已摧毀、小屋＝下一間。
+   顏色代表在打誰：橘＝聖誕老人（FOES）、紅＝你（FOE）、綠＝自己人（含 HARM）。白框＝HARM 會打的那座；虛線圈＝KILLD，兩條淡線之間才鎖得到。 */
+const FOES='#ffb02e',FOE='#ff6b5e',SARNG=3000;
+function saPage(blink){const small=ph<=480,r=small?clamp((ph-252)/2,44,72):Math.min(118,ph*.165),cx=pw-pad[1]-12-r,cy=pad[0]+(small?60:68)+r,h=Math.atan2(V.x,-V.z),c=Math.cos(h),n=Math.sin(h),k=r/SARNG,q=small?8:10;
+ const at=(x,z)=>{x-=P.x;z-=P.z;return[(x*c+z*n)*k,(z*c-x*n)*k]},rim=([x,y],m=q)=>{const l=Math.hypot(x,y),f=l>r-m?(r-m)/l:1;return[x*f,y*f]},line=(a,b,col,w,dash=[])=>{g2.setLineDash(dash);g2.beginPath();g2.moveTo(...a);g2.lineTo(...b);g2.strokeStyle=col;g2.lineWidth=w;g2.stroke();g2.setLineDash([])};
+ const top=SW.list[0],near=p=>{const l=Math.hypot(...p),m=q*2+3;return l>=m?p:l<1?[m,0]:[p[0]*m/l,p[1]*m/l]},S0=near(rim(at(SA.p.x,SA.p.z)));   // 太近就往外推一點，才不會和自己疊在一起
+ g2.save();g2.translate(cx,cy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(2,18,14,.8)';g2.fill();g2.save();g2.clip();g2.lineJoin='round';
+ g2.beginPath();NET.lines[0].forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.2)';g2.lineWidth=Math.max(3,200*k);g2.stroke();
+ for(const s of[-1,1])line([0,0],[s*r*.866,-r*.5],'rgba(77,255,124,.22)',1);
+ g2.setLineDash([3,5]);g2.beginPath();g2.arc(0,0,KILLD*k,0,7);g2.strokeStyle='rgba(77,255,124,.45)';g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
+ for(const s of SW.s){if(s.on&&!s.dead)continue;const[x,y]=at(...[s.p[0],s.p[2]]);if(s.dead){line([x-3,y-3],[x+3,y+3],'rgba(255,255,255,.35)',1.3);line([x+3,y-3],[x-3,y+3],'rgba(255,255,255,.35)',1.3)}else tx(nr(s),x,y,small?9:11,'center',400,'rgba(200,212,220,.6)')}
+ g2.restore();
+ const next=houses.filter(h=>!h.hit).sort((a,b)=>a.s0-b.s0)[0];if(next){const[x,y]=rim(at(next.x,next.z));g2.beginPath();g2.moveTo(x-5,y+5);g2.lineTo(x-5,y-1);g2.lineTo(x,y-6);g2.lineTo(x+5,y-1);g2.lineTo(x+5,y+5);g2.closePath();g2.strokeStyle='#e8f1ff';g2.lineWidth=1.4;g2.stroke()}
+ // 最急的那座：實線連到它在追的人
+ if(top){const a=rim(at(top.s.p[0],top.s.p[2]));line(a,top.you?[0,0]:S0,top.you?FOE:FOES,1.6)}
+ const dart=(m,v,col,fill,l)=>{const[x,y]=rim(at(m.x,m.z),6),e=Math.atan2(v.x,-v.z)-h;g2.save();g2.translate(x,y);g2.rotate(e);g2.beginPath();g2.moveTo(0,-l);g2.lineTo(l*.6,l*.7);g2.lineTo(0,l*.25);g2.lineTo(-l*.6,l*.7);g2.closePath();g2.lineJoin='round';g2.strokeStyle='rgba(0,14,8,.9)';g2.lineWidth=4;g2.stroke();g2.strokeStyle=col;g2.lineWidth=1.5;g2.stroke();if(fill){g2.fillStyle=col;g2.fill()}g2.restore();return[x,y]};
+ for(const t of SW.list.slice().reverse()){const s=t.s,[x,y]=rim(at(s.p[0],s.p[2])),col=t.you?FOE:FOES,a=t.hit&&blink;g2.beginPath();g2.moveTo(x,y-q-2);g2.lineTo(x+q+2,y);g2.lineTo(x,y+q+2);g2.lineTo(x-q-2,y);g2.closePath();g2.fillStyle=a?col:'rgba(2,18,14,.95)';g2.fill();g2.strokeStyle=col;g2.lineWidth=t===top?2.4:1.4;g2.stroke();
+  g2.font=`700 ${small?10:12}px "B612 Mono",monospace`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle=a?'#06140e':col;g2.fillText(nr(s),x,y+1);if(s===SW.tg){g2.strokeStyle='#fff';g2.lineWidth=1.5;g2.strokeRect(x-q-3,y-q-3,q*2+6,q*2+6)}}
+ for(const m of harms)if(m.on)line(dart(m.p,m.v,GN,true,small?5:6),rim(at(m.site.p[0],m.site.p[2])),'rgba(77,255,124,.6)',1,[2,3]);
+ g2.beginPath();g2.arc(...S0,q-1,0,7);g2.fillStyle='#fff';g2.fill();g2.font=`700 ${small?10:13}px "B612 Mono",monospace`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#c01f29';g2.fillText('S',S0[0],S0[1]+1);
+ // 自己：俯視的戰機
+ g2.beginPath();const w=small?.8:1;[[0,-9],[1.6,-3],[8,3],[8,5],[1.8,3.5],[1.8,6],[4.5,9],[-4.5,9],[-1.8,6],[-1.8,3.5],[-8,5],[-8,3],[-1.6,-3]].forEach(([x,y],i)=>g2[i?'lineTo':'moveTo'](x*w,y*w));g2.closePath();g2.strokeStyle='rgba(0,14,8,.9)';g2.lineWidth=3;g2.stroke();g2.fillStyle=GN;g2.fill();
+ for(const m of rockets)if(m.on&&!m.lure){const col=m.at?FOES:FOE;if(m.src&&Math.hypot(m.p.x-m.src[0],m.p.z-m.src[2])*k<q+9)continue;   // 剛離架時先不畫，免得蓋住雷達編號
+  line(dart(m.p,m.v,col,m.hot,small?6:8),m.at?S0:[0,0],col,1,[2,3])}
+ g2.beginPath();g2.arc(0,0,r,0,7);g2.strokeStyle=GN;g2.lineWidth=1.5;g2.stroke();g2.restore();
+ // 清單放在圖的正下方；手機下方是油門和按鈕，改放左邊
+ const z=small?12:14,wd=z*.62*24;if(small){const hw=Math.min(268,pw/2-258);threatList(Math.max(pad[3]+8,pw/2-hw-44-wd),pad[0]+122,z,2)}else threatList(pw-pad[1]-12-wd,cy+r+20,z,ph<700?4:5)}
 /* ---------- 測試用的自動駕駛：有開機的雷達就對準它，否則守在聖誕老人上方 ---------- */
 function weaselHead(la,o){let s=SW.tg||SW.s.filter(s=>s.on&&s.at==='S').sort((a,b)=>Math.hypot(a.p[0]-P.x,a.p[2]-P.z)-Math.hypot(b.p[0]-P.x,b.p[2]-P.z))[0],x,y,z;if(s&&Math.hypot(s.p[0]-P.x,s.p[2]-P.z)>800){x=s.p[0];z=s.p[2];y=s.p[1]+130}else{onRoute(SA.s+500,ra4);x=ra4.x;z=ra4.z;y=ra4.y+230}
  const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1,k=Math.min(1,la/d);o.x=P.x+dx*k;o.z=P.z+dz*k;for(let i=0;i<12;i++)for(const r of[300,600,900])y=Math.max(y,ground(P.x+Math.cos(i*.524)*r,P.z+Math.sin(i*.524)*r)+70);   // 飛在周圍山頂之上
@@ -1562,7 +1584,7 @@ const GN='#4dff7c',CASE='rgba(0,26,12,.5)';
 function pth(f,w=1.7,c=GN){g2.beginPath();f(g2);g2.strokeStyle=CASE;g2.lineWidth=w+2.4;g2.stroke();g2.strokeStyle=c;g2.lineWidth=w;g2.stroke()}
 const ln=(...p)=>pth(g=>{for(let i=0;i<p.length;i+=4){g.moveTo(p[i],p[i+1]);g.lineTo(p[i+2],p[i+3])}});
 const circ=(x,y,r)=>pth(g=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)});
-function tx(t,x,y,z=14,al='left',b=700){g2.font=`${b} ${z}px "B612 Mono","Noto Sans TC",monospace`;g2.textAlign=al;g2.textBaseline='middle';g2.strokeStyle=CASE;g2.lineWidth=3;g2.lineJoin='round';g2.strokeText(t,x,y);g2.fillStyle=GN;g2.fillText(t,x,y)}
+function tx(t,x,y,z=14,al='left',b=700,col=GN){g2.font=`${b} ${z}px "B612 Mono","Noto Sans TC",monospace`;g2.textAlign=al;g2.textBaseline='middle';g2.strokeStyle=CASE;g2.lineWidth=3;g2.lineJoin='round';g2.strokeText(t,x,y);g2.fillStyle=col;g2.fillText(t,x,y)}
 const D3=new T.Vector3();
 const dirPt=(az,el)=>{D3.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).multiplyScalar(1500).add(cam.position).project(cam);return D3.z>1?null:[(D3.x+1)/2*pw,(1-D3.y)/2*ph]};
 const wPt=(x,y,z)=>{D3.set(x,y,z).project(cam);return D3.z>1?null:[(D3.x+1)/2*pw,(1-D3.y)/2*ph]};
@@ -1587,7 +1609,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
   else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
   ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
  else ccip=null;
- if(isW())weaselHud(bs,blink,cy);foeBox();rwrDraw(az,blink);
+ if(isW())weaselHud(bs,blink,cy);foeBox();if(!isW())rwrDraw(az,blink);
  // --- scales ---
  const xl=cx-hw,xr=cx+hw,H=hh*.72;
  {const k=H/50;ln(xl,cy-H,xl,cy+H);for(let v=Math.ceil((kt-50)/10)*10;v<=kt+50;v+=10){if(v<0)continue;const y=cy-(v-kt)*k,b=v%50===0;ln(xl-(b?9:5),y,xl,y);if(b&&Math.abs(y-cy)>14)tx(two(v/10),xl-12,y,fs-1,'right')}
@@ -1605,8 +1627,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  const al=ra*FT<100;tx('R',xr-46,yl,fs,'right');if(!(al&&blink)){tx(ra*FT>5000?'':Math.round(ra*FT/(ra<30?1:10))*(ra<30?1:10),xr+10,yl,fs+2,'right');pth(c=>c.rect(xr-38,yl-11,52,22))}
  tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):isT()?'TRAIN':isW()?'SANTA '+'♥'.repeat(Math.max(0,SA.hp)):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:isT()?`${SC.n+1}/${LESSONS.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
- if(isA())scope();
- if(isW()){const sm=ph<=480,z=sm?12:14,w=z*.62*24;threatList(Math.max(pad[3]+8,xl-(sm?44:58)-w),sm?pad[0]+112:cy-H+4,z,sm?2:3)}
+ if(isW())saPage(blink);else if(isA())scope();
  // bank scale
  {const r=hh*.95,y=cy+hh*.12,q=(a,d)=>[cx+Math.sin(a)*(r+d),y+Math.cos(a)*(r+d)];if(!ccOn){for(const d of[-60,-45,-30,-20,-10,0,10,20,30,45,60])ln(...q(d*D2,0),...q(d*D2,d%30?5:10));const b=clamp(-phi,-1.15,1.15),t=q(b,-2),u=q(b-.04,-12),v=q(b+.04,-12);pth(c=>{c.moveTo(...t);c.lineTo(...u);c.lineTo(...v);c.closePath()})}}
  // auto-GCAS chevrons close in as time runs out, then the break X
@@ -1622,14 +1643,14 @@ const RWRMAX=3000;
 function rwrPos(){if(pw>=1000&&ph>=560)return[pw/2-274,ph-84-pad[2],64];
  const sm_=pw<480,r=sm_?36:ph<=480?46:62,sr=sm_?36:ph<=480?52:74;return[pw-pad[1]-12-r-(isA()?sr*2+8:0),pad[0]+(sm_?60:68)+r,r]}
 // 照到你的 SAM：生存關卡是看得到你的那幾座，前三關是準備開火的那一座；再加上飛彈還在追你的發射點
-function emitters(){const m=new Map();if(isW()){for(const s of SW.s)if(s.on&&s.at==='P'&&s.track>.15)m.set(s.p,s.track)}else if(isA())for(const s of AR.s){if(s.track>.15)m.set(s.p,s.track)}else if(expo>.15)m.set(ahead(),expo);
+function emitters(){const m=new Map();if(isA())for(const s of AR.s){if(s.track>.15)m.set(s.p,s.track)}else if(expo>.15)m.set(ahead(),expo);
  for(const r of rockets)if(r.on&&!r.lure&&!r.at&&r.src)m.set(r.src,9);return[...m].sort((a,b)=>b[1]-a[1])}
 function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az),small=r<50,lim=r-(small?7:9);
  const at=(x,z)=>{x-=P.x;z-=P.z;const d=Math.hypot(x,z)||1,k=Math.min(1,Math.sqrt(d/RWRMAX))*lim/d;return[(x*c+z*n)*k,(z*c-x*n)*k]};
  g2.save();g2.translate(ox,oy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.5)';g2.fill();
  pth(g=>{g.moveTo(r,0);g.arc(0,0,r,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?4:8;g.moveTo(Math.cos(a)*r,Math.sin(a)*r);g.lineTo(Math.cos(a)*(r-l),Math.sin(a)*(r-l))}g.moveTo(-5,0);g.lineTo(5,0);g.moveTo(0,-6);g.lineTo(0,5)},1.4);
  g2.setLineDash([2,5]);g2.beginPath();g2.arc(0,0,r*.5,0,7);g2.strokeStyle=GN;g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
- emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx(isW()?sites.indexOf(p)+1:'6',x,y+1,small?12:14,'center');
+ emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx('6',x,y+1,small?12:14,'center');
   if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
   if(t===9&&blink)circ(x,y,q)});
  for(const m of rockets){if(!m.on||m.lure||m.at)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);

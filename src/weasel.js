@@ -97,21 +97,44 @@ function rankThreats(){const top=SW.list[0]&&SW.list[0].s;SW.list=SW.s.filter(s=
   return{s,you,hit,harm,eta,k:(sam?0:!s.see?300:you?hit?195:200:100)+(harm?400:0)+(hit?0:eta)-(s===top?.6:0)}}).sort((a,b)=>a.k-b.k)}
 // 相對機首的方位：度數（右為正）和八方位（0 正前方，順時針）
 const turnTo=p=>wrap(Math.atan2(p[0]-P.x,-(p[2]-P.z))-Math.atan2(V.x,-V.z))/D2,octant=p=>(Math.round(turnTo(p)/45)+8)%8;
-function threatList(x0,y0,z,rows){const u=z*.62,lh=z+7;tx('THREAT',x0+u*2,y0,z-2);if(!SW.list.length)return tx('CLEAR',x0+u*2,y0+lh,z);
+function threatList(x0,y0,z,rows){const u=z*.62,lh=z+7;const have=Math.min(rows,SW.list.length||3);g2.fillStyle='rgba(2,18,14,.62)';g2.beginPath();g2.roundRect(x0-5,y0-lh*.62,u*24+10,lh*(have+.24),5);g2.fill();if(!SW.list.length)return[['◆ AIMING AT SANTA',FOES],['◆ AIMING AT YOU',FOE],['□ HARM TARGET','#fff']].slice(0,rows).forEach(([t,c],i)=>tx(t,x0+u*2,y0+lh*i,z,'left',700,c));   // 沒有威脅時顯示圖例
+
  const show=SW.list.slice(0,rows),aim=SW.list.findIndex(t=>t.s===SW.tg);if(aim>=rows)show[rows-1]=SW.list[aim];   // HARM 要打的那座一定列出來
- show.forEach((t,i)=>{const y=y0+lh*(i+1),s=t.s,a=Math.round(turnTo(s.p)/5)*5,c=(v,n,al)=>tx(v,x0+u*n,y,z,al);if(s===SW.tg)c('>',0);c(nr(s),4,'right');c(t.you?'YOU':'SANTA',5);c(t.harm?'HARM':t.hit?'SAM':!s.see?'SRCH':t.eta>0?Math.ceil(t.eta)+'s':'RDY',11);c((P.distanceTo(X.set(...s.p))/1000).toFixed(1),19,'right');c(a?(a<0?'L':'R')+Math.abs(a):'AHD',20)})}
+ show.forEach((t,i)=>{const y=y0+lh*i,s=t.s,a=Math.round(turnTo(s.p)/5)*5,k=t.you?FOE:FOES,c=(v,n,al,col)=>tx(v,x0+u*n,y,z,al,700,col);if(s===SW.tg)c('>',0);c(nr(s),4,'right',k);c(t.you?'YOU':'SANTA',5,'left',k);c(t.harm?'HARM':t.hit?'SAM':!s.see?'SRCH':t.eta>0?Math.ceil(t.eta)+'s':'RDY',11);c((P.distanceTo(X.set(...s.p))/1000).toFixed(1),19,'right');c(a?(a<0?'L':'R')+Math.abs(a):'AHD',20)})}
 /* ---------- HUD：聖誕老人的方框、開機雷達的菱形、鎖定框、指向第一名的細線 ---------- */
 function weaselHud(bs,blink,cy){const on=p=>p&&p[0]>16&&p[0]<pw-16&&p[1]>30&&p[1]<ph-20,arrow=(p,x,z,l)=>{if(!bs)return;const q=turnTo([x,0,z]),a=p&&Math.abs(q)<25?Math.atan2(p[1]-bs[1],p[0]-bs[0]):q<0?Math.PI-.15:.15;   // 左右和清單的 L／R 一致，不受側傾影響
   ln(bs[0]+Math.cos(a)*14,bs[1]+Math.sin(a)*14,bs[0]+Math.cos(a)*48,bs[1]+Math.sin(a)*48);tx(l,bs[0]+Math.cos(a)*62,bs[1]+Math.sin(a)*62,12,'center')};
  const sp2=SA.p,p=wPt(sp2.x,sp2.y+1,sp2.z),d=P.distanceTo(sp2),km=v=>(v/1000).toFixed(1),top=SW.list[0]&&SW.list[0].s,t=SW.tg;if(on(p)&&p[1]<ph-110){const r=Math.max(9,2400/d*3);pth(c=>{for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(p[0]+a*r,p[1]+b*r*.45);c.lineTo(p[0]+a*r,p[1]+b*r);c.lineTo(p[0]+a*r*.45,p[1]+b*r)}});tx('SANTA '+km(d),p[0],p[1]+r+11,12,'center')}else if(!top)arrow(p,sp2.x,sp2.z,'S');
  for(const{s}of SW.list){if(s===t)continue;const q=wPt(s.p[0],s.p[1]+20,s.p[2]);if(on(q)){pth(c=>{c.moveTo(q[0],q[1]-11);c.lineTo(q[0]+11,q[1]);c.lineTo(q[0],q[1]+11);c.lineTo(q[0]-11,q[1]);c.closePath()},1.4);tx(nr(s),q[0],q[1]+1,11,'center');if(s===top)tx(km(P.distanceTo(X.set(...s.p)))+' MASKED',q[0],q[1]+20,12,'center')}else if(s===top)arrow(q,s.p[0],s.p[2],nr(s))}
  if(!t)return;const q=wPt(t.p[0],t.p[1]+20,t.p[2]),l=P.distanceTo(X.set(...t.p)),in_=l<KILLD;if(on(q)){pth(c=>c.rect(q[0]-15,q[1]-15,30,30));tx(nr(t),q[0],q[1]+1,14,'center');tx(km(l),q[0],q[1]-25,12,'center');if(SW.ammo>0&&!inbound(t)&&(blink||!in_))tx(in_?'KILL':'SUPPRESS',q[0],q[1]+26,in_?16:13,'center');else if(inbound(t))tx('HARM',q[0],q[1]+26,12,'center')}else if(t===top)arrow(q,t.p[0],t.p[2],nr(t))}
-// 小地圖上的陣地：紅＝開機並標編號、空心＝關機、叉＝已摧毀；只有第一名用實線連到它在追的人，其他淡色；圓圈是聖誕老人
-function markRadars(at){const h=at(SA.p.x,SA.p.z),top=SW.list[0]&&SW.list[0].s,small=ph<=480;for(const s of SW.s){const[x,y]=at(s.p[0],s.p[2]);if(s.on){g2.beginPath();g2.moveTo(x,y);g2.lineTo(...(s.at==='S'?h:[0,0]));g2.strokeStyle=s===top?'#ff5a4a':'rgba(255,90,74,.22)';g2.lineWidth=s===top?2:1;g2.stroke()}
-  g2.beginPath();if(s.dead){g2.moveTo(x-3,y-3);g2.lineTo(x+3,y+3);g2.moveTo(x+3,y-3);g2.lineTo(x-3,y+3);g2.strokeStyle='rgba(255,255,255,.4)';g2.lineWidth=1.5;g2.stroke();continue}
-  g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();if(s.on){g2.fillStyle=s===top?'#ff5a4a':'rgba(255,90,74,.6)';g2.fill();if(s===top||!small)tx(nr(s),x+(x>0?-7:7),y-4,s===top?13:10,x>0?'right':'left')}else{g2.strokeStyle=s.quiet>0?'#ffd35c':'rgba(255,255,255,.55)';g2.lineWidth=1.3;g2.stroke()}}
- for(const m of harms)if(m.on){const[x,y]=at(m.p.x,m.p.z);g2.fillStyle='#fff';g2.fillRect(x-1.5,y-1.5,3,3)}}
-function markSanta(at,r){let[x,y]=at(SA.p.x,SA.p.z);const l=Math.hypot(x,y),q=l>r-6?(r-6)/l:1;g2.beginPath();g2.arc(x*q,y*q,5,0,7);g2.fillStyle='#fff';g2.fill();g2.beginPath();g2.arc(x*q,y*q,2.6,0,7);g2.fillStyle='#d8262f';g2.fill()}
+/* ---------- 戰況圖（仿 F/A-18 的 SA 頁面）：這一關取代小地圖和圓形警告器，機首朝上 ----------
+   形狀代表是什麼：飛機＝自己、圓圈 S＝聖誕老人、菱形編號＝開機的雷達、尖角＝飛彈（朝飛行方向）、灰色小字＝關機的雷達、叉＝已摧毀、小屋＝下一間。
+   顏色代表在打誰：橘＝聖誕老人（FOES）、紅＝你（FOE）、綠＝自己人（含 HARM）。白框＝HARM 會打的那座；虛線圈＝KILLD，兩條淡線之間才鎖得到。 */
+const FOES='#ffb02e',FOE='#ff6b5e',SARNG=3000;
+function saPage(blink){const small=ph<=480,r=small?clamp((ph-252)/2,44,72):Math.min(118,ph*.165),cx=pw-pad[1]-12-r,cy=pad[0]+(small?60:68)+r,h=Math.atan2(V.x,-V.z),c=Math.cos(h),n=Math.sin(h),k=r/SARNG,q=small?8:10;
+ const at=(x,z)=>{x-=P.x;z-=P.z;return[(x*c+z*n)*k,(z*c-x*n)*k]},rim=([x,y],m=q)=>{const l=Math.hypot(x,y),f=l>r-m?(r-m)/l:1;return[x*f,y*f]},line=(a,b,col,w,dash=[])=>{g2.setLineDash(dash);g2.beginPath();g2.moveTo(...a);g2.lineTo(...b);g2.strokeStyle=col;g2.lineWidth=w;g2.stroke();g2.setLineDash([])};
+ const top=SW.list[0],near=p=>{const l=Math.hypot(...p),m=q*2+3;return l>=m?p:l<1?[m,0]:[p[0]*m/l,p[1]*m/l]},S0=near(rim(at(SA.p.x,SA.p.z)));   // 太近就往外推一點，才不會和自己疊在一起
+ g2.save();g2.translate(cx,cy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(2,18,14,.8)';g2.fill();g2.save();g2.clip();g2.lineJoin='round';
+ g2.beginPath();NET.lines[0].forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.2)';g2.lineWidth=Math.max(3,200*k);g2.stroke();
+ for(const s of[-1,1])line([0,0],[s*r*.866,-r*.5],'rgba(77,255,124,.22)',1);
+ g2.setLineDash([3,5]);g2.beginPath();g2.arc(0,0,KILLD*k,0,7);g2.strokeStyle='rgba(77,255,124,.45)';g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
+ for(const s of SW.s){if(s.on&&!s.dead)continue;const[x,y]=at(...[s.p[0],s.p[2]]);if(s.dead){line([x-3,y-3],[x+3,y+3],'rgba(255,255,255,.35)',1.3);line([x+3,y-3],[x-3,y+3],'rgba(255,255,255,.35)',1.3)}else tx(nr(s),x,y,small?9:11,'center',400,'rgba(200,212,220,.6)')}
+ g2.restore();
+ const next=houses.filter(h=>!h.hit).sort((a,b)=>a.s0-b.s0)[0];if(next){const[x,y]=rim(at(next.x,next.z));g2.beginPath();g2.moveTo(x-5,y+5);g2.lineTo(x-5,y-1);g2.lineTo(x,y-6);g2.lineTo(x+5,y-1);g2.lineTo(x+5,y+5);g2.closePath();g2.strokeStyle='#e8f1ff';g2.lineWidth=1.4;g2.stroke()}
+ // 最急的那座：實線連到它在追的人
+ if(top){const a=rim(at(top.s.p[0],top.s.p[2]));line(a,top.you?[0,0]:S0,top.you?FOE:FOES,1.6)}
+ const dart=(m,v,col,fill,l)=>{const[x,y]=rim(at(m.x,m.z),6),e=Math.atan2(v.x,-v.z)-h;g2.save();g2.translate(x,y);g2.rotate(e);g2.beginPath();g2.moveTo(0,-l);g2.lineTo(l*.6,l*.7);g2.lineTo(0,l*.25);g2.lineTo(-l*.6,l*.7);g2.closePath();g2.lineJoin='round';g2.strokeStyle='rgba(0,14,8,.9)';g2.lineWidth=4;g2.stroke();g2.strokeStyle=col;g2.lineWidth=1.5;g2.stroke();if(fill){g2.fillStyle=col;g2.fill()}g2.restore();return[x,y]};
+ for(const t of SW.list.slice().reverse()){const s=t.s,[x,y]=rim(at(s.p[0],s.p[2])),col=t.you?FOE:FOES,a=t.hit&&blink;g2.beginPath();g2.moveTo(x,y-q-2);g2.lineTo(x+q+2,y);g2.lineTo(x,y+q+2);g2.lineTo(x-q-2,y);g2.closePath();g2.fillStyle=a?col:'rgba(2,18,14,.95)';g2.fill();g2.strokeStyle=col;g2.lineWidth=t===top?2.4:1.4;g2.stroke();
+  g2.font=`700 ${small?10:12}px "B612 Mono",monospace`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle=a?'#06140e':col;g2.fillText(nr(s),x,y+1);if(s===SW.tg){g2.strokeStyle='#fff';g2.lineWidth=1.5;g2.strokeRect(x-q-3,y-q-3,q*2+6,q*2+6)}}
+ for(const m of harms)if(m.on)line(dart(m.p,m.v,GN,true,small?5:6),rim(at(m.site.p[0],m.site.p[2])),'rgba(77,255,124,.6)',1,[2,3]);
+ g2.beginPath();g2.arc(...S0,q-1,0,7);g2.fillStyle='#fff';g2.fill();g2.font=`700 ${small?10:13}px "B612 Mono",monospace`;g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#c01f29';g2.fillText('S',S0[0],S0[1]+1);
+ // 自己：俯視的戰機
+ g2.beginPath();const w=small?.8:1;[[0,-9],[1.6,-3],[8,3],[8,5],[1.8,3.5],[1.8,6],[4.5,9],[-4.5,9],[-1.8,6],[-1.8,3.5],[-8,5],[-8,3],[-1.6,-3]].forEach(([x,y],i)=>g2[i?'lineTo':'moveTo'](x*w,y*w));g2.closePath();g2.strokeStyle='rgba(0,14,8,.9)';g2.lineWidth=3;g2.stroke();g2.fillStyle=GN;g2.fill();
+ for(const m of rockets)if(m.on&&!m.lure){const col=m.at?FOES:FOE;if(m.src&&Math.hypot(m.p.x-m.src[0],m.p.z-m.src[2])*k<q+9)continue;   // 剛離架時先不畫，免得蓋住雷達編號
+  line(dart(m.p,m.v,col,m.hot,small?6:8),m.at?S0:[0,0],col,1,[2,3])}
+ g2.beginPath();g2.arc(0,0,r,0,7);g2.strokeStyle=GN;g2.lineWidth=1.5;g2.stroke();g2.restore();
+ // 清單放在圖的正下方；手機下方是油門和按鈕，改放左邊
+ const z=small?12:14,wd=z*.62*24;if(small){const hw=Math.min(268,pw/2-258);threatList(Math.max(pad[3]+8,pw/2-hw-44-wd),pad[0]+122,z,2)}else threatList(pw-pad[1]-12-wd,cy+r+20,z,ph<700?4:5)}
 /* ---------- 測試用的自動駕駛：有開機的雷達就對準它，否則守在聖誕老人上方 ---------- */
 function weaselHead(la,o){let s=SW.tg||SW.s.filter(s=>s.on&&s.at==='S').sort((a,b)=>Math.hypot(a.p[0]-P.x,a.p[2]-P.z)-Math.hypot(b.p[0]-P.x,b.p[2]-P.z))[0],x,y,z;if(s&&Math.hypot(s.p[0]-P.x,s.p[2]-P.z)>800){x=s.p[0];z=s.p[2];y=s.p[1]+130}else{onRoute(SA.s+500,ra4);x=ra4.x;z=ra4.z;y=ra4.y+230}
  const dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz)||1,k=Math.min(1,la/d);o.x=P.x+dx*k;o.z=P.z+dz*k;for(let i=0;i<12;i++)for(const r of[300,600,900])y=Math.max(y,ground(P.x+Math.cos(i*.524)*r,P.z+Math.sin(i*.524)*r)+70);   // 飛在周圍山頂之上

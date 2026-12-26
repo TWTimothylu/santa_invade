@@ -51,12 +51,11 @@ const arenaRows=q=>[[bi('sGifts'),`${q.n} / ${q.m}`,q.a+' / 72'],[bi('sBull'),q.
 /* ---------- 小地圖：機首朝上，山谷、未送的房子、醒著的 SAM、飛彈 ---------- */
 function scope(){const small=pw<480,r=small?36:ph<=480?52:74,cx=pw-pad[1]-12-r,cy=pad[0]+(small?60:68)+r,h=Math.atan2(V.x,-V.z),c=Math.cos(h),n=Math.sin(h),k=r/3000,at=(x,z)=>{x-=P.x;z-=P.z;return[(x*c+z*n)*k,(z*c-x*n)*k]};
  g2.save();g2.translate(cx,cy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.62)';g2.fill();g2.save();g2.clip();
- g2.beginPath();for(const l of isW()?NET.lines.slice(0,1):NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
- if(isW())markRadars(at);else AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
+ g2.beginPath();for(const l of NET.lines)l.forEach(([x,z],i)=>g2[i?'lineTo':'moveTo'](...at(x,z)));g2.strokeStyle='rgba(120,220,150,.4)';g2.lineWidth=Math.max(3,240*k);g2.lineJoin='round';g2.stroke();
+ AR.s.forEach((s,i)=>{const[x,y]=at(s.p[0],s.p[2]),on=i<AR.awake;if(on&&s.vis){g2.beginPath();g2.moveTo(0,0);g2.lineTo(x,y);g2.strokeStyle='#ff5a4a';g2.lineWidth=1.5;g2.stroke()}g2.beginPath();g2.moveTo(x,y-5);g2.lineTo(x+5,y+4);g2.lineTo(x-5,y+4);g2.closePath();g2.fillStyle=on?'#ff5a4a':'rgba(255,255,255,.35)';g2.fill()});
  g2.restore();
  for(const b of houses)if(!b.hit){let[x,y]=at(b.x,b.z);const l=Math.hypot(x,y),q=l>r-3?(r-3)/l:1;x*=q;y*=q;g2.fillStyle='#ffd35c';g2.fillRect(x-3,y-3,6,6);if(b===tgt){g2.strokeStyle='#fff';g2.lineWidth=1.5;g2.strokeRect(x-5.5,y-5.5,11,11)}}
  for(const m of rockets)if(m.on){const[x,y]=at(m.p.x,m.p.z);g2.beginPath();g2.arc(x,y,3.4,0,7);g2.fillStyle=m.hot?'#ff9a3c':'#cfd6e6';g2.fill()}
- if(isW())markSanta(at,r);
  g2.beginPath();g2.moveTo(0,-6);g2.lineTo(4,5);g2.lineTo(-4,5);g2.closePath();g2.fillStyle=GN;g2.fill();g2.beginPath();g2.arc(0,0,r,0,7);g2.strokeStyle=GN;g2.lineWidth=1.5;g2.stroke();g2.restore()}
 /* ---------- 首頁的地圖 ---------- */
 function arenaChart(L,w,h){const k=Math.min(w-16,h-16)/8000,p=(x,z)=>[(w/2+x*k).toFixed(1),(h/2+(z+3500)*k).toFixed(1)],d=NET.lines.map(l=>l.map((q,i)=>(i?'L':'M')+p(...q).join(' ')).join('')).join('');

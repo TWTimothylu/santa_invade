@@ -5,7 +5,7 @@ const GN='#4dff7c',CASE='rgba(0,26,12,.5)';
 function pth(f,w=1.7,c=GN){g2.beginPath();f(g2);g2.strokeStyle=CASE;g2.lineWidth=w+2.4;g2.stroke();g2.strokeStyle=c;g2.lineWidth=w;g2.stroke()}
 const ln=(...p)=>pth(g=>{for(let i=0;i<p.length;i+=4){g.moveTo(p[i],p[i+1]);g.lineTo(p[i+2],p[i+3])}});
 const circ=(x,y,r)=>pth(g=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)});
-function tx(t,x,y,z=14,al='left',b=700){g2.font=`${b} ${z}px "B612 Mono","Noto Sans TC",monospace`;g2.textAlign=al;g2.textBaseline='middle';g2.strokeStyle=CASE;g2.lineWidth=3;g2.lineJoin='round';g2.strokeText(t,x,y);g2.fillStyle=GN;g2.fillText(t,x,y)}
+function tx(t,x,y,z=14,al='left',b=700,col=GN){g2.font=`${b} ${z}px "B612 Mono","Noto Sans TC",monospace`;g2.textAlign=al;g2.textBaseline='middle';g2.strokeStyle=CASE;g2.lineWidth=3;g2.lineJoin='round';g2.strokeText(t,x,y);g2.fillStyle=col;g2.fillText(t,x,y)}
 const D3=new T.Vector3();
 const dirPt=(az,el)=>{D3.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el)).multiplyScalar(1500).add(cam.position).project(cam);return D3.z>1?null:[(D3.x+1)/2*pw,(1-D3.y)/2*ph]};
 const wPt=(x,y,z)=>{D3.set(x,y,z).project(cam);return D3.z>1?null:[(D3.x+1)/2*pw,(1-D3.y)/2*ph]};
@@ -30,7 +30,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
   else if(bs){const e=p||[cx+Math.sign(isA()?(tgt.x-P.x)*Rt.x+(tgt.z-P.z)*Rt.z:across(tgt.x,tgt.z)-across(P.x,P.z))*pw,cy+80],a=Math.atan2(e[1]-bs[1],e[0]-bs[0]);ln(bs[0]+Math.cos(a)*12,bs[1]+Math.sin(a)*12,bs[0]+Math.cos(a)*46,bs[1]+Math.sin(a)*46)}
   ccip=ccOn?predict():null;if(ccip){const p2=wPt(ccip.x,ccip.y,ccip.z);if(p2){ln(f[0],f[1]+7,p2[0],p2[1]-12);circ(p2[0],p2[1],12);g2.fillStyle=GN;g2.beginPath();g2.arc(p2[0],p2[1],2.6,0,7);g2.fill();if(ccip.h===tgt){circ(p2[0],p2[1],17);if(blink)tx('REL',p2[0]+24,p2[1],16)}}}}
  else ccip=null;
- if(isW())weaselHud(bs,blink,cy);foeBox();rwrDraw(az,blink);
+ if(isW())weaselHud(bs,blink,cy);foeBox();if(!isW())rwrDraw(az,blink);
  // --- scales ---
  const xl=cx-hw,xr=cx+hw,H=hh*.72;
  {const k=H/50;ln(xl,cy-H,xl,cy+H);for(let v=Math.ceil((kt-50)/10)*10;v<=kt+50;v+=10){if(v<0)continue;const y=cy-(v-kt)*k,b=v%50===0;ln(xl-(b?9:5),y,xl,y);if(b&&Math.abs(y-cy)>14)tx(two(v/10),xl-12,y,fs-1,'right')}
@@ -48,8 +48,7 @@ function hudDraw(){g2.clearRect(0,0,pw,ph);if(st!=='fly'&&!(st==='intro'&&intro.
  const al=ra*FT<100;tx('R',xr-46,yl,fs,'right');if(!(al&&blink)){tx(ra*FT>5000?'':Math.round(ra*FT/(ra<30?1:10))*(ra<30?1:10),xr+10,yl,fs+2,'right');pth(c=>c.rect(xr-38,yl-11,52,22))}
  tx('AL 100',xr+12,yl+lh+4,fs-1,'right');tx(tgt?(tgt.big?'TGT':'STPT')+' '+(dist/1000).toFixed(1):isT()?'TRAIN':isW()?'SANTA '+'♥'.repeat(Math.max(0,SA.hp)):'EGRESS',xr+12,yl+lh*2+4,fs-1,'right');tx(isA()?`GIFT ${got()}/${houses.length}`:isT()?`${SC.n+1}/${LESSONS.length}`:'TOT '+clock(left),xr+12,yl+lh*3+4,fs-1,'right');
  tx('CHAFF '+flares,xr+12,cy-H-16,fs-2,'right');
- if(isA())scope();
- if(isW()){const sm=ph<=480,z=sm?12:14,w=z*.62*24;threatList(Math.max(pad[3]+8,xl-(sm?44:58)-w),sm?pad[0]+112:cy-H+4,z,sm?2:3)}
+ if(isW())saPage(blink);else if(isA())scope();
  // bank scale
  {const r=hh*.95,y=cy+hh*.12,q=(a,d)=>[cx+Math.sin(a)*(r+d),y+Math.cos(a)*(r+d)];if(!ccOn){for(const d of[-60,-45,-30,-20,-10,0,10,20,30,45,60])ln(...q(d*D2,0),...q(d*D2,d%30?5:10));const b=clamp(-phi,-1.15,1.15),t=q(b,-2),u=q(b-.04,-12),v=q(b+.04,-12);pth(c=>{c.moveTo(...t);c.lineTo(...u);c.lineTo(...v);c.closePath()})}}
  // auto-GCAS chevrons close in as time runs out, then the break X
@@ -65,14 +64,14 @@ const RWRMAX=3000;
 function rwrPos(){if(pw>=1000&&ph>=560)return[pw/2-274,ph-84-pad[2],64];
  const sm_=pw<480,r=sm_?36:ph<=480?46:62,sr=sm_?36:ph<=480?52:74;return[pw-pad[1]-12-r-(isA()?sr*2+8:0),pad[0]+(sm_?60:68)+r,r]}
 // 照到你的 SAM：生存關卡是看得到你的那幾座，前三關是準備開火的那一座；再加上飛彈還在追你的發射點
-function emitters(){const m=new Map();if(isW()){for(const s of SW.s)if(s.on&&s.at==='P'&&s.track>.15)m.set(s.p,s.track)}else if(isA())for(const s of AR.s){if(s.track>.15)m.set(s.p,s.track)}else if(expo>.15)m.set(ahead(),expo);
+function emitters(){const m=new Map();if(isA())for(const s of AR.s){if(s.track>.15)m.set(s.p,s.track)}else if(expo>.15)m.set(ahead(),expo);
  for(const r of rockets)if(r.on&&!r.lure&&!r.at&&r.src)m.set(r.src,9);return[...m].sort((a,b)=>b[1]-a[1])}
 function rwrDraw(az,blink){const[ox,oy,r]=rwrPos(),c=Math.cos(az),n=Math.sin(az),small=r<50,lim=r-(small?7:9);
  const at=(x,z)=>{x-=P.x;z-=P.z;const d=Math.hypot(x,z)||1,k=Math.min(1,Math.sqrt(d/RWRMAX))*lim/d;return[(x*c+z*n)*k,(z*c-x*n)*k]};
  g2.save();g2.translate(ox,oy);g2.beginPath();g2.arc(0,0,r,0,7);g2.fillStyle='rgba(0,24,10,.5)';g2.fill();
  pth(g=>{g.moveTo(r,0);g.arc(0,0,r,0,7);for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?4:8;g.moveTo(Math.cos(a)*r,Math.sin(a)*r);g.lineTo(Math.cos(a)*(r-l),Math.sin(a)*(r-l))}g.moveTo(-5,0);g.lineTo(5,0);g.moveTo(0,-6);g.lineTo(0,5)},1.4);
  g2.setLineDash([2,5]);g2.beginPath();g2.arc(0,0,r*.5,0,7);g2.strokeStyle=GN;g2.lineWidth=1;g2.stroke();g2.setLineDash([]);
- emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx(isW()?sites.indexOf(p)+1:'6',x,y+1,small?12:14,'center');
+ emitters().forEach(([p,t],i)=>{const[x,y]=at(p[0],p[2]),q=small?8:10;tx('6',x,y+1,small?12:14,'center');
   if(!i&&t>LOCK)pth(g=>{g.moveTo(x,y-q-3);g.lineTo(x+q+3,y);g.lineTo(x,y+q+3);g.lineTo(x-q-3,y);g.closePath()},1.4);
   if(t===9&&blink)circ(x,y,q)});
  for(const m of rockets){if(!m.on||m.lure||m.at)continue;const[x,y]=at(m.p.x,m.p.z),h=Math.atan2(m.v.x,-m.v.z)-az,k=small?.85:1;g2.save();g2.translate(x,y);g2.rotate(h);g2.scale(k,k);
