@@ -13,7 +13,7 @@ three.js（r160，全域 `THREE`）做的單頁飛行遊戲。沒有框架、沒
 
 ## 發布
 
-- GitHub Pages：https://github.com/TWTimothylu/santa_invade ，網址 https://twtimothylu.github.io/santa_invade/ 。`main` 根目錄直接當網站，推送時 `index.html`、`intro.mp3`、`three.min.js`、`cover.jpg`、`.nojekyll` 都要在。Pages 已開啟，推送到 `main` 後會自動更新網站。
+- GitHub Pages：https://github.com/TWTimothylu/santa_invade ，網址 https://twtimothylu.github.io/santa_invade/ 。`main` 根目錄直接當網站，推送時 `index.html`、`intro.mp3`、`three.min.js`、`cover.jpg`、`sitemap.xml`、`.nojekyll` 都要在。Pages 已開啟，推送到 `main` 後會自動更新網站。
 - claude.ai artifact（公開中）：https://claude.ai/artifact/7Wf73SU14ENqwRcGcD2HF9 。上傳 `dist/index.html` 和 `intro.mp3`；需要 `motion` capability 才有陀螺儀。
 
 ## 原始碼
@@ -23,8 +23,8 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | 檔案 | 內容 |
 |---|---|
 | `src/page.html` | HTML、CSS、所有畫面的 DOM |
-| `src/site-meta.html` | GitHub Pages 版的分享預覽標籤 |
-| `src/i18n.js` | 所有介面文字 `TXT`（[英文, 繁中, 日文]）、副語言 `lang2`、`bi()`／`pl()`／`en()`。介面文字一律加在這裡，不要寫死在其他檔案 |
+| `src/site-meta.html` | GitHub Pages 版的搜尋說明、標準網址、結構化資料與分享預覽標籤（搜尋用標題在 `build.py`） |
+| `src/i18n.js` | 所有介面文字 `TXT`（[英文, 繁中, 日文]）、副語言 `lang2`、`bi()`／`pl()`／`en()`。介面文字一律加在這裡，不要寫死在其他檔案（只有 `page.html` 的 `#about` 例外，那是沒有 JavaScript 或 WebGL 時的說明） |
 | `src/core.js` | 關卡資料 `LEVELS`、存檔 `save`、App 內建瀏覽器偵測、橫式轉向、雜訊、峽谷路線與地形高度 |
 | `src/models.js` | 還原 Blender 模型 `geo(名稱)`、禮物換色 `dyed()`、金屬與亮漆的 shader `lacquer()` |
 | `src/kit.js` | 渲染器、霧、天空、地面與水的 shader、雪橇隊的組裝與跑步動作 `gallop()`、粒子 `puff`（沿用自「聖誕雪橇降落」） |

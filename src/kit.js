@@ -8,7 +8,7 @@ const AT=new Float32Array(12); // [mist floor, mist top, mist strength, glow] [s
  for(const k of['basic','standard','physical','points'])T.ShaderLib[k].uniforms.uAt={value:AT}} // typed array, so all materials share it
 
 /* ---------- renderer ---------- */
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+const R=(()=>{try{return new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('about').hidden=false;throw e}})();
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 const S=new T.Scene(), cam=new T.PerspectiveCamera(60,1,.5,6000);

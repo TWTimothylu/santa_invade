@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono:wght@400;700&family=Patrick+Hand&family=Saira+Condensed:wght@700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
+#about{position:fixed;inset:0;z-index:99;overflow:auto;padding:32px max(24px,calc(50vw - 320px));background:#22304f;touch-action:auto}#about[hidden]{display:none}#about h1,#about h2,#about p{margin-bottom:14px}
 :root{color-scheme:dark;--ink:#fff;--red:#d8262f;--hud:#4dff7c;--glass:rgba(12,18,34,.5);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#22304f;color:var(--ink);font:500 16px/1.45 "Noto Sans TC","PingFang TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -218,6 +219,17 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 </style>
 </head>
 <body>
+<!-- 沒有 JavaScript 或 WebGL 時顯示，平常隱藏；文字寫死是因為這時 i18n.js 不一定能跑 -->
+<main id="about" hidden>
+  <h1>Santa Strike 聖誕老人低空突防</h1>
+  <p>This 3D game needs JavaScript and WebGL. Please open it in an up-to-date Chrome, Edge, Safari or Firefox.</p>
+  <p lang="zh-Hant">這個 3D 遊戲需要 JavaScript 和 WebGL，請用新版的 Chrome、Edge、Safari 或 Firefox 開啟。</p>
+  <h2>About the game</h2>
+  <p>A free 3D flight game that runs in your browser. Fly Santa's sleigh low and fast through winding canyons, dodge bridges and missiles, and drop gifts into houses. Play with keyboard, touch, tilt or gamepad.</p>
+  <h2 lang="zh-Hant">遊戲介紹</h2>
+  <p lang="zh-Hant">免費的網頁 3D 飛行遊戲，不用下載。駕駛聖誕老人的雪橇低空高速穿越峽谷，閃過橋和飛彈，把禮物精準投進房子。有教學、峽谷投彈、生存、夜間潛行和 F/A-18 護航關卡，支援鍵盤、觸控、傾斜手機和手把。</p>
+</main>
+<noscript><style>#about{display:block!important}</style></noscript>
 <div id="root">
 <canvas id="c" data-a="scene"></canvas>
 <canvas id="hc" aria-hidden="true"></canvas>

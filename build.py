@@ -23,6 +23,8 @@ claude = (read("src/page.html") + read("src/i18n.js") + read("src/core.js") + mo
 
 meta = read("src/site-meta.html")
 site = re.sub(r'<meta name="claude:search".*?>\n', lambda m: meta, claude, count=1).replace(CDN, "three.min.js")
+# 搜尋結果用的標題只放在 GitHub Pages 版
+site = site.replace("<title>Santa Strike 聖誕老人低空突防</title>", "<title>Santa Strike 聖誕老人低空突防｜免費網頁 3D 飛行遊戲</title>", 1)
 (ROOT / "index.html").write_text(site, encoding="utf-8", newline="\n")
 print("index.html", len(site.encode()) // 1024, "KB")
 
