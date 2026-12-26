@@ -23,7 +23,7 @@ build 會把這些檔案依序接成**同一個 `<script>`**，共用一個作�
 | 檔案 | 內容 |
 |---|---|
 | `src/page.html` | HTML、CSS、所有畫面的 DOM |
-| `src/site-meta.html` | GitHub Pages 版的搜尋說明、標準網址、結構化資料與分享預覽標籤（搜尋用標題在 `build.py`） |
+| `src/site-meta.html` | GitHub Pages 版的搜尋說明、標準網址、結構化資料、分享預覽標籤與 Google Search Console 驗證標記（驗證標記不可刪，否則會失去驗證；搜尋用標題在 `build.py`） |
 | `src/i18n.js` | 所有介面文字 `TXT`（[英文, 繁中, 日文]）、副語言 `lang2`、`bi()`／`pl()`／`en()`。介面文字一律加在這裡，不要寫死在其他檔案（只有 `page.html` 的 `#about` 例外，那是沒有 JavaScript 或 WebGL 時的說明） |
 | `src/core.js` | 關卡資料 `LEVELS`、存檔 `save`、App 內建瀏覽器偵測、橫式轉向、雜訊、峽谷路線與地形高度 |
 | `src/models.js` | 還原 Blender 模型 `geo(名稱)`、禮物換色 `dyed()`、金屬與亮漆的 shader `lacquer()` |
