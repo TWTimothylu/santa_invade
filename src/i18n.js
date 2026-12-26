@@ -28,8 +28,8 @@ const TXT={
  hAssist:['Left and right turn the sleigh. Let go to level off. Gifts steer slightly.','左右就是轉彎，放手自動改平，禮物會微微修正。','左右で旋回。離せば自動で水平に戻り、贈り物も少し誘導される。'],
  hReal:['Left and right set the roll rate. Bank holds, gifts are unguided.','左右控制滾轉率，放手維持坡度，禮物沒有導引。','左右はロール率。離しても傾きは維持、誘導なし。'],
  hTouch:['Tilt the phone or use the left stick. Pull back to climb.','傾斜手機或用左側搖桿，往後拉就是爬升。','端末を傾けるか左スティックで操縦。手前に引くと上昇。'],
- kArrows:['Arrows','方向鍵','矢印'],kSpace:['Space','空白','スペース'],
- kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kThr:['Throttle','油門','スロットル'],kHarm:['Fire HARM','發射 HARM','HARM 発射'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
+ kSpace:['Space','空白','スペース'],
+ kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kSteerK:['Steer','操縱（S＝拉起）','操縦（S で上昇）'],kThr:['Throttle','油門','スロットル'],kHarm:['Fire HARM','發射 HARM','HARM 発射'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
  // 教學關：s_ 標題、d_ 說明、o_ 飛行中的任務提示（後面的數字是第幾步）、f 開頭是重來的原因
  tFirst:['Start here','從這裡開始','最初はここ'],tDone:['Passed','已完成','修了'],tLess:['Lessons','課程','レッスン'],tTime:['About','約','目安'],tNum:[(n,m)=>`Lesson ${n} of ${m}`,(n,m)=>`第 ${n} 課，共 ${m} 課`,(n,m)=>`レッスン ${n}/${m}`],
  tGo:['Start','開始','始める'],tSkip:['Skip lesson','跳過這一課','スキップ'],tGood:['Well done!','做得好！','よくできました！'],tPass:['Flight School complete','飛行教學完成','飛行訓練修了'],grad:['Fly the first mission','飛第一關','最初の任務へ'],tAgain:['Train again','重新上課','もう一度訓練'],

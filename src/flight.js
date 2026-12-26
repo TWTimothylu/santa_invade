@@ -25,7 +25,7 @@ function readInput(dt){let x=0,y=0;const N=save.sens;
  if(gyro&&last){if(!zero||zero.a!==last.a)zero={...last};let p=last.pitch-zero.pitch;if(p>180)p-=360;if(p<-180)p+=360;x=curve(last.roll-clamp(zero.roll,-12,12),1.5,1.5+30.5/N.tr,N.cr);y=curve(-p,1.5,1.5+22.5/N.tp,N.cp)}
  if(drag){x=bend(curve(drag.dx,3,JR,N.cr),N.sr);y=bend(curve(drag.dy,3,JR,N.cp),N.sp)}
  // keys build up like a real stick instead of jumping to full deflection
- const kx=(key.ArrowRight||key.d?1:0)-(key.ArrowLeft||key.a?1:0),k2=(key.ArrowDown?1:0)-(key.ArrowUp?1:0);
+ const kx=(key.d?1:0)-(key.a?1:0),k2=(key.s?1:0)-(key.w?1:0);
  ky.x+=(kx-ky.x)*ease(kx?3.6*N.sr:8,dt);ky.y+=(k2-ky.y)*ease(k2?3.2*N.sp:8,dt);x+=ky.x;y+=ky.y;
  x+=bend(curve(PAD.x,.1,1,N.cr),N.sr);y+=bend(curve(PAD.y,.1,1,N.cp),N.sp);
  if(save.inv)y=-y;inp.x=clamp(x,-1,1);inp.y=clamp(y,-1,1);
@@ -41,7 +41,7 @@ function moveThr(d){if(!d)return;if(gate*d<0)gate=0;
   gate+=d;if(gate>GATE){if(canAB()){gate=0;thr=AB_MIN;clunk(true)}else gate=GATE}}
  else{if(thr+d>=AB_MIN){thr=Math.min(THR_TOP,thr+d);gate=0;return}
   thr=AB_MIN;gate+=d;if(gate<-GATE*.5){gate=0;thr=1;clunk(false)}}}
-function stepThr(dt){const pad=key.ty||0,d=(key.w?.7:0)-(key.s?.7:0)-pad;if(d)moveThr(d*dt);else if(lever.on==null)gate=0;
+function stepThr(dt){const pad=key.ty||0,d=(key.ArrowUp?.7:0)-(key.ArrowDown?.7:0)-pad;if(d)moveThr(d*dt);else if(lever.on==null)gate=0;
  const s=!!(key.Shift||key.gp);if(s&&!slam&&canAB()){slam={back:Math.min(thr,1)};if(thr<=1)clunk(true);thr=THR_TOP;gate=0}else if(!s&&slam){if(thr>1){thr=slam.back;clunk(false)}slam=null}
  if(thr>1&&!canAB()){thr=1;gate=0;clunk(false)}}
 function paintThr(){const e=$('thr'),h=(e.clientHeight||200)-44,b=e.children[2],on=thr>1,p=clamp(thr+gate*.16,0,THR_TOP),t=on?'ab':thr>=1?'mil':'thr';b.style.bottom=22+p/THR_TOP*h+'px';b.style.transform=gate?`translateX(${Math.sin(time*95)*Math.abs(gate)/GATE*2.5}px)`:'';e.firstElementChild.style.height=22+(n1+abk*(THR_TOP-1))/THR_TOP*h+'px';

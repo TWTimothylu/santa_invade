@@ -68,7 +68,7 @@ function paintTask(){const k=lesson().k;let id=`o_${k}${lesson().need?0:SC.p}`;i
 // 目前用哪一種裝置，決定說明卡上的按鍵寫法
 const device=()=>PAD.on?'pad':coarse?gyro?'tilt':'touch':'keys';
 function howTo(c){const d=device(),up=save.inv?'↓':'↑',dn=save.inv?'↑':'↓',st2=en(d==='tilt'?'cTilt':'cStick'),lev=en('cLever');
- return{turn:{keys:'← →',pad:'L stick ← →',x:st2+' ← →'},climb:{keys:dn,pad:'L stick '+dn,x:st2+' '+dn},dive:{keys:up,pad:'L stick '+up,x:st2+' '+up},up:{keys:'W',pad:'R stick ↑',x:lev+' ↑'},
+ return{turn:{keys:'A D',pad:'L stick ← →',x:st2+' ← →'},climb:{keys:save.inv?'W':'S',pad:'L stick '+dn,x:st2+' '+dn},dive:{keys:save.inv?'S':'W',pad:'L stick '+up,x:st2+' '+up},up:{keys:'↑',pad:'R stick ↑',x:lev+' ↑'},
   ab:{keys:'Shift',pad:padName('RT','R2'),x:lev+' ↑↑'},brake:{keys:'B',pad:padName('LT','L2'),x:lev+' ↓↓'},drop:{keys:en('kSpace'),pad:padName('A','✕'),x:en('drop')},flare:{keys:'F',pad:padName('B','○'),x:en('flare')}}[c][d]??{turn:st2+' ← →',climb:st2+' '+dn,dive:st2+' '+up,up:lev+' ↑',ab:lev+' ↑↑',brake:lev+' ↓↓',drop:en('drop'),flare:en('flare')}[c]}
 function paintCard(){const L=lesson(),m=L.k==='mode',t=device()==='touch'||device()==='tilt';$('lnum').innerHTML=bi('tNum',SC.n+1,LESSONS.length);$('lttl').innerHTML=bi('s_'+L.k);$('ltxt').innerHTML=bi('d_'+L.k);$('lart').innerHTML=lessonArt(L.k);$('lart').hidden=m;
  $('lbad').hidden=!SC.bad;$('lbad').innerHTML=SC.bad?bi(SC.bad,...SC.arg):'';

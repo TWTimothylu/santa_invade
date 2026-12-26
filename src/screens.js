@@ -148,7 +148,7 @@ function menu(){const L=LEVELS[lv];$('brief').innerHTML=bi('b'+lv);$('plan').hid
  $('mode').innerHTML=`<span class="${save.assist?'on':''}">${bi('assist')}</span><span class="${save.assist?'':'on'}">${bi('real')}</span>`;$('mode').setAttribute('aria-label',en('control')+': '+en(save.assist?'assist':'real'));
  $('fin').hidden=!allWon();
  $('tmsg').hidden=!tiltMsg;$('tmsg').innerHTML=tiltMsg&&bi(tiltMsg);
- $('keys').innerHTML=(PAD.on&&VH()<=480?'':'<p>'+bi(save.assist?'hAssist':'hReal')+'</p>')+(coarse&&!PAD.on?'<p>'+bi('hTouch')+'</p>':'<ul>'+(PAD.on?padKeys():[[en('kArrows'),'kSteer'],['W S','kThr'],[en('kSpace'),isW()?'kHarm':'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']]).map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
+ $('keys').innerHTML=(PAD.on&&VH()<=480?'':'<p>'+bi(save.assist?'hAssist':'hReal')+'</p>')+(coarse&&!PAD.on?'<p>'+bi('hTouch')+'</p>':'<ul>'+(PAD.on?padKeys():[['W A S D','kSteerK'],['↑ ↓','kThr'],[en('kSpace'),isW()?'kHarm':'kDrop'],['F','kFlare'],['Shift','kBoost'],['B','kBrake'],['V','kView']]).map(([k,t])=>`<li><kbd>${k}</kbd>${bi(t)}</li>`).join('')+'</ul>');
  for(const b of $('ask').children){const top=(b.dataset.m==='1')===(save.picked?save.assist:true);b.className=top?'top':'';b.lastChild.innerHTML=top?bi(save.picked?'tagLast':'tagRec'):''}
  chart(L)}
 // 航線圖：用這一關真正的路線、房屋和障礙位置來畫，左右方向放大一些才看得出彎道
