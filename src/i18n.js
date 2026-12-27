@@ -28,6 +28,10 @@ const TXT={
  hAssist:['Left and right turn the sleigh. Let go to level off. Gifts steer slightly.','左右就是轉彎，放手自動改平，禮物會微微修正。','左右で旋回。離せば自動で水平に戻り、贈り物も少し誘導される。'],
  hReal:['Left and right set the roll rate. Bank holds, gifts are unguided.','左右控制滾轉率，放手維持坡度，禮物沒有導引。','左右はロール率。離しても傾きは維持、誘導なし。'],
  hTouch:['Tilt the phone or use the left stick. Pull back to climb.','傾斜手機或用左側搖桿，往後拉就是爬升。','端末を傾けるか左スティックで操縦。手前に引くと上昇。'],
+ pgKeys:['Keys','按鍵','キー'],kKb:['Keyboard','鍵盤','キーボード'],kPad:['Gamepad','手把','ゲームパッド'],kTch:['Touch','觸控','タッチ'],kHold:['hold','按住','長押し'],
+ kTurn:['Turn','左右轉','旋回'],kPitch:['Climb / dive','拉起／壓低','上昇／降下'],kDropH:['Drop / HARM','投禮物／HARM','投下／HARM'],
+ kPast:['Lever past the line','油門桿推過橘線','レバーを線の先へ'],kBot:['Lever to the bottom','油門桿拉到底','レバーを一番下へ'],kEye:['Eye icon','眼睛圖示','目のアイコン'],kPIcon:['Pause icon','暫停圖示','一時停止アイコン'],
+ kMouse:['Mouse: hold and drag to steer. Drag down to climb.','滑鼠：按住拖曳也能操縱，往下拖是拉起。','マウス：押したままドラッグで操縦。下で上昇。'],kMouseI:['Mouse: hold and drag to steer. Drag up to climb.','滑鼠：按住拖曳也能操縱，往上拖是拉起。','マウス：押したままドラッグで操縦。上で上昇。'],
  kSpace:['Space','空白','スペース'],
  kSteer:['Steer','操縱（下＝拉起）','操縦（下で上昇）'],kSteerK:['Steer','操縱（S＝拉起）','操縦（S で上昇）'],kThr:['Throttle','油門','スロットル'],kHarm:['Fire HARM','發射 HARM','HARM 発射'],kDrop:['Drop','投禮物','投下'],kFlare:['Flare','誘餌','フレア'],kBoost:['A/B','後燃器','A/B'],kBrake:['Brake','減速板','ブレーキ'],kView:['View','視角','視点'],kPause:['Pause','暫停','一時停止'],
  // 教學關：s_ 標題、d_ 說明、o_ 飛行中的任務提示（後面的數字是第幾步）、f 開頭是重來的原因

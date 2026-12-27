@@ -7,7 +7,7 @@ function padPick(){let l=[];try{l=[...(navigator.getGamepads?.()||[])].filter(g=
   // 第一次看到時只認按鍵：有些裝置的軸靜止時就停在 -1
   if(old?now.some((v,i)=>Math.abs(v-(old[i]||0))>(i<g.buttons.length?.5:.08)&&Math.abs(v)>.3):now.slice(0,g.buttons.length).some(v=>v)){PAD.i=g.index;if(!PAD.on){padShow(true,g);PAD.layer=null}}}   // 叫醒手把的那一下只亮出焦點，不會按到東西
  return l.find(g=>g.index===PAD.i)||l.find(g=>g.mapping==='standard')||l[0]||null}
-function padShow(on,g){PAD.on=on;if(g)PAD.ps=/playstation|dualsense|dualshock|054c/i.test(g.id);if(!on)padRing();if(st==='home')menu()}
+function padShow(on,g){PAD.on=on;if(g)PAD.ps=/playstation|dualsense|dualshock|054c/i.test(g.id);if(!on)padRing();if(!$('set').hidden)drawSet();if(st==='home')menu()}
 const padName=(x,p)=>PAD.ps?p:x;
 const padKeys=()=>[['L stick','kSteer'],['R stick ↕','kThr'],[padName('A','✕'),isW()?'kHarm':'kDrop'],[padName('B','○'),'kFlare'],[padName('RT','R2'),'kBoost'],[padName('LT','L2'),'kBrake'],[padName('Y','△'),'kView'],[padName('☰','Options'),'kPause']];
 // 目前在最上層的畫面，以及裡面看得到、可以選的東西

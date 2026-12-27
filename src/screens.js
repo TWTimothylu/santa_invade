@@ -243,12 +243,17 @@ function crvDot(id,v,c){v=Math.min(1,Math.abs(v));let a=0,b=1;for(let i=0;i<12;i
 let setPg='ctl';
 const seg=(id,on,l)=>`<div class="seg" data-o="${id}">${l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${String(on)===String(v)}">${bi(t)}</button>`).join('')}</div>`,YN=[[false,'off'],[true,'on']];
 const optRow=(t,d,ctl)=>`<div class="opt"><div>${bi(t)}${d?`<p>${bi(d)}</p>`:''}</div>${ctl}</div>`;
+// 按鍵表：觸控裝置列觸控和手把，其他列鍵盤和手把。手把還沒接上時，Xbox 和 PlayStation 的名稱都列出來
+function keyTable(){const K=(...a)=>a.map(k=>`<kbd>${k}</kbd>`).join(''),hold=h=>h+bi('kHold'),pn=(x,p)=>PAD.on?K(padName(x,p)):K(x)+'/ '+K(p),sp=save.inv?['W','S']:['S','W'],ud=save.inv?'↑ ↓':'↓ ↑',s=bi(gyro?'cTilt':'cStick');
+ const rows=[['kTurn',K('A','D'),K('L stick ← →'),s],['kPitch',K(...sp),K('L stick '+ud),s],['kThr',K('↑','↓'),K('R stick ↑ ↓'),bi('cLever')],['kBoost',hold(K('Shift')),hold(pn('RT','R2')),bi('kPast')],['kBrake',hold(K('B')),hold(pn('LT','L2')),bi('kBot')],['kDropH',K(en('kSpace')),pn('A','✕'),bi('drop')],['kFlare',K('F'),pn('B','○'),bi('flare')],['kView',K('V'),pn('Y','△'),bi('kEye')],['kPause',K('P')+'/ '+K('Esc'),pn('☰','Options'),bi('kPIcon')]];
+ return`<table id="ktab"><thead><tr><th></th><th>${bi(coarse?'kTch':'kKb')}</th><th>${bi('kPad')}${PAD.on?'':'<small>Xbox / PS</small>'}</th></tr></thead><tbody>${rows.map(([n,k,g,t])=>`<tr><th scope="row">${bi(n)}</th><td>${coarse?t:k}</td><td>${g}</td></tr>`).join('')}</tbody></table>`+(coarse?'':`<p>${bi(save.inv?'kMouseI':'kMouse')}</p>`)}
 function drawSet(){for(const b of $('stabs').children)b.setAttribute('aria-selected',b.dataset.p===setPg);for(const p of document.querySelectorAll('#set .page'))p.hidden=p.id!=='p_'+setPg;
  for(const k of['cr','cp'])$('p-'+k).setAttribute('d',crvPath(save.sens[k]));
  for(const k of[...AX,...VX]){const s=isV(k)?save.vol[k]:save.sens[k],p=(isV(k)?s/VMAX(k):isC(k)?s:toPos(s))*100+'%',e=$('s-'+k),t=Math.round(s*100);e.children[0].style.width=e.children[1].style.left=p;e.setAttribute('aria-valuenow',t);$('v-'+k).textContent=t+'%'}
  // 開關會整排重畫，重畫後把焦點接回同一個按鈕
  const a=document.activeElement,o=a?.closest?.('.seg')?.dataset.o,v=a?.dataset?.v;
  $('p_ctl').innerHTML=optRow('control',save.assist?'hAssist':'hReal',seg('assist',save.assist,[[true,'assist'],[false,'real']]))+optRow('inv',save.inv?'invY':'invN',seg('inv',save.inv,YN))+(coarse?optRow('tilt',tiltMsg||(save.tilt?gyro?'tiltY':'tiltAsk':'tiltN'),seg('tilt',save.tilt&&gyro,YN)):'');
+ $('p_keys').innerHTML=keyTable();
  $('o_dsp').innerHTML=optRow('camera','camTip',seg('fp',fp,[[false,'cChase'],[true,'cCock']]))+(canFull?optRow('full','',seg('full',!!fullEl(),YN)):'');
  $('o_mute').innerHTML=optRow('sound','',seg('mute',!save.mute,YN));
  $('sreset').hidden=setPg!=='sens'&&setPg!=='snd';

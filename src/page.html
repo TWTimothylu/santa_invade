@@ -149,6 +149,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 #axes,#vols{flex:1;display:grid;gap:4px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:72px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14);font:700 20px/1.1 "Saira Condensed","Noto Sans TC",sans-serif}.opt x-s{font-size:14px}.opt p{margin-top:6px;font:500 14px/1.35 "Noto Sans TC",sans-serif;opacity:.9}.opt p x-s{font-size:13px}
 .seg,.opt .lang{display:flex;flex:none;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.09)}.seg button,.opt .lang button{height:46px;min-width:74px;padding:0 14px;font-size:17px;line-height:1.05;background:none;border-radius:7px}.seg x-s{font-size:12px}.seg [aria-pressed=true],.opt .lang [aria-pressed=true]{background:#fff;color:#1a2440}
+#ktab{width:100%;border-collapse:collapse;font:700 18px/1.15 "Saira Condensed","Noto Sans TC",sans-serif;text-align:left}#ktab th,#ktab td{width:36%;height:35px;padding:0 8px 0 0;border-bottom:1px solid rgba(255,255,255,.14)}#ktab tr>:first-child{width:28%}#ktab thead th{height:30px;font-size:16px;opacity:.85}#ktab x-s{display:inline;margin-left:.35em;font-size:13px}#ktab small{margin-left:.6em;font-size:13px}#ktab kbd{font-size:13px;line-height:23px;padding:0 8px}#p_keys p{margin-top:8px;font-size:14px;line-height:1.35;opacity:.9}#p_keys p x-s{font-size:13px}
 #mixer{width:190px;display:grid;gap:14px}#mixer .opt{min-height:0;padding:0;border:0;gap:10px}#mixer .seg button{min-width:0;padding:0 11px}#vtest{width:100%}#mixer p{font-size:13px;line-height:1.35;opacity:.9}#mixer p x-s{font-size:12.5px}
 .mix::after{content:"";position:absolute;left:66.67%;top:14px;width:2px;height:16px;margin-left:-1px;background:rgba(255,255,255,.55)}
 .ax{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:18px;line-height:1.05}
@@ -170,6 +171,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 .short #mrep .sl{height:44px}.short #mrep .sl::before,.short #mrep .sl i{top:19px}.short #mrep .sl u{top:9px}
 .short #set{gap:8px}.short #set h2{font-size:22px}.short #set h2 x-s{font-size:12px}.short #shead{gap:14px;padding-right:52px}.short #stabs{padding:2px}.short #stabs button{height:40px;padding:0 11px;font-size:16px}.short #stabs x-s{font-size:11px}
 .short #sbody{min-height:208px}.short .page.cols{gap:20px}.short .opt{min-height:0;padding:6px 0;font-size:17px;gap:14px}.short .opt x-s{font-size:12px}.short .opt p{margin-top:2px;font-size:12.5px;line-height:1.3}.short .opt p x-s{font-size:11.5px}.short .seg,.short .opt .lang{padding:2px}.short .seg button,.short .opt .lang button{height:42px;min-width:62px;padding:0 10px;font-size:15.5px}
+.short #ktab{font-size:14.5px}.short #ktab th,.short #ktab td{height:21px}.short #ktab thead th{height:18px;font-size:13px}.short #ktab x-s{font-size:11.5px}.short #ktab kbd{font-size:11px;line-height:15px;padding:0 5px}.short #p_keys p{margin-top:4px;font-size:12px}.short #p_keys p x-s{display:inline;font-size:11.5px;margin-left:.4em}
 .short #mixer{width:158px;gap:8px}.short #mixer .seg button{min-width:0}.short #vtest{height:44px}.short #mixer p{font-size:12px;line-height:1.3}.short #mixer p x-s{font-size:11.5px}.short #vols{gap:0}.short .mix::after{top:9px}
 .short .opt>div:first-child>x-b>x-s{display:inline;margin-left:.3em}.short #set>.row button{height:44px;min-height:0}.short #set #crv,.short #set #dot{width:70px;height:70px}
 .thin #shead{flex-wrap:wrap;gap:8px}
@@ -286,9 +288,10 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin-right:5px;border:1p
 
 <div id="set" class="layer" hidden>
   <button class="full" hidden></button>
-  <div id="shead"><h2 data-t="sets"></h2><div id="stabs" role="tablist"><button role="tab" data-p="ctl" data-t="pgCtl"></button><button role="tab" data-p="sens" data-t="sens"></button><button role="tab" data-p="snd" data-t="pgSnd"></button><button role="tab" data-p="dsp" data-t="pgDsp"></button></div></div>
+  <div id="shead"><h2 data-t="sets"></h2><div id="stabs" role="tablist"><button role="tab" data-p="ctl" data-t="pgCtl"></button><button role="tab" data-p="keys" data-t="pgKeys"></button><button role="tab" data-p="sens" data-t="sens"></button><button role="tab" data-p="snd" data-t="pgSnd"></button><button role="tab" data-p="dsp" data-t="pgDsp"></button></div></div>
   <div id="sbody">
     <div id="p_ctl" class="page"></div>
+    <div id="p_keys" class="page"></div>
     <div id="p_sens" class="page cols"><div id="axes"></div><div id="try"><svg id="crv" viewBox="-4 -4 108 108" aria-hidden="true"><path class="g" d="M0 0V100H100M0 100L100 0"/><path id="p-cr"/><path id="p-cp"/><circle id="d-cr" r="4" cy="100"/><circle id="d-cp" r="4" cy="100"/></svg><span data-t="crvTip"></span><div id="dot" aria-hidden="true"><i></i></div><span data-t="tryIt"></span></div></div>
     <div id="p_snd" class="page cols"><div id="vols"></div><div id="mixer"><div id="o_mute"></div><button id="vtest" data-t="vTest"></button><p data-t="vTip"></p></div></div>
     <div id="p_dsp" class="page"><div class="opt"><div data-t="lang2"></div><div class="lang" role="group" data-a="lang"></div></div><div id="o_dsp"></div></div>
