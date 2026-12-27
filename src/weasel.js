@@ -86,10 +86,10 @@ function stepWeasel(dt){if(!boosting)fuel=Math.min(1,fuel+dt*.02);if(fuel>.3)sai
  if(SW.over){if((SW.over+=dt)>3)return finish()}
  if(ra<1.2)return crash('xGround');const o=hitObs(P.x,P.y,P.z,2);if(o)return crash('xHouse');const e=edge(P.x,P.z);if(e>4330)return crash('xLost');AR.far=e>3850;
  if(!SW.over&&got()===houses.length&&SA.s>SW.last+500)return finish()}
-/* ---------- 計分：送達 48、聖誕老人完好 22、摧毀雷達 20（6 座滿分）、自己完好 10 ---------- */
-function weaselScore(){const n=got(),m=houses.length,win=n===m&&!said.why,a=Math.round(48*n/m),b=win?Math.round(22*(SA.hp-1)/(SANTAHP-1)):0,c=Math.min(20,Math.round(SW.kills*20/6)),d=win?Math.max(0,10-AR.hits*5):0;return{a,b,c,d,n,m,all:a+b+c+d,T2:{hit:win?1:0}}}
+/* ---------- 計分：送達 48、聖誕老人完好 22、摧毀雷達 20（4 座滿分）、自己完好 10 ---------- */
+function weaselScore(){const n=got(),m=houses.length,win=n===m&&!said.why,a=Math.round(48*n/m),b=win?Math.round(22*(SA.hp-1)/(SANTAHP-1)):0,c=Math.min(20,Math.round(SW.kills*20/4)),d=win?Math.max(0,10-AR.hits*5):0;return{a,b,c,d,n,m,all:a+b+c+d,T2:{hit:win?1:0}}}
 const weaselRows=q=>[[bi('sGifts'),`${q.n} / ${q.m}`,q.a+' / 48'],[bi('sSanta'),`${Math.max(0,SA.hp)} / ${SANTAHP}`,q.b+' / 22'],[bi('sKills'),bi('vKills',SW.kills,SW.quiets),q.c+' / 20'],[bi('sHurt'),AR.hits,q.d+' / 10']];
-/* ---------- 威脅清單：依急迫程度排序，編號 1–12 在清單、HUD、警告器和小地圖都一樣 ----------
+/* ---------- 威脅清單：依急迫程度排序，編號 1–8 在清單、HUD、警告器和小地圖都一樣 ----------
    順序：飛彈正飛向聖誕老人 → 快要對他開火 → 針對玩家 → 只是開機；已經有 HARM 飛過去的排最後。
    SW.list 每 0.1 秒更新一次；第一名是 SW.list[0]，HARM 會鎖定清單裡打得到的最前面那座（SW.tg）。 */
 const nr=s=>s.i+1,fired=(s,you)=>rockets.some(r=>r.on&&!r.lure&&r.site===s&&!r.at===you);
