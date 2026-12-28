@@ -361,7 +361,7 @@ const TXT={
  inv:['Invert pitch','俯仰反轉','上下反転'],invN:['Pull back to climb.','往後拉是爬升。','手前に引くと上昇。'],invY:['Push forward to climb.','往前推是爬升。','前に倒すと上昇。'],
  tilt:['Tilt steering','傾斜操控','傾き操作'],tiltY:['Tilt the phone to steer.','傾斜手機就能操縱。','端末を傾けて操縦。'],tiltN:['Use the left stick.','使用左側搖桿。','左スティックで操縦。'],tiltAsk:['Tap On to allow the motion sensor.','按「開」允許使用陀螺儀。','「オン」を押してセンサーを許可。'],
  v_all:['Master','總音量','全体'],v_voice:['Voice calls','語音','音声'],v_warn:['Warning tones','警告聲','警告音'],v_music:['Music','配樂','音楽'],v_fx:['Effects','音效','効果音'],v_amb:['Wind, engine, bells','風、引擎、鈴聲','風・エンジン・鈴'],
- sound:['Sound','聲音','音'],vTest:['Test the mix','試聽混音','ミックスを試聴'],vTip:['The opening film follows Master only.','開場動畫只跟著總音量。','オープニングは「全体」のみ反映。'],
+ sound:['Sound','聲音','音'],vTest:['Test the mix','試聽混音','ミックスを試聴'],vTip:['Headphones give the clearest direction. The film follows Master only.','戴耳機最能聽出方向。開場動畫只跟著總音量。','方向はヘッドホンが最も明瞭。オープニングは「全体」のみ反映。'],
  lang2:['Second language','副語言','第2言語'],camera:['Camera','視角','カメラ'],camTip:['You can also switch while flying.','飛行中也能切換。','飛行中も切り替え可能。'],full:['Full screen','全螢幕','全画面'],
  tiltWait:['Enabling…','啟用中…','有効化中…'],
  hAssist:['Left and right turn the sleigh. Let go to level off. Gifts steer slightly.','左右就是轉彎，放手自動改平，禮物會微微修正。','左右で旋回。離せば自動で水平に戻り、贈り物も少し誘導される。'],
@@ -933,12 +933,12 @@ const BUS={},gainOf=v=>v<1?v*v:v;let mixEnd=0;
 function setMix(){if(!ac)return;const n=ac.currentTime;master.gain.setTargetAtTime(save.mute?0:.85*gainOf(save.vol.all),n,.02);for(const k in BUS)BUS[k].gain.setTargetAtTime(gainOf(save.vol[k]),n,.02)}
 let ac=null,master,wind,windG,boom,boomG,musG,hiss,duck=0;const clips={};
 function audio(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.gain.value=save.mute?0:.85*gainOf(save.vol.all);const cp2=ac.createDynamicsCompressor();master.connect(cp2);cp2.connect(ac.destination);for(const k in save.vol)if(k!=='all'){const g=BUS[k]=ac.createGain();g.gain.value=gainOf(save.vol[k]);g.connect(master)}
- const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;hiss=b;
- const mk=(type,f,q0)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const q=ac.createBiquadFilter();q.type=type;q.frequency.value=f;q.Q.value=q0;const g=ac.createGain();g.gain.value=0;s.connect(q);q.connect(g);g.connect(BUS.amb);s.start();return[q,g]};
+ space();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;hiss=b;
+ const mk=(type,f,q0)=>{const s=ac.createBufferSource();s.buffer=wide;s.loop=true;const q=ac.createBiquadFilter();q.type=type;q.frequency.value=f;q.Q.value=q0;const g=ac.createGain();g.gain.value=0;s.connect(q);q.connect(g);g.connect(BUS.amb);s.start();return[q,g]};
  [wind,windG]=mk('bandpass',500,.6);[boom,boomG]=mk('lowpass',160,1);musG=ac.createGain();musG.gain.value=.5;musG.connect(BUS.music);
  for(const k in VOICE){const s=atob(VOICE[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,q=>clips[k]=wornTape(q),()=>{})}}catch(e){ac=null}}
 function tone(f,t=0,d=.5,v=.12,type='sine',out=BUS.fx,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=Math.max(ac.currentTime,ac.currentTime+t);o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0004,n+d);o.connect(g);g.connect(out);o.start(n);o.stop(n+d+.05)}
-const thud=v=>{tone(90,0,.6,.6*v,'sine',BUS.fx,30);tone(52,.03,.9,.5*v,'triangle',BUS.fx,28)};
+const thud=(v,s={in:BUS.fx,t:0})=>{tone(90,s.t,.6,.6*v,'sine',s.in,30);tone(52,s.t+.03,.9,.5*v,'triangle',s.in,28)};
 // p 是手機震動（毫秒），k 是手把震動 [重馬達, 輕馬達, 秒數]
 const buzz=(p,k)=>{try{navigator.vibrate?.(p)}catch(e){}if(k)padKick(...k)};
 // Cockpit voice: one channel, more urgent calls cut off less urgent ones. The radio has a channel of its own.
@@ -955,8 +955,8 @@ function wornTape(b,o=WORN){const r=b.sampleRate,d=b.getChannelData(0),n=d.lengt
 const FIZZ=.05;let fizzBuf=null;
 function makeFizz(c){const r=c.sampleRate,b=c.createBuffer(1,r*3,r),d=b.getChannelData(0);let a=.8,w=0,lp=0,hp=0;for(let i=0;i<d.length;i++){if(i%600===0)a=.55+Math.random()*.6;if(Math.random()<22/r)w=(Math.random()<.5?-1:1)*(1.5+Math.random()*3);const x=(Math.random()-.5)*a+w;w*=.965;lp+=(x-lp)*.5;hp+=(lp-hp)*.09;d[i]=lp-hp}return b}
 function fizz(vol,out,dur,t=0){const s=ac.createBufferSource(),g=ac.createGain();fizzBuf||=makeFizz(ac);s.buffer=fizzBuf;s.loop=true;g.gain.value=vol*FIZZ;s.connect(g);g.connect(out);s.start(ac.currentTime+t,Math.random()*2);if(dur)s.stop(ac.currentTime+t+dur);return s}
-function play(k,vol){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(BUS.voice);const z=fizz(vol,BUS.voice,clips[k].duration+.05);s.onended=()=>{try{z.stop()}catch(e){}};s.start();return s}
-function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);mark('say',k);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25);vEnd=now+len+.12;vRank=r;duck=1}
+function play(k,vol,out=BUS.voice){if(!ac||!clips[k])return null;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=clips[k];g.gain.value=vol;s.connect(g);g.connect(out);const z=fizz(vol,out,clips[k].duration+.05);s.onended=()=>{try{z.stop()}catch(e){}};s.start();return s}
+function say(k,every=2.6){const now=time,r=RANK[k];if(now<(again[k]||0)||now<vEnd&&r<=vRank)return;again[k]=now+every;log.push([+now.toFixed(1),k]);const at=k==='lock'?threat():null;mark('say',k,at);const len=clips[k]?.duration||1;try{vNow?.stop()}catch(e){}vNow=play(k,1.25,from('voice',at).in);vEnd=now+len+.12;vRank=r;duck=1}
 const hush=()=>{callouts.length=0;vEnd=0;vRank=0;for(const k in again)delete again[k]};
 let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);if(isT())return;const e=$('radio');e.innerHTML=text;e.hidden=false;clearTimeout(radT);radT=setTimeout(()=>e.hidden=true,4200)}
 /* F-16 style tones, synthesised here (no recordings). Search and launch keep the published pitch and timing;
@@ -966,11 +966,15 @@ let radT;function radio(k,text /* bi() 的 HTML */){if(k)play(k,.8);if(isT())ret
    track:   the same chirp, softer, every 0.7 s for as long as the lock holds.
    launch:  1000 Hz, 100 ms on / 100 ms off for 2 s, again every 15 s while it flies.
    caution: master caution, three 800 Hz beeps.
+   radar, lock and track come from the radar's bearing, launch from the missile's (see space.js); caution stays centred.
    Low speed warning: one steady 250 Hz horn; any voice message silences it while it speaks. */
-let headset=null;function phones(){if(headset)return headset;const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),c=new Float32Array(257);for(let i=0;i<257;i++)c[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=c;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(BUS.warn);return headset=sh}
-function chop(f,on,off,dur,t=0,v=.13){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(phones());fizz(1.2,BUS.warn,dur+.04,t);for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
-const RWR={radar(){chop(500,.025,.025,.4);chop(500,.025,.025,.4,.8)},lock(){chop(1250,.03,.03,.24)},track(){chop(1250,.03,.03,.24,0,.085)},launch(){chop(1000,.1,.1,2)},caution(){chop(800,.11,.07,.54)}};
-let toneEnd=0;function rwrTone(k){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}mark('tone',k);RWR[k]()}
+// 耳機的失真和頻寬，每個方向各一條：lock 雷達、sam 飛彈、voice 語音（不經過失真）、mid 置中
+const WCH={};function phones(k){if(!ac)return{};if(WCH[k])return WCH[k];const c=WCH[k]={src:null,az:0},bus=k==='voice'?BUS.voice:BUS.warn;let out=bus;if(k!=='mid'){c.ear=ear(bus,.6,1000);out=c.ear.in}c.fz=out;
+ if(k==='voice'){c.in=out;return c}const lo=ac.createBiquadFilter(),hi=ac.createBiquadFilter(),sh=ac.createWaveShaper(),v=new Float32Array(257);for(let i=0;i<257;i++)v[i]=Math.tanh((i/128-1)*2.2)*.5;sh.curve=v;lo.type='highpass';lo.frequency.value=380;hi.type='lowpass';hi.frequency.value=3200;hi.Q.value=1.4;sh.connect(lo);lo.connect(hi);hi.connect(out);c.in=sh;return c}
+function chop(f,on,off,dur,t=0,v=.13,c=phones('mid')){if(!ac)return;const g=ac.createGain(),n=ac.currentTime+t;g.gain.setValueAtTime(0,n);for(let x=0;x<dur-1e-6;x+=on+off){g.gain.setTargetAtTime(v,n+x,.0012);g.gain.setTargetAtTime(0,n+x+on,.0012)}g.connect(c.in);fizz(1.2,c.fz,dur+.04,t);for(const[m,type,a]of[[1,'square',.7],[2.01,'sawtooth',.22]]){const o=ac.createOscillator(),q=ac.createGain();o.type=type;o.frequency.value=f*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(n);o.stop(n+dur+.05)}}
+const RWR={radar(c){chop(500,.025,.025,.4,0,.13,c);chop(500,.025,.025,.4,.8,.13,c)},lock(c){chop(1250,.03,.03,.24,0,.13,c)},track(c){chop(1250,.03,.03,.24,0,.085,c)},launch(c){chop(1000,.1,.1,2,0,.13,c)},caution(c){chop(800,.11,.07,.54,0,.13,c)}};
+// r 是剛發射的飛彈；不給就用離得最近、正在追玩家的那枚
+let toneEnd=0;function rwrTone(k,r){if(k==='launch'){if(film.t<toneEnd)return;toneEnd=film.t+2}const at=k==='caution'?null:k==='launch'?r||samNow():threat();mark('tone',k,at);if(ac)ring(k,at)}
 let horn=null,hornG=null;function lowSpeedHorn(on){if(!ac)return;if(!horn){if(!on)return;horn=ac.createOscillator();horn.type='square';horn.frequency.value=250;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=1400;hornG=ac.createGain();hornG.gain.value=0;fizz(8,hornG);horn.connect(q);q.connect(hornG);hornG.connect(BUS.warn);horn.start()}hornG.gain.setTargetAtTime(on?.13:0,ac.currentTime,.008)}
 /* Carol of the Bells ostinato (Leontovych, 1916) as a driving synth line, scheduled a little ahead */
 const mu={n:0,next:0};
@@ -980,6 +984,58 @@ function music(){if(!ac||!save.vol.music||st==='pause'&&ac.currentTime>mixEnd)re
   for(let i=0;i<6;i++)t2(bass-(i%2?0:12),i/2,.15,hot?.13:.085,'sawtooth');
   tone(110,at,.2,.42,'sine',musG,38);if(hot||bar>15)tone(110,at+1.5*q,.18,.3,'sine',musG,40);for(const b of hot?[0,.5,1,1.5,2,2.5]:[1,2])tone(6800+b*300,at+b*q,.035,.035,'square',musG);
   mu.n++;mu.next+=q*3}}
+/* ================= 立體聲 =================
+   ear() 是一個會轉的發聲點：HRTF（戴耳機時分得出前後左右）加一點左右音量差（喇叭也聽得出來），在背後時高音變悶。
+   兩種用法，座標不同：
+   座艙警告 phones('lock'／'sam')：只看方位，和警告器、威脅清單一樣以航向為準，不受側傾影響。鎖定從那座雷達、發射從那枚飛彈的方向響，響的時候會跟著轉。
+   場景音效 spot(位置)：以鏡頭為準的三維方向，越遠越小聲、越悶、越晚到，並送一點到峽谷回音 echo。
+   每格由 draw() 呼叫 soundscape()。新的場景音效用 spot()，不要自己建 panner。 */
+let echoIn=null,wide=null;const EAR=new T.Vector3(),EQ=new T.Quaternion(),spots={n:0};
+const par=(p,v,hard,t)=>{const n=t??ac.currentTime;if(hard){if(t===undefined)p.cancelScheduledValues(n);p.setValueAtTime(v,n)}else p.setTargetAtTime(v,n,.03)};
+function ear(out,side=.35,fq=1500){const tr=ac.createGain(),sh=ac.createBiquadFilter(),p=ac.createPanner(),s=ac.createStereoPanner?.();sh.type='highshelf';sh.frequency.value=fq;p.panningModel=spots.n>7?'equalpower':'HRTF';p.rolloffFactor=0;tr.connect(sh);sh.connect(p);if(s){p.connect(s);s.connect(out)}else p.connect(out);
+ // tr 補回 HRTF 在前後方較小聲的部分，各方向的響度才會一致
+ // x 右、y 上、z 後（和鏡頭座標相同）；hard 立刻到位，t 是預約的時間
+ const aim=(x,y,z,hard,t)=>{const d=Math.hypot(x,y,z)||1;x/=d;y/=d;z/=d;if(p.positionX){par(p.positionX,x,hard,t);par(p.positionY,y,hard,t);par(p.positionZ,z,hard,t)}else p.setPosition(x,y,z);if(s)par(s.pan,x*side,hard,t);par(sh.gain,-11*Math.max(0,z),hard,t);par(tr.gain,1.1+.6*(1-Math.abs(x))+.3*Math.max(0,z),hard,t)};aim(0,0,-1,true);
+ return{in:tr,aim,off(){tr.disconnect();sh.disconnect();p.disconnect();s?.disconnect()}}}
+/* ---------- 座艙警告的方向 ---------- */
+const xz=a=>a.p||a,PX=a=>{const q=xz(a);return Array.isArray(q)?[q[0],q[2]]:[q.x,q.z]};
+const bearing=a=>{const[x,z]=PX(a);return Math.atan2(x-P.x,-(z-P.z))-Math.atan2(V.x,-V.z)};
+// 正在搜尋或鎖定玩家的那座雷達；潛行關卡的高度警告沒有來源，放在中間
+function threat(){const top=l=>l.reduce((a,s)=>s.track>(a?a.track:0)?s:a,null);if(isT())return ahead();if(isW())return top(SW.s.filter(s=>s.on&&!s.dead&&s.at==='P'))?.p;if(isA())return top(AR.s)?.p;return isS()||!sites.length?null:ahead()}
+const samNow=()=>rockets.reduce((a,r)=>r.on&&!r.lure&&!r.at&&(!a||r.p.distanceToSquared(P)<a.p.distanceToSquared(P))?r:a,null);
+function steer(c,hard){if(!c.src)return;const r=c.src;if(!r.m||r.on||st==='replay'&&r.m.visible)c.az=bearing(r);c.ear.aim(Math.sin(c.az||0),0,-Math.cos(c.az||0),hard)}   // 飛彈消失後停在最後的方向
+const from=(k,a)=>{if(!ac)return{};if(!a)return k==='voice'?{in:BUS.voice}:phones('mid');const c=phones(k);c.src=a;steer(c,true);return c};
+const ring=(k,a)=>RWR[k](from(k==='launch'?'sam':'lock',a));
+/* ---------- 場景音效 ---------- */
+const toEar=(p,o)=>o.copy(p).sub(cam.position).applyQuaternion(EQ.copy(cam.quaternion).invert());
+const airLp=d=>clamp(15000*Math.exp(-d/800),650,15000);
+function valley(){const r=ac.sampleRate,n=Math.floor(r*1.9),b=ac.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/r;lp+=((Math.random()*2-1)-lp)*(.5*Math.exp(-t*2)+.06);d[i]=t<.05?0:lp*Math.exp(-t*3.1)}
+  for(const[t,a]of c?[[.13,.9],[.36,.55],[.71,.3]]:[[.19,.9],[.31,.6],[.63,.35]]){const j=Math.floor(t*r);for(let i=0;i<r*.03;i++)d[j+i]+=(Math.random()*2-1)*a*Math.exp(-i/r*130)}}return b}
+function space(){const r=ac.sampleRate;wide=ac.createBuffer(2,r*3,r);for(let c=0;c<2;c++){const d=wide.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const v=ac.createConvolver(),g=ac.createGain();v.buffer=valley();g.gain.value=.8;v.connect(g);g.connect(BUS.fx);echoIn=v}
+// 一次性的音效：near 是音量減半的距離，min 是最小音量。傳回 {in 接進來的點, t 傳到耳朵的延遲}
+function spot(p,{near=500,min=.12,dur=2.2,echo=.3,out=BUS.fx}={}){if(!ac)return{in:out,t:0};toEar(p,EAR);const d=EAR.length(),g=ac.createGain(),lp=ac.createBiquadFilter(),e=ear(out),w=ac.createGain(),t=Math.min(.9,d/1100);g.gain.value=Math.max(min,near/(near+d));lp.type='lowpass';lp.frequency.value=airLp(d);w.gain.value=echo;g.connect(lp);lp.connect(e.in);lp.connect(w);w.connect(echoIn);e.aim(EAR.x,EAR.y,EAR.z,true);
+ spots.n++;setTimeout(()=>{spots.n--;g.disconnect();lp.disconnect();w.disconnect();e.off()},(dur+t)*1000+300);return{in:g,t}}
+// 一陣噪音：從 f 掃到 f2
+function burst(s,f,f2,d,v,q=.7,type='lowpass',t=0){if(!ac)return;const n=ac.currentTime+s.t+t,b=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();b.buffer=hiss;b.loop=true;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,n);l.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.008);g.gain.exponentialRampToValueAtTime(.0004,n+d);b.connect(l);l.connect(g);g.connect(s.in);b.start(n,Math.random());b.stop(n+d+.05)}
+// 爆炸：低頻衝擊、碎裂聲、隆隆的尾音
+function blast(p,v=1,o){if(!ac)return;const s=spot(p,{near:900,echo:.45,...o});thud(v,s);burst(s,5200,260,.32,.75*v);burst(s,900,90,1.5,.6*v,.6,'lowpass',.05)}
+const chime=p=>{const s=spot(p,{near:900,min:.7,echo:.35});[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),s.t*.3+i*.06,.6,.16,'sine',s.in))};
+/* ---------- 持續的聲音：飛彈尾焰與呼嘯（含都卜勒）、兩側山壁的風聲、聖誕老人的鈴鐺 ---------- */
+const VO=[];let walls=null,bellEar=null;
+function mkVo(){const s=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain(),e=ear(BUS.fx),f=(type,fq,q)=>{const b=ac.createBiquadFilter(),a=ac.createGain();b.type=type;b.frequency.value=fq;b.Q.value=q;a.gain.value=0;s.connect(b);b.connect(a);a.connect(lp);return a};s.buffer=hiss;s.loop=true;lp.type='lowpass';g.gain.value=0;const o={s,lp,g,e,roar:f('bandpass',750,.5),low:f('lowpass',210,.8),wh:f('bandpass',2500,5),m:null,d:0,vr:0};lp.connect(g);g.connect(e.in);s.start(0,Math.random()*1.5);return o}
+function stepVo(on,dt){const seen=on?[...rockets,...harms].filter(r=>st==='replay'?r.m.visible:r.on).map(r=>({r,d:r.p.distanceTo(cam.position)})).sort((a,b)=>a.d-b.d).slice(0,3):[];if(!VO.length){if(!seen.length)return;for(let i=0;i<3;i++)VO.push(mkVo())}const n=ac.currentTime;
+ for(const o of VO)if(o.m&&!seen.some(q=>q.r===o.m)){o.m=null;o.g.gain.setTargetAtTime(0,n,.05)}
+ for(const{r,d}of seen){let o=VO.find(o=>o.m===r);const fresh=!o;if(fresh){o=VO.find(o=>!o.m);o.m=r;o.vr=0;o.d=d}
+  if(dt>0){const v=clamp((d-o.d)/dt,-500,500);o.vr+=(v-o.vr)*Math.min(1,dt*9)}o.d=d;toEar(r.p,EAR);o.e.aim(EAR.x,EAR.y,EAR.z,fresh);
+  const hot=harms.includes(r)?r.t<3:isA()||isT()?r.hot!==false:r.t<4.5,q=(a,v,k=.06)=>a.setTargetAtTime(v,n,k);q(o.s.playbackRate,clamp(340/(340+o.vr*.8),.55,1.9));q(o.lp.frequency,airLp(d*.7));q(o.roar.gain,hot?1:.22);q(o.low.gain,hot?1.5:.2);q(o.wh.gain,hot?.35:1.1);q(o.g.gain,Math.min(1.1,150/(90+d)))}}
+function stepWalls(on,k){if(!walls){if(!on)return;walls=[-1,1].map(x=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),e=ear(BUS.amb,.6);s.buffer=hiss;s.loop=true;b.type='bandpass';b.frequency.value=900;b.Q.value=.7;g.gain.value=0;s.connect(b);b.connect(g);g.connect(e.in);e.aim(x,0,-.35,true);s.start(0,x+1);return{x,g,b}})}
+ const n=ac.currentTime,l=Math.hypot(V.x,V.z)||1;for(const w of walls){let c=0;if(on)for(const d of[80,45,22])if(ground(P.x-V.z/l*d*w.x,P.z+V.x/l*d*w.x)>P.y-6)c=1-d/110;w.g.gain.setTargetAtTime(c*c*k*k*.42,n,.09);w.b.frequency.setTargetAtTime(600+c*1100,n,.1)}}
+// 鈴鐺：自己的雪橇在左右輪流響，護航關卡從聖誕老人的位置傳來
+function bells(){const f=[4100,5350,6720];if(!bellEar){bellEar=[ear(BUS.amb,0),ear(BUS.amb,0),ear(BUS.amb)];bellEar[0].aim(-.7,0,-1,true);bellEar[1].aim(.7,0,-1,true)}
+ if(!isW())return f.forEach((q,i)=>tone(q*(1+Math.random()*.02),0,.1,.015,'sine',bellEar[(i+(bells.n^=1))%2].in));if(SW.over)return;const d=toEar(SA.p,EAR).length();bellEar[2].aim(EAR.x,EAR.y,EAR.z);for(const q of f)tone(q*(1+Math.random()*.02),0,.12,.034*Math.min(1,260/(120+d)),'sine',bellEar[2].in)}
+bells.n=0;
+function soundscape(on,dt,k){for(const c of['lock','sam','voice'])if(WCH[c]&&on)steer(WCH[c]);stepVo(on,dt);stepWalls(on,k)}
 /* ---------- state ---------- */
 const P=new T.Vector3(),V=new T.Vector3(),q0=new T.Quaternion(),W=new T.Vector3(),Va=new T.Vector3(),F=new T.Vector3(),Up=new T.Vector3(),Rt=new T.Vector3(),A=new T.Vector3(),X=new T.Vector3(),Y3=new T.Vector3(),UP=new T.Vector3(0,1,0);
 let st='home',prev='fly',time=0,sp=150,aoa=0,beta=0,nz=1,phi=0,gam=0,gref=null,p0=0,thr=.5,n1=.5,fuel=1,boosting=false,brake=0,fp=false,shake=0,gmax=1,gLoad=0,ra=50,auto=true,camSnap=true,endT=0,spin=0;
@@ -1098,7 +1154,7 @@ function flyPhysics(dt){
 // 重播要記錄的物件
 const FL=()=>[gifts,rockets,harms];
 const film={f:[],ev:[],t:0,next:0};
-const mark=(k,v)=>{if(st==='fly'||st==='crash')film.ev.push({t:film.t,k,v})};
+const mark=(k,v,at)=>{if(st==='fly'||st==='crash')film.ev.push({t:film.t,k,v,at})};
 function record(dt){film.t+=dt;if(film.t<film.next||film.f.length>14000)return;film.next=film.t+.05;const a=[film.t,time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w,sp,nz,n1,boosting?1:0,hurt,spin];for(const l of FL())for(const o of l)a.push(o.on?1:0,o.p.x,o.p.y,o.p.z);if(isW())a.push(SA.p.x,SA.p.y,SA.p.z,...SA.q.toArray());film.f.push(a)}
 /* ---------- gifts ---------- */
 let replay=null;const trail=[]; // recent sleigh poses, for the replay window
@@ -1117,9 +1173,9 @@ function stepGifts(dt){trail.push([time,P.x,P.y,P.z,q0.x,q0.y,q0.z,q0.w]);if(tra
   g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.4,.7,0);
   const hh=houses.find(h=>Math.abs(g.p.z-h.z)<40&&inside(h,g.p.x,g.p.y,g.p.z)),gy=surf(g.p.x,g.p.z);
   if(hh||g.p.y<gy){g.on=false;g.m.visible=false;
-   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};if(isA()){supply();radio('r_hit',bi('rGot',got(),houses.length))}else radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));thud(.7);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));
+   if(hh&&!hh.hit){A.set(hh.x,hh.y+12*hh.s,hh.z).sub(g.p);const m=Math.min(g.min,A.cross(X.copy(g.v).normalize()).length());hh.hit=m<=4*hh.s?2:1;hh.miss=m;hh.beam.visible=false;replay={h:hh,rec:g.rec,hit:time,t:time-1.7,text:pl('replay',bull(m/hh.s),m.toFixed(1))};if(isA()){supply();radio('r_hit',bi('rGot',got(),houses.length))}else radio('r_hit',bi('rHit',bull(m/hh.s),m.toFixed(1)));blast(g.p,.45,{near:1200,min:.5});chime(ctr.set(hh.x,hh.y+14*hh.s,hh.z));
     mark('hit',{h:hh,g:gifts.indexOf(g)});party(hh)}
-   else if(!hh){thud(.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
+   else if(!hh){const s=spot(g.p,{near:900,min:.3});thud(.4,s);burst(s,1600,200,.35,.4);for(let i=0;i<50;i++)puff(g.p.x,gy+1,g.p.z,(Math.random()-.5)*20,Math.random()*18,(Math.random()-.5)*20,'#dfe8ff',3,1,14);if(h&&!h.hit){const d=Math.hypot(g.p.x-h.x,g.p.z-h.z);h.miss=Math.min(h.miss??1e9,d);radio('r_miss',bi('rMiss',Math.round(d)))}}}}}
 
 /* ---------- snowman air defence ---------- */
 const LOCK=.5,TRACK=.7;let lastLaunch=0,painted=false,locked=0,lockNext=0;
@@ -1131,14 +1187,15 @@ function lockWatch(){if(expo<.35){locked=0;return}
 // 有飛彈正在追玩家（沒被誘餌騙走，也不是打聖誕老人的）
 const chased=()=>rockets.some(r=>r.on&&!r.lure&&!r.at);
 // at 是目標 {p,v}，不給就是玩家
-function launch(s,at=null){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.at=at;r.site=null;r.src=s;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(at?at.p:P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;if(!at){rwrTone('launch');lastLaunch=film.t}return r}
+function launch(s,at=null){const r=rockets.find(r=>!r.on);if(!r)return;r.on=true;r.t=0;r.out=0;r.hot=true;r.lure=null;r.at=at;r.site=null;r.src=s;r.p.set(s[0],s[1]+26,s[2]);r.v.copy(at?at.p:P).sub(r.p).normalize().multiplyScalar(70);r.v.y+=45;r.m.visible=true;if(!at){rwrTone('launch',r);lastLaunch=film.t}return r}
 const ahead=()=>isT()&&SC.src||sites.filter(s=>{const d=P.z-s[2];return d>420&&d<1500}).sort((a,b)=>b[2]-a[2])[0]||sites.reduce((a,b)=>Math.hypot(a[0]-P.x,a[2]-P.z)<Math.hypot(b[0]-P.x,b[2]-P.z)?a:b);
 const throwStars=()=>{for(let i=0;i<3;i++)stars3.push({p:P.clone(),v:V.clone().multiplyScalar(.35).addScaledVector(Rt,(i-1)*34).add(X.set(0,16+i*4,0)),t:3.4})};
-function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();for(const r of rockets)if(r.on&&!r.lure&&!r.at&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&(isT()||Math.random()<.88))r.lure=stars3[stars3.length-2]}
+const flarePop=()=>{for(let i=0;i<3;i++){const s=spot(X.copy(P).addScaledVector(F,-30).addScaledVector(Rt,(i-1)*26),{near:400,dur:1,echo:.15});burst(s,3200,700,.28,.5,.8,'bandpass',i*.07);tone(260,s.t+i*.07,.12,.2,'triangle',s.in,90)}};
+function flare(){if(st!=='fly'||auto||flares<=0)return;flares--;say('counter',.5);if(flares===2)callouts.push('low');if(flares===0)callouts.push('out');mark('flare');throwStars();flarePop();for(const r of rockets)if(r.on&&!r.lure&&!r.at&&r.p.distanceTo(P)<1100&&r.p.distanceTo(P)>60&&(isT()||Math.random()<.88))r.lure=stars3[stars3.length-2]}
 function stepStars(dt){for(const f of stars3){f.t-=dt;f.v.multiplyScalar(1-.6*dt);f.v.y-=5*dt;f.p.addScaledVector(f.v,dt);puff(f.p.x,f.p.y,f.p.z,0,0,0,Math.random()<.5?'#fff6c8':'#ffd35c',7,.5,2)}while(stars3.length&&stars3[0].t<0)stars3.shift();}
 // 被飛彈打中，第二次就墜毀（回傳 true）；rocketPop 是沒打中的爆炸
-function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;thud(1);buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isW()?'rHurtW':isA()?'rHurtA':'rHurt'));return false}
-function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);tone(120,0,.5,.14,'triangle',BUS.fx,40)}
+function rocketHit(r){r.on=false;r.m.visible=false;hurt++;shake=1.4;blast(r.p,1.1,{min:1});buzz([60,30,120],[1,.8,.45]);for(let i=0;i<70;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*40+V.x*.6,(Math.random()-.5)*40,(Math.random()-.5)*40+V.z*.6,['#ffd35c','#ff5548','#fff'][i%3],4,1.2,6);if(hurt>1){crash('xSam');return true}say('warning',1);callouts.push('caution');rwrTone('caution');radio(null,bi(isW()?'rHurtW':isA()?'rHurtA':'rHurt'));return false}
+function rocketPop(r){r.on=false;r.m.visible=false;for(let i=0;i<40;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*36,(Math.random()-.5)*36,(Math.random()-.5)*36,['#ffd35c','#ff5548','#63e0a0'][i%3],3.4,1.2,6);blast(r.p,.55)}
 function stepSam(dt){if(isT()){stepStars(dt);return schoolSam(dt)}if(isS()){stepStars(dt);return stepSneak()}if(isW()){stepStars(dt);return stepRadars(dt)}if(isA()){stepSites(dt);stepStars(dt);return stepRockets(dt)}const L=LEVELS[lv],s=-P.z-L.len;
  const high=P.y>floorY(P.z)+L.ceil&&s<-950;if(high){expo+=dt;seen+=dt;if(expo>.15&&!painted){painted=true;rwrTone('radar')}}else{expo=Math.max(0,expo-dt*1.5);if(!expo&&s<-950)painted=false}
  lockWatch();
@@ -1393,21 +1450,21 @@ function canLock(s){X.set(s.p[0]-P.x,s.p[1]+20-P.y,s.p[2]-P.z);const d=X.length(
 function pickEmitter(){rankThreats();const t=SW.list.find(t=>canLock(t.s));return t?t.s:null}
 function magnum(){if(cool>0)return;cool=.5;if(SW.ammo<=0)return radio(null,bi('rNoHarm'));SW.tg=pickEmitter();if(!SW.tg)return radio(null,bi('rNoEmit'));const h=harms.find(h=>!h.on);if(!h)return;
  const r=racks[--SW.ammo];SW.fired++;h.on=true;h.t=0;h.site=SW.tg;h.err.set(0,0,0);h.near=1e9;h.p.copy(r.position).applyQuaternion(q0).add(P);h.v.copy(V).addScaledVector(F,30);h.m.visible=true;h.m.position.copy(h.p);h.m.quaternion.copy(q0);if(!h.site.react)h.site.react=lerp(...REACT,Math.random());
- mark('magnum');whoosh();buzz(35,[.5,.3,.2]);shake=Math.max(shake,.3);call('w_mag',bi('rMagnum'),1)}
-function whoosh(){tone(420,0,.9,.16,'sawtooth',BUS.fx,90);tone(95,0,.7,.4,'sine',BUS.fx,45)}
+ mark('magnum');whoosh(h.p);buzz(35,[.5,.3,.2]);shake=Math.max(shake,.3);call('w_mag',bi('rMagnum'),1)}
+function whoosh(p=P){const s=spot(p,{near:900,min:.6,dur:1.6});tone(420,s.t,.9,.13,'sawtooth',s.in,90);tone(95,s.t,.7,.4,'sine',s.in,45);burst(s,700,3600,.9,.7,.6,'bandpass')}
 function stepHarms(dt){for(const h of harms){if(!h.on)continue;h.t+=dt;const s=h.site;A.set(s.p[0],s.p[1]+10,s.p[2]).add(h.err).sub(h.p);const d=A.length();A.y+=d>500?d*.1:0;A.normalize();let v=h.v.length();
   if(h.t>.3){X.copy(h.v).divideScalar(v);const a=Math.acos(clamp(X.dot(A),-1,1)),k=a>1e-4?Math.min(1,1.9*dt/a):1;X.lerp(A,k).normalize();h.v.copy(X).multiplyScalar(v)}
   v=Math.min(620,v+170*dt);h.v.setLength(v);h.p.addScaledVector(h.v,dt);h.m.position.copy(h.p);h.m.lookAt(X.copy(h.p).sub(h.v));
   for(let i=0;i<2;i++)puff(h.p.x-h.v.x*dt*i*.5,h.p.y-h.v.y*dt*i*.5,h.p.z-h.v.z*dt*i*.5,(Math.random()-.5)*3,1,(Math.random()-.5)*3,h.t<.5?'#6a6f7c':h.t<3?'#cbb79a':'#9aa4b8',h.t<.5?1.4:2.6,1.5,0);
   const gone=d>h.near+2&&h.near<120;h.near=Math.min(h.near,d);if(d<14||gone||h.p.y<ground(h.p.x,h.p.z)||h.t>16){h.on=false;h.m.visible=false;boom3(h.p.x,h.p.y,h.p.z);if(!s.dead&&Math.hypot(h.p.x-s.p[0],h.p.y-s.p[1]-10,h.p.z-s.p[2])<27)killSite(s)}}}
-const boom3=(x,y,z,n=60)=>{for(let i=0;i<n;i++)puff(x,y+2,z,(Math.random()-.5)*50,Math.random()*42,(Math.random()-.5)*50,['#fff0c0','#ffb03c','#ff5a2c','#5a5f6c'][i%4],7,1.2+Math.random(),14);thud(clamp(1.2-Math.hypot(x-P.x,z-P.z)/4000,.15,1))};
+const boom3=(x,y,z,n=60)=>{for(let i=0;i<n;i++)puff(x,y+2,z,(Math.random()-.5)*50,Math.random()*42,(Math.random()-.5)*50,['#fff0c0','#ffb03c','#ff5a2c','#5a5f6c'][i%4],7,1.2+Math.random(),14);blast(X.set(x,y,z),1,{near:1500})};
 function killSite(s){s.dead=true;s.on=false;s.track=0;blind(s);SW.kills++;siteUp(s.i,false);boom3(s.p[0],s.p[1]+8,s.p[2],130);mark('kill',s.i);call('w_kill',bi('rKill',nr(s),SW.kills,sites.length),1);buzz(40,[.6,.4,.25])}
 // 中彈後他會放誘餌：其他正在追他的飛彈失去目標，8 秒內不會再有新的飛彈
-function santaHit(r){r.on=false;r.m.visible=false;if(SW.over||got()===houses.length)return;SA.hp--;SW.gap=8;for(const m of rockets)if(m.on&&m.at&&!m.lure)m.lure={p:SA.p.clone().add(new T.Vector3(0,-60,0)),v:new T.Vector3(),t:30};for(let i=0;i<3;i++)stars3.push({p:SA.p.clone(),v:SA.v.clone().multiplyScalar(.35).add(new T.Vector3((i-1)*30,16+i*4,0)),t:3.4});for(let i=0;i<90;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*44+SA.v.x*.5,(Math.random()-.5)*44,(Math.random()-.5)*44+SA.v.z*.5,['#ffd35c','#ff5548','#fff'][i%3],5,1.4,6);thud(.8);if(SA.hp>0)return call('w_hit',bi('rSantaHit',SA.hp),1);
+function santaHit(r){r.on=false;r.m.visible=false;if(SW.over||got()===houses.length)return;SA.hp--;SW.gap=8;for(const m of rockets)if(m.on&&m.at&&!m.lure)m.lure={p:SA.p.clone().add(new T.Vector3(0,-60,0)),v:new T.Vector3(),t:30};for(let i=0;i<3;i++)stars3.push({p:SA.p.clone(),v:SA.v.clone().multiplyScalar(.35).add(new T.Vector3((i-1)*30,16+i*4,0)),t:3.4});for(let i=0;i<90;i++)puff(r.p.x,r.p.y,r.p.z,(Math.random()-.5)*44+SA.v.x*.5,(Math.random()-.5)*44,(Math.random()-.5)*44+SA.v.z*.5,['#ffd35c','#ff5548','#fff'][i%3],5,1.4,6);blast(r.p,.9,{near:1200});if(SA.hp>0)return call('w_hit',bi('rSantaHit',SA.hp),1);
  SW.over=.01;said.why='xSanta';mark('crash');boom3(SA.p.x,SA.p.y,SA.p.z,160);call('w_lost',bi('rSantaLost'),1)}
 /* ---------- 聖誕老人投的禮物：落點一定準，用時間倒推初速 ---------- */
 function stepParcels(dt){for(const h of houses){const d=h.s0-SA.s;if(h.sent||SW.over||d>300||d<0)continue;const g=gifts.find(g=>!g.on);if(!g)continue;h.sent=1;const t=g.T=d/SANTAV;g.on=true;g.t=0;g.h=h;g.p.copy(SA.p);g.p.y-=1.5;g.v.set((h.x-g.p.x)/t,(h.y+20*h.s-g.p.y)/t+G*t/2,(h.z-g.p.z)/t);g.m.visible=true}
- for(const g of gifts){if(!g.on)continue;g.t+=dt;g.v.y-=G*dt;g.p.addScaledVector(g.v,dt);g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.8,.8,0);if(g.t<g.T)continue;const h=g.h;g.on=false;g.m.visible=false;h.hit=2;h.miss=0;h.beam.visible=false;mark('hit',{h,g:gifts.indexOf(g)});party(h);supply();SW.ammo=HARMN;[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14));call(null,bi('rSantaGift',got(),houses.length),1)}}
+ for(const g of gifts){if(!g.on)continue;g.t+=dt;g.v.y-=G*dt;g.p.addScaledVector(g.v,dt);g.m.position.copy(g.p);g.m.rotation.x+=dt*4;g.m.rotation.z+=dt*2.6;puff(g.p.x,g.p.y,g.p.z,0,0,0,'#ffd98a',1.8,.8,0);if(g.t<g.T)continue;const h=g.h;g.on=false;g.m.visible=false;h.hit=2;h.miss=0;h.beam.visible=false;mark('hit',{h,g:gifts.indexOf(g)});party(h);supply();SW.ammo=HARMN;chime(X.set(h.x,h.y+14*h.s,h.z));call(null,bi('rSantaGift',got(),houses.length),1)}}
 /* ---------- 結束條件：全部送完並飛離最後一間；聖誕老人被擊落、自己墜毀就失敗 ---------- */
 function stepWeasel(dt){if(!boosting)fuel=Math.min(1,fuel+dt*.02);if(fuel>.3)said.bingo=0;
  if(SW.over){if((SW.over+=dt)>3)return finish()}
@@ -1721,7 +1778,7 @@ function draw(dt){
  if(st==='fly'){paintThr();drawJoy();const s=lang2+flares;if($('flare').dataset.n!==s){$('flare').dataset.n=s;$('flare').innerHTML=bi('flare')+`<u>${flares}</u>`}const w=lang2+(jw?SW.ammo:'d');if($('drop').dataset.n!==w){$('drop').dataset.n=w;$('drop').innerHTML=jw?bi('harm')+`<u>${SW.ammo}</u>`:bi('drop')}}
  hudDraw();
  if(ac&&ac.state==='running'){const n=ac.currentTime,on=st==='fly'||st==='crash'||st==='replay'&&!film.hold,k=clamp(sp/220,.2,1.3);windG.gain.setTargetAtTime(on?k*k*.2:st==='home'?.03:0,n,.15);wind.frequency.setTargetAtTime(380+k*900+Math.max(0,nz-1)*60,n,.12);boomG.gain.setTargetAtTime(on?.12+n1*.16+(boosting?.35:0):0,n,.12);boom.frequency.setTargetAtTime(boosting?340:130+n1*80,n,.1);
-  const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(sayNow&&save.vol.voice?.2:.46,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013,'sine',BUS.amb)}}if(n<mixEnd||st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
+  soundscape(on,dt,k);const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(sayNow&&save.vol.voice?.2:.46,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;bells()}}if(n<mixEnd||st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
  if(st==='intro'){intro.paint(intro.frame());intro.text()}else R.render(S,cam);drawReplay(dt)}
 let bellT=0;
 
@@ -1809,7 +1866,7 @@ function pose(){const f=film.f;let i=clamp(film.i,0,f.length-2);while(i>0&&f[i][
 const nearHit=()=>film.cam===0&&film.ev.find(e=>e.k==='hit'&&film.at>e.t-1.5&&film.at<e.t+1.2);
 function stepFilm(dt){if(film.hold){return}const D=filmEnd(),was=film.at,r=film.rate*(nearHit()?.45:1);film.at=Math.min(D,was+dt*r);pose();stepStars(dt*r);
  for(const l of FL())for(const o of l)if(o.m.visible)puff(o.p.x,o.p.y,o.p.z,0,l!==gifts?2:0,0,l===rockets?'#ffb36a':l===harms?'#dfe6f2':'#ffd98a',l!==gifts?3.4:1.4,.9,0);
- for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='kill'){const p=sites[e.v];siteUp(e.v,false);boom3(p[0],p[1]+8,p[2],130)}else if(e.k==='magnum')whoosh();else if(e.k==='crash'){if(isW()&&said.why==='xSanta')boom3(SA.p.x,SA.p.y,SA.p.z,160);else wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
+ for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);blast(gifts[e.v.g].p,.45,{near:1200,min:.5});chime(ctr.set(e.v.h.x,e.v.h.y+14*e.v.h.s,e.v.h.z))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='kill'){const p=sites[e.v];siteUp(e.v,false);boom3(p[0],p[1]+8,p[2],130)}else if(e.k==='magnum')whoosh();else if(e.k==='crash'){if(isW()&&said.why==='xSanta')boom3(SA.p.x,SA.p.y,SA.p.z,160);else wreck();thud(1.2);shake=1}else if(e.k==='flare'){throwStars();flarePop()}else if(e.k==='tone'){if(film.rate===1&&ac)ring(e.v,e.at)}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1,from('voice',e.at).in)}}
  if(film.at>=D){film.hold=true;film.done=true}else film.done=false}
 const clear=(x,y,z)=>{for(let i=1;i<12;i++){const k=i/12,a=lerp(x,P.x,k),b=lerp(y,P.y,k),c=lerp(z,P.z,k);if(b<surf(a,c)+1)return false}return true};
 function newShot(){const k=film.cam?CAMS[film.cam][0]:SEQ[film.n++%SEQ.length],s={k,t:0,side:film.n%4<2?1:-1,pos:new T.Vector3()};
@@ -1874,7 +1931,8 @@ let vTest=null,vWait=0;
 function hear(k){audio();if(!ac||save.mute)return;const all=k==='all';
  if(k==='music'||all){mu.n=8;mixEnd=ac.currentTime+(all?4.5:2.6)}
  if(k==='voice'||all){try{vTest?.stop()}catch(e){}vTest=play('counter',1.25)}
- if(k==='warn'||all){const t=all?1.3:0;chop(500,.025,.025,.4,t);chop(500,.025,.025,.4,t+.8)}
+ if(k==='warn'||all){const t=all?1.3:0,c=phones('lock'),n=ac.currentTime+t;c.src=null;[-1,1].forEach((x,i)=>{c.ear.aim(x,0,-.2,true,n+i*.8);chop(500,.025,.025,.4,t+i*.8,.13,c)})}   // 先左後右，順便確認左右聲道
+
  if(k==='fx'||all){const t=all?2.7:0;tone(90,t,.6,.42,'sine',BUS.fx,30);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),t+i*.06,.6,.14))}
  if(k==='amb'||all){const n=ac.currentTime,d=all?4:1.8,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;s.loop=true;q.type='bandpass';q.frequency.value=950;q.Q.value=.6;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.12,n+.25);g.gain.setValueAtTime(.12,n+d-.4);g.gain.linearRampToValueAtTime(0,n+d);s.connect(q);q.connect(g);g.connect(BUS.amb);s.start();s.stop(n+d);for(let i=0;i<d*4;i++)for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),i*.24,.1,.013,'sine',BUS.amb)}}
 const hearSoon=k=>{clearTimeout(vWait);vWait=setTimeout(()=>hear(k),260)};
@@ -2211,7 +2269,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={AIMT,SA,SW,harms,jet,BUS,get ac(){return ac},setMix,panel,drawSet,setPage,SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={phones,ring,threat,bearing,blast,spot,VO,WCH,cam,rwrTone,AIMT,SA,SW,harms,jet,BUS,get ac(){return ac},setMix,panel,drawSet,setPage,SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}

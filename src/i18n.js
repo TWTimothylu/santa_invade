@@ -22,7 +22,7 @@ const TXT={
  inv:['Invert pitch','俯仰反轉','上下反転'],invN:['Pull back to climb.','往後拉是爬升。','手前に引くと上昇。'],invY:['Push forward to climb.','往前推是爬升。','前に倒すと上昇。'],
  tilt:['Tilt steering','傾斜操控','傾き操作'],tiltY:['Tilt the phone to steer.','傾斜手機就能操縱。','端末を傾けて操縦。'],tiltN:['Use the left stick.','使用左側搖桿。','左スティックで操縦。'],tiltAsk:['Tap On to allow the motion sensor.','按「開」允許使用陀螺儀。','「オン」を押してセンサーを許可。'],
  v_all:['Master','總音量','全体'],v_voice:['Voice calls','語音','音声'],v_warn:['Warning tones','警告聲','警告音'],v_music:['Music','配樂','音楽'],v_fx:['Effects','音效','効果音'],v_amb:['Wind, engine, bells','風、引擎、鈴聲','風・エンジン・鈴'],
- sound:['Sound','聲音','音'],vTest:['Test the mix','試聽混音','ミックスを試聴'],vTip:['The opening film follows Master only.','開場動畫只跟著總音量。','オープニングは「全体」のみ反映。'],
+ sound:['Sound','聲音','音'],vTest:['Test the mix','試聽混音','ミックスを試聴'],vTip:['Headphones give the clearest direction. The film follows Master only.','戴耳機最能聽出方向。開場動畫只跟著總音量。','方向はヘッドホンが最も明瞭。オープニングは「全体」のみ反映。'],
  lang2:['Second language','副語言','第2言語'],camera:['Camera','視角','カメラ'],camTip:['You can also switch while flying.','飛行中也能切換。','飛行中も切り替え可能。'],full:['Full screen','全螢幕','全画面'],
  tiltWait:['Enabling…','啟用中…','有効化中…'],
  hAssist:['Left and right turn the sleigh. Let go to level off. Gifts steer slightly.','左右就是轉彎，放手自動改平，禮物會微微修正。','左右で旋回。離せば自動で水平に戻り、贈り物も少し誘導される。'],

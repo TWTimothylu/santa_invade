@@ -116,7 +116,7 @@ function draw(dt){
  if(st==='fly'){paintThr();drawJoy();const s=lang2+flares;if($('flare').dataset.n!==s){$('flare').dataset.n=s;$('flare').innerHTML=bi('flare')+`<u>${flares}</u>`}const w=lang2+(jw?SW.ammo:'d');if($('drop').dataset.n!==w){$('drop').dataset.n=w;$('drop').innerHTML=jw?bi('harm')+`<u>${SW.ammo}</u>`:bi('drop')}}
  hudDraw();
  if(ac&&ac.state==='running'){const n=ac.currentTime,on=st==='fly'||st==='crash'||st==='replay'&&!film.hold,k=clamp(sp/220,.2,1.3);windG.gain.setTargetAtTime(on?k*k*.2:st==='home'?.03:0,n,.15);wind.frequency.setTargetAtTime(380+k*900+Math.max(0,nz-1)*60,n,.12);boomG.gain.setTargetAtTime(on?.12+n1*.16+(boosting?.35:0):0,n,.12);boom.frequency.setTargetAtTime(boosting?340:130+n1*80,n,.1);
-  const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(sayNow&&save.vol.voice?.2:.46,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),0,.1,.013,'sine',BUS.amb)}}if(n<mixEnd||st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
+  soundscape(on,dt,k);const sayNow=time<vEnd;lowSpeedHorn(st==='fly'&&slow2&&!sayNow);musG.gain.setTargetAtTime(sayNow&&save.vol.voice?.2:.46,n,.08);if(st==='fly'){if((bellT-=dt)<0){bellT=.24;bells()}}if(n<mixEnd||st!=='pause'&&st!=='end'&&st!=='intro'&&!(st==='replay'&&film.hold))music()}
  if(st==='intro'){intro.paint(intro.frame());intro.text()}else R.render(S,cam);drawReplay(dt)}
 let bellT=0;
 
@@ -204,7 +204,7 @@ function pose(){const f=film.f;let i=clamp(film.i,0,f.length-2);while(i>0&&f[i][
 const nearHit=()=>film.cam===0&&film.ev.find(e=>e.k==='hit'&&film.at>e.t-1.5&&film.at<e.t+1.2);
 function stepFilm(dt){if(film.hold){return}const D=filmEnd(),was=film.at,r=film.rate*(nearHit()?.45:1);film.at=Math.min(D,was+dt*r);pose();stepStars(dt*r);
  for(const l of FL())for(const o of l)if(o.m.visible)puff(o.p.x,o.p.y,o.p.z,0,l!==gifts?2:0,0,l===rockets?'#ffb36a':l===harms?'#dfe6f2':'#ffd98a',l!==gifts?3.4:1.4,.9,0);
- for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),i*.06,.6,.14))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='kill'){const p=sites[e.v];siteUp(e.v,false);boom3(p[0],p[1]+8,p[2],130)}else if(e.k==='magnum')whoosh();else if(e.k==='crash'){if(isW()&&said.why==='xSanta')boom3(SA.p.x,SA.p.y,SA.p.z,160);else wreck();thud(1.2);shake=1}else if(e.k==='flare')throwStars();else if(e.k==='tone'){if(film.rate===1)RWR[e.v]()}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1)}}
+ for(const e of film.ev)if(e.t>was&&e.t<=film.at){if(e.k==='hit'){e.v.h.beam.visible=false;party(e.v.h);blast(gifts[e.v.g].p,.45,{near:1200,min:.5});chime(ctr.set(e.v.h.x,e.v.h.y+14*e.v.h.s,e.v.h.z))}else if(e.k==='crash'&&e.v==='spot'){siren();shake=.6}else if(e.k==='kill'){const p=sites[e.v];siteUp(e.v,false);boom3(p[0],p[1]+8,p[2],130)}else if(e.k==='magnum')whoosh();else if(e.k==='crash'){if(isW()&&said.why==='xSanta')boom3(SA.p.x,SA.p.y,SA.p.z,160);else wreck();thud(1.2);shake=1}else if(e.k==='flare'){throwStars();flarePop()}else if(e.k==='tone'){if(film.rate===1&&ac)ring(e.v,e.at)}else if(e.k==='say'&&film.rate===1){try{vNow?.stop()}catch(q){}vNow=play(e.v,1.1,from('voice',e.at).in)}}
  if(film.at>=D){film.hold=true;film.done=true}else film.done=false}
 const clear=(x,y,z)=>{for(let i=1;i<12;i++){const k=i/12,a=lerp(x,P.x,k),b=lerp(y,P.y,k),c=lerp(z,P.z,k);if(b<surf(a,c)+1)return false}return true};
 function newShot(){const k=film.cam?CAMS[film.cam][0]:SEQ[film.n++%SEQ.length],s={k,t:0,side:film.n%4<2?1:-1,pos:new T.Vector3()};
@@ -269,7 +269,8 @@ let vTest=null,vWait=0;
 function hear(k){audio();if(!ac||save.mute)return;const all=k==='all';
  if(k==='music'||all){mu.n=8;mixEnd=ac.currentTime+(all?4.5:2.6)}
  if(k==='voice'||all){try{vTest?.stop()}catch(e){}vTest=play('counter',1.25)}
- if(k==='warn'||all){const t=all?1.3:0;chop(500,.025,.025,.4,t);chop(500,.025,.025,.4,t+.8)}
+ if(k==='warn'||all){const t=all?1.3:0,c=phones('lock'),n=ac.currentTime+t;c.src=null;[-1,1].forEach((x,i)=>{c.ear.aim(x,0,-.2,true,n+i*.8);chop(500,.025,.025,.4,t+i*.8,.13,c)})}   // 先左後右，順便確認左右聲道
+
  if(k==='fx'||all){const t=all?2.7:0;tone(90,t,.6,.42,'sine',BUS.fx,30);[0,4,7,12,16].forEach((n,i)=>tone(784*Math.pow(2,n/12),t+i*.06,.6,.14))}
  if(k==='amb'||all){const n=ac.currentTime,d=all?4:1.8,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;s.loop=true;q.type='bandpass';q.frequency.value=950;q.Q.value=.6;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.12,n+.25);g.gain.setValueAtTime(.12,n+d-.4);g.gain.linearRampToValueAtTime(0,n+d);s.connect(q);q.connect(g);g.connect(BUS.amb);s.start();s.stop(n+d);for(let i=0;i<d*4;i++)for(const f of[4100,5350,6720])tone(f*(1+Math.random()*.02),i*.24,.1,.013,'sine',BUS.amb)}}
 const hearSoon=k=>{clearTimeout(vWait);vWait=setTimeout(()=>hear(k),260)};
@@ -299,7 +300,7 @@ paintText();paintFull();
 addEventListener('resize',()=>{resize();if(st==='home')chart(LEVELS[lv])});resize();build();home();
 // 每次載入都從開始畫面進開場動畫；要有這一下點擊，瀏覽器才准播聲音、開陀螺儀
 film_=true;turnPage();resize();$('home').hidden=true;$('splash').hidden=false;setTimeout(()=>intro.warm(),500);
-window.strike={AIMT,SA,SW,harms,jet,BUS,get ac(){return ac},setMix,panel,drawSet,setPage,SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
+window.strike={phones,ring,threat,bearing,blast,spot,VO,WCH,cam,rwrTone,AIMT,SA,SW,harms,jet,BUS,get ac(){return ac},setMix,panel,drawSet,setPage,SC,LESSONS,goLesson,nextLesson,idle:dt=>{time+=dt;T0=time},LIT,litAt,headroom,get rwr(){return{locked,chased:chased(),vEnd,toneEnd}},PAD,padFrame,AR,netD,KNOLL,ground,rockets,launch,flyRocket,get net(){return NET},sites:()=>sites,V,P,q0,moveThr,get thr(){return{thr,gate,n1,abk,boosting,fuel}},intro,setLang,RWR,lowSpeedHorn,get slow2(){return slow2},film,openFilm,closeFilm,barDraw,get replay(){return replay},repBox,halt(){stop=true},step,draw,start,drop,flare,log,houses:()=>houses,score,set bot(x){bot=x},set fp(x){fp=x;camSnap=true},inp,key,place,surf,guide,get s(){return{st,T1,left,x:P.x,y:P.y,z:P.z,sp,ra,nz,phi,gam,aoa,beta,tHit,warn,expo,seen,crashes,hurt,ccip,tgt,why:said.why&&en(said.why),mis:missiles(),gLoad,gmax}},tryStick,level(i){lv=i;build();home()},save,R,predict,info:()=>R.info.render};
 requestAnimationFrame(loop);
 }
 try{if(!T)throw 0;boot()}catch(e){console.error(e);$('go').hidden=true;$('brief').innerHTML=bi('no3d')}
